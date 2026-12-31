@@ -139,9 +139,8 @@ public final class GameRow extends LinearLayout {
         title = text(48, Color.WHITE, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        LayoutParams wide = margins(18);
-        wide.width = LayoutParams.MATCH_PARENT;
-        addView(title, wide);
+        // As wide as its text, like the line below, so that both start at the same place
+        addView(title, margins(18));
         subtitle = text(24, 0xFFC9C2D6, false);
         subtitle.setText(pcName);
         addView(subtitle, margins(2));

@@ -476,15 +476,82 @@ public class AppView extends AppCompatActivity {
         if (games == null || others == null || appGridAdapter == null) {
             return;
         }
-        boolean split = appGridAdapter.hasBothKinds();
+        boolean loaded = appGridAdapter.getFullCount() > 0;
         boolean onOthers = appGridAdapter.showingOthers();
-        findViewById(R.id.tabs).setVisibility(split ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tabs).setVisibility(loaded ? View.VISIBLE : View.GONE);
         games.setActivated(!onOthers);
         others.setActivated(onOthers);
+        showEmpty(loaded && appGridAdapter.getCount() == 0);
+    }
+
+    /** An empty tab offers to bring entries over from the other one. */
+    private void showEmpty(boolean empty) {
+        android.view.ViewGroup root = findViewById(android.R.id.content);
+        View add = root.findViewWithTag("addEntry");
+        if (add == null) {
+            if (!empty) {
+                return;
+            }
+            android.widget.Button button = new android.widget.Button(this);
+            button.setTag("addEntry");
+            button.setText("+  " + getString(R.string.kind_add));
+            button.setAllCaps(false);
+            button.setOnClickListener(v -> chooseEntries());
+            root.addView(button, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER));
+            add = button;
+        }
+        add.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            add.requestFocus();
+        }
+    }
+
+    private void chooseEntries() {
+        boolean toOthers = appGridAdapter.showingOthers();
+        List<NvApp> offered = new ArrayList<>();
+        for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
+            AppObject app = appGridAdapter.getFull(i);
+            if (!app.isHidden) {
+                offered.add(app.app);
+            }
+        }
+        String[] names = new String[offered.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = offered.get(i).getAppName();
+        }
+        boolean[] ticked = new boolean[names.length];
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.kind_add)
+                .setMultiChoiceItems(names, ticked, (d, which, on) -> ticked[which] = on)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    List<NvApp> chosen = new ArrayList<>();
+                    for (int i = 0; i < ticked.length; i++) {
+                        if (ticked[i]) {
+                            chosen.add(offered.get(i));
+                        }
+                    }
+                    moveEntries(chosen, toOthers);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void moveEntries(List<NvApp> entries, boolean toOthers) {
+        for (NvApp app : entries) {
+            com.limelight.utils.AppKind.setOther(this, computer.uuid,
+                    app.getAppUUID(), app.getAppName(), toOthers);
+        }
+        appGridAdapter.runningChanged();
+        showTabs();
+        List<NvApp> list = new ArrayList<>();
+        for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
+            list.add(appGridAdapter.getFull(i).app);
+        }
+        syncLauncherFiles(list);
     }
 
     private void chooseTab(boolean others) {
-        if (appGridAdapter != null && appGridAdapter.hasBothKinds()) {
+        if (appGridAdapter != null) {
             appGridAdapter.showOthers(others);
             showTabs();
         }
@@ -698,15 +765,7 @@ public class AppView extends AppCompatActivity {
             case MOVE_APP_ID: {
                 boolean other = com.limelight.utils.AppKind.isOther(this, computer.uuid,
                         app.app.getAppUUID(), app.app.getAppName());
-                com.limelight.utils.AppKind.setOther(this, computer.uuid,
-                        app.app.getAppUUID(), app.app.getAppName(), !other);
-                appGridAdapter.runningChanged();
-                showTabs();
-                List<NvApp> list = new ArrayList<>();
-                for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
-                    list.add(appGridAdapter.getFull(i).app);
-                }
-                syncLauncherFiles(list);
+                moveEntries(java.util.Collections.singletonList(app.app), !other);
                 return true;
             }
 
@@ -793,7 +852,8 @@ public class AppView extends AppCompatActivity {
         LauncherFileSync.sync(this, computer.uuid, computer.name, apps);
     }
 
-    private void updateUiWithAppList(final List<NvApp> appList) {
+    private void updateUiWithAppList(final List<NvApp> received) {
+        final List<NvApp> appList = com.limelight.utils.AppKind.real(received);
         AppView.this.runOnUiThread(new Runnable() {
             @Override
             public void run() {

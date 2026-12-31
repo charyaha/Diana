@@ -2,4 +2,5 @@
 <resources>
     <string name="move_to_others">Sposta in «Altro» (senza .art)</string>
     <string name="move_to_games">Sposta in «Giochi»</string>
+    <string name="kind_add">Aggiungi</string>
 </resources>
