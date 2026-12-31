@@ -25,6 +25,8 @@ Avant chaque jeu, Diana fait tout elle-même :
 Wi-Fi du salon, hôtel ou partage de connexion : vous appuyez sur **A**, c'est tout.
 Vous choisissez la résolution une fois pour la maison et une fois pour dehors, et vous n'y revenez plus.
 
+Le débit **Auto** est déjà activé pour le jeu à distance. Pour la maison, mettez-le sur Auto une fois (il est fixé à 100 Mbit/s au départ).
+
 ## Moonlight ou Diana ?
 
 | | Moonlight | Diana |

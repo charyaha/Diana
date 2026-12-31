@@ -25,6 +25,8 @@ Before each game, Diana does it all:
 Living room Wi-Fi, hotel or phone hotspot: you press **A**, that's it.
 You pick the resolution once for home and once for away, and never go back to it.
 
+**Auto** bitrate is already on for playing away. For home, switch it to Auto once (it starts at a fixed 100 Mbit/s).
+
 ## Moonlight or Diana?
 
 | | Moonlight | Diana |
