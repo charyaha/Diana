@@ -11,19 +11,33 @@ and [Moonlight](https://github.com/moonlight-stream/moonlight-android): the game
 
 > Beta, tested on the **AYN Odin 2 Portal** only.
 
-## Artemis or Diana?
+## 📶 Automatic bitrate: nothing left to manage
 
-**Artemis is an excellent streaming client for any device: it gives you the settings.
-Diana starts from it to turn an AYN handheld into a games console: it handles the settings for you.**
+**No more profiles to prepare, no more quality settings to juggle.**
 
-| | Artemis | Diana |
+Before each game, Diana does it all:
+
+1. it sees whether you are **at home or away**;
+2. it **turns on the VPN** if needed;
+3. it **measures your connection**;
+4. it **sets the bitrate** and starts the game.
+
+Living room Wi-Fi, hotel or phone hotspot: you press **A**, that's it.
+You pick the resolution once for home and once for away, and never go back to it.
+
+## Moonlight or Diana?
+
+| | Moonlight | Diana |
 |---|---|---|
-| **Goal** | Stream your PC to an Android device | Play as on a console |
-| **Devices** | Any Android device | Designed for AYN |
-| **Picture settings** | Profiles you prepare and pick | Home or away, picked for you |
-| **Around the game** (VPN, gamepads, launcher) | Yours to manage | Handled by the app |
+| **Bitrate** | Set by hand | **Measured and set before each game** |
+| **Home / away** | You change the settings | **Detected for you** |
+| **VPN** | Another app to turn on and off | **Handled by Diana** |
+| **First setup** | You add and pair the PC | **An assistant guides you** |
+| **Home screen and games** | Grids | **Console-like screen**, Resume button |
+| **Gamepads** | Numbers assigned automatically | **Your choice**, and AYN problems fixed |
+| **Launcher** | No shortcuts | **Created and synced for you** |
 
-If you want to fine-tune everything, or don't own an AYN handheld, Artemis is a very good choice.
+Diana is built from [Artemis](https://github.com/ClassicOldSong/moonlight-android), an enhanced version of Moonlight, and keeps what it adds, including the virtual display (with Apollo or Vibepollo).
 
 ## 🔧 AYN problems fixed
 
@@ -38,7 +52,6 @@ These fixes work **even when Diana is closed** (Android game, emulator, launcher
 
 - **VPN:** on when you leave home, off when you leave Diana. WireGuard is built in; Tailscale is possible (not proven yet).
 - **Launcher:** one shortcut per game, created and deleted for you. Your PC games sit with everything else, for instance in Beacon.
-- **Picture:** one setting at home, another away, and a bitrate measured before each launch.
 
 ## 🎮 The recipe
 
@@ -49,16 +62,6 @@ These fixes work **even when Diana is closed** (Android game, emulator, launcher
 3. **For your launcher:** in **Settings → Launcher files folder**, choose a folder, open **My games**, then add that folder to the launcher.
 
 Diana also works with Sunshine or Apollo, without Playnite.
-
-## What changes compared to Moonlight
-
-Besides the above:
-
-- an assistant to add a PC;
-- a console-like home screen, with large covers and a **Resume** button;
-- a launch screen showing progress and players;
-- a choice of active gamepads and their player numbers;
-- and it keeps what Artemis adds, including the virtual display (with Apollo or Vibepollo).
 
 ## The screens
 

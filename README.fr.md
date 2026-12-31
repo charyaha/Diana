@@ -11,19 +11,33 @@ et [Moonlight](https://github.com/moonlight-stream/moonlight-android) : le jeu t
 
 > Version bêta, testée uniquement sur l'**AYN Odin 2 Portal**.
 
-## Artemis ou Diana ?
+## 📶 Débit automatique : vous ne gérez plus rien
 
-**Artemis est un excellent client de streaming, pour tous les appareils : il vous donne les réglages.
-Diana en part pour faire de la console AYN une console de jeu : elle fait les réglages à votre place.**
+**Fini les profils à préparer et les réglages de qualité à jongler.**
 
-| | Artemis | Diana |
+Avant chaque jeu, Diana fait tout elle-même :
+
+1. elle voit si vous êtes **à la maison ou dehors** ;
+2. elle **allume le VPN** si nécessaire ;
+3. elle **mesure votre connexion** ;
+4. elle **règle le débit** et lance le jeu.
+
+Wi-Fi du salon, hôtel ou partage de connexion : vous appuyez sur **A**, c'est tout.
+Vous choisissez la résolution une fois pour la maison et une fois pour dehors, et vous n'y revenez plus.
+
+## Moonlight ou Diana ?
+
+| | Moonlight | Diana |
 |---|---|---|
-| **But** | Diffuser le PC sur un appareil Android | Jouer comme sur une console |
-| **Appareils** | Tous les appareils Android | Pensée pour les AYN |
-| **Réglages d'image** | Des profils à préparer et choisir | Maison ou dehors, choisi tout seul |
-| **Autour du jeu** (VPN, manettes, lanceur) | À gérer vous-même | Géré par l'application |
+| **Débit** | À régler à la main | **Mesuré et réglé avant chaque jeu** |
+| **Maison / dehors** | Vous changez les réglages | **Détecté tout seul** |
+| **VPN** | Une autre application à allumer et couper | **Géré par Diana** |
+| **Première installation** | Vous ajoutez et appairez le PC | **Un assistant vous guide** |
+| **Accueil et jeux** | Des grilles | **Un écran façon console**, bouton Reprendre |
+| **Manettes** | Numéros attribués automatiquement | **Au choix**, et les soucis AYN corrigés |
+| **Lanceur** | Pas de raccourcis | **Créés et synchronisés tout seuls** |
 
-Si vous voulez tout régler finement, ou si vous n'avez pas de console AYN, Artemis est un très bon choix.
+Diana est construite à partir d'[Artemis](https://github.com/ClassicOldSong/moonlight-android), une version enrichie de Moonlight, et en garde les apports, dont l'écran virtuel (avec Apollo ou Vibepollo).
 
 ## 🔧 Les soucis AYN corrigés
 
@@ -38,7 +52,6 @@ Ces corrections marchent **même quand Diana est fermée** (jeu Android, émulat
 
 - **VPN :** allumé quand vous quittez la maison, coupé quand vous quittez Diana. WireGuard est intégré ; Tailscale est possible (pas encore éprouvé).
 - **Lanceur :** un raccourci par jeu, créé et supprimé tout seul. Vos jeux PC sont rangés avec le reste, par exemple dans Beacon.
-- **Image :** un réglage à la maison, un autre dehors, et un débit mesuré avant chaque lancement.
 
 ## 🎮 La recette
 
@@ -49,16 +62,6 @@ Ces corrections marchent **même quand Diana est fermée** (jeu Android, émulat
 3. **Pour le lanceur :** dans **Réglages → Dossier des raccourcis (launcher)**, choisir un dossier, ouvrir **Mes jeux**, puis ajouter ce dossier dans le lanceur.
 
 Diana marche aussi avec Sunshine ou Apollo, sans Playnite.
-
-## Ce qui change par rapport à Moonlight
-
-En plus de ce qui précède :
-
-- un assistant pour ajouter un PC ;
-- un accueil façon console, avec de grandes jaquettes et un bouton **Reprendre** ;
-- un écran de lancement qui montre la progression et les joueurs ;
-- le choix des manettes actives et de leur numéro de joueur ;
-- et elle garde les apports d'Artemis, dont l'écran virtuel (avec Apollo ou Vibepollo).
 
 ## Les écrans
 
