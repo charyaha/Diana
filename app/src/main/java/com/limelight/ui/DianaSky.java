@@ -166,8 +166,7 @@ public final class DianaSky extends View {
         try {
             String raw = CacheHelper.readInputStreamToString(
                     CacheHelper.openCacheFileForInput(context.getCacheDir(), "applist", computer));
-            for (NvApp app : com.limelight.utils.AppKind.real(
-                    NvHTTP.getAppListByReader(new java.io.StringReader(raw)))) {
+            for (NvApp app : NvHTTP.getAppListByReader(new java.io.StringReader(raw))) {
                 if (!com.limelight.utils.AppKind.isOther(context, computer,
                         app.getAppUUID(), app.getAppName())) {
                     names.add(app.getAppId() + ".png");

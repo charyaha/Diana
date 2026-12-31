@@ -852,8 +852,7 @@ public class AppView extends AppCompatActivity {
         LauncherFileSync.sync(this, computer.uuid, computer.name, apps);
     }
 
-    private void updateUiWithAppList(final List<NvApp> received) {
-        final List<NvApp> appList = com.limelight.utils.AppKind.real(received);
+    private void updateUiWithAppList(final List<NvApp> appList) {
         AppView.this.runOnUiThread(new Runnable() {
             @Override
             public void run() {
