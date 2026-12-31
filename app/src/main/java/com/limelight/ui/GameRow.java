@@ -126,6 +126,8 @@ public final class GameRow extends LinearLayout {
             }
         };
         scroll.setClipChildren(false);
+        // An empty row must not take the controller's selection: only its cards are chosen
+        scroll.setFocusable(false);
         scroll.setHorizontalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
         row = new LinearLayout(activity);

@@ -496,13 +496,27 @@ public class AppView extends AppCompatActivity {
             button.setTag("addEntry");
             button.setText("+  " + getString(R.string.kind_add));
             button.setAllCaps(false);
+            // The look of the chosen tab, white once the controller is on it
+            button.setBackgroundResource(R.drawable.pill_tab);
+            button.setTextColor(getResources().getColorStateList(R.color.pill_tab_text));
+            button.setActivated(true);
+            button.setStateListAnimator(null);
+            button.setTextSize(16);
+            float dp = getResources().getDisplayMetrics().density;
+            button.setMinHeight(Math.round(44 * dp));
+            button.setPadding(Math.round(28 * dp), 0, Math.round(28 * dp), 0);
+            button.setFocusableInTouchMode(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                button.setDefaultFocusHighlightEnabled(false);
+            }
             button.setOnClickListener(v -> chooseEntries());
             root.addView(button, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER));
             add = button;
         }
         add.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
-            add.requestFocus();
+            // Once the row has finished rebuilding, so that nothing takes it back
+            add.post(add::requestFocus);
         }
     }
 
