@@ -13,8 +13,14 @@ public final class ArtPlanner {
     public static final class App {
         final String uuid;
         final String name;
+        final boolean other;
 
         public App(String uuid, String name) {
+            this(uuid, name, false);
+        }
+
+        public App(String uuid, String name, boolean other) {
+            this.other = other;
             this.uuid = uuid == null ? "" : uuid;
             this.name = name;
         }
@@ -30,16 +36,6 @@ public final class ArtPlanner {
             this.content = content;
             this.create = create;
         }
-    }
-
-    // Added by Apollo or Sunshine themselves, or the launcher rather than a game
-    private static final java.util.Set<String> NOT_GAMES = new java.util.HashSet<>(java.util.Arrays.asList(
-            "desktop", "virtual display", "steam big picture", "terminate", "remote input", "remote monitor",
-            "playnite", "playnite fullscreen"));
-
-    /** False for what Apollo offers besides games: desktop, remote input and the like. */
-    public static boolean isGame(String appName) {
-        return !NOT_GAMES.contains(appName.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
     public static String content(String hostUuid, String hostName, App app) {
@@ -85,23 +81,24 @@ public final class ArtPlanner {
     }
 
     private static boolean isGame(App app) {
-        return app.name != null && !app.name.trim().isEmpty() &&
-                !NOT_GAMES.contains(app.name.trim().toLowerCase(java.util.Locale.ROOT));
+        return !app.other && app.name != null && !app.name.trim().isEmpty();
     }
 
     /**
-     * Files of this PC whose game is gone from the list. Files of another PC, or that cannot be
-     * read as ours, are left alone, and so is everything when the list has no game at all.
+     * Files of this PC whose entry is no longer a game, or is gone from the list. Files of another
+     * PC, or that cannot be read as ours, are left alone. A list with no game at all only removes
+     * the files of the entries moved out of the games.
      */
     public static List<String> stale(Map<String, String> existing, String hostUuid, List<App> apps) {
         List<String> stale = new ArrayList<>();
-        if (apps.stream().noneMatch(ArtPlanner::isGame)) {
-            return stale;
-        }
+        boolean anyGame = apps.stream().anyMatch(ArtPlanner::isGame);
         for (Map.Entry<String, String> e : existing.entrySet()) {
             Map<String, String> file = parse(e.getValue());
-            if (hostUuid.equalsIgnoreCase(file.get("host_uuid")) &&
-                    apps.stream().noneMatch(app -> isGame(app) && sameApp(file, hostUuid, app))) {
+            if (!hostUuid.equalsIgnoreCase(file.get("host_uuid")) ||
+                    apps.stream().anyMatch(app -> isGame(app) && sameApp(file, hostUuid, app))) {
+                continue;
+            }
+            if (anyGame || apps.stream().anyMatch(app -> app.other && sameApp(file, hostUuid, app))) {
                 stale.add(e.getKey());
             }
         }

@@ -45,8 +45,11 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
     private void showTab() {
         itemList.clear();
         boolean split = hasBothKinds();
+        if (!split) {
+            others = false;
+        }
         for (AppView.AppObject app : visibleApps) {
-            if (!split || others != com.limelight.utils.ArtPlanner.isGame(app.app.getAppName())) {
+            if (!split || others == isOther(app)) {
                 itemList.add(app);
             }
         }
@@ -64,13 +67,18 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         boolean game = false;
         boolean other = false;
         for (AppView.AppObject app : visibleApps) {
-            if (com.limelight.utils.ArtPlanner.isGame(app.app.getAppName())) {
-                game = true;
-            } else {
+            if (isOther(app)) {
                 other = true;
+            } else {
+                game = true;
             }
         }
         return game && other;
+    }
+
+    private boolean isOther(AppView.AppObject app) {
+        return com.limelight.utils.AppKind.isOther(context, computer.uuid,
+                app.app.getAppUUID(), app.app.getAppName());
     }
 
     public boolean showingOthers() {

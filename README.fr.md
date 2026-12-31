@@ -85,7 +85,7 @@ L'assistant avance étape par étape : choisir l'ordinateur, saisir le code sur 
 
 ### Mes jeux
 
-Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ou **Y** ouvre les options, **L1 / R1** passe des jeux aux autres applications.
+Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ou **Y** ouvre les options, **L1 / R1** passe des jeux aux autres applications. Tout arrive dans les jeux : un appui long range une entrée dans « Autre » (sans raccourci pour le lanceur), ou la ramène.
 
 ![Mes jeux](docs/captures/3-jeux.png)
 
@@ -97,7 +97,7 @@ La jaquette, l'avancement, le réseau, la qualité, le débit et les joueurs. La
 
 ### VPN d'un PC
 
-Chaque PC a le sien : aucun, un fichier WireGuard fourni par votre box, ou Tailscale (installé sur le PC et la console).
+Chaque PC a le sien. La liste ne montre que les VPN configurés ; **Ajouter un VPN** propose un fichier WireGuard fourni par votre box, ou Tailscale (installé sur le PC et la console) avec l'adresse Tailscale du PC.
 
 ![Choix du VPN](docs/captures/5-vpn.png)
 

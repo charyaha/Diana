@@ -650,6 +650,7 @@ public final class SetupWizard extends Dialog {
                 message(e.getMessage());
                 return;
             }
+            StreamMode.setTailscaleAddress(activity, uuid, tailscaleAddress());
             StreamMode.setVpnNameFor(activity, uuid, Vpn.TAILSCALE);
             go(PICTURE);
         });

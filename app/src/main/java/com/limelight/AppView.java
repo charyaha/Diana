@@ -82,6 +82,7 @@ public class AppView extends AppCompatActivity {
     private final static int CREATE_SHORTCUT_ID = 6;
     private final static int EXPORT_LAUNCHER_FILE_ID = 7;
     private final static int HIDE_APP_ID = 8;
+    private final static int MOVE_APP_ID = 40;
     private final static int START_WITH_VDISPLAY = 20;
     private final static int START_WITH_QUIT_VDISPLAY = 21;
 
@@ -568,8 +569,13 @@ public class AppView extends AppCompatActivity {
             }
         }
 
-        // Only show the hide checkbox if this is not the currently running app or it's already hidden
-        if (lastRunningAppId != selectedApp.app.getAppId() || selectedApp.isHidden) {
+        boolean other = com.limelight.utils.AppKind.isOther(this, computer.uuid,
+                selectedApp.app.getAppUUID(), selectedApp.app.getAppName());
+        menu.add(Menu.NONE, MOVE_APP_ID, 3, getResources().getString(
+                other ? R.string.move_to_games : R.string.move_to_others));
+
+        // Kept only to bring back what was hidden before
+        if (selectedApp.isHidden) {
             MenuItem hideAppItem = menu.add(Menu.NONE, HIDE_APP_ID, 3, getResources().getString(R.string.applist_menu_hide_app));
             hideAppItem.setCheckable(true);
             hideAppItem.setChecked(selectedApp.isHidden);
@@ -591,7 +597,9 @@ public class AppView extends AppCompatActivity {
             }
         }
 
-        menu.add(Menu.NONE, EXPORT_LAUNCHER_FILE_ID, 6, getResources().getString(R.string.applist_menu_export_launcher));
+        if (!other) {
+            menu.add(Menu.NONE, EXPORT_LAUNCHER_FILE_ID, 6, getResources().getString(R.string.applist_menu_export_launcher));
+        }
     }
 
     @Override
@@ -687,6 +695,21 @@ public class AppView extends AppCompatActivity {
                 return true;
             }
 
+            case MOVE_APP_ID: {
+                boolean other = com.limelight.utils.AppKind.isOther(this, computer.uuid,
+                        app.app.getAppUUID(), app.app.getAppName());
+                com.limelight.utils.AppKind.setOther(this, computer.uuid,
+                        app.app.getAppUUID(), app.app.getAppName(), !other);
+                appGridAdapter.runningChanged();
+                showTabs();
+                List<NvApp> list = new ArrayList<>();
+                for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
+                    list.add(appGridAdapter.getFull(i).app);
+                }
+                syncLauncherFiles(list);
+                return true;
+            }
+
             case CREATE_SHORTCUT_ID: {
                 ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
                 Bitmap appBits = ((BitmapDrawable) appImageView.getDrawable()).getBitmap();
@@ -762,7 +785,9 @@ public class AppView extends AppCompatActivity {
         List<ArtPlanner.App> apps = new ArrayList<>();
         for (NvApp app : appList) {
             if (!hiddenAppIds.contains(app.getAppId())) {
-                apps.add(new ArtPlanner.App(app.getAppUUID(), app.getAppName()));
+                apps.add(new ArtPlanner.App(app.getAppUUID(), app.getAppName(),
+                        com.limelight.utils.AppKind.isOther(this, computer.uuid,
+                                app.getAppUUID(), app.getAppName())));
             }
         }
         LauncherFileSync.sync(this, computer.uuid, computer.name, apps);

@@ -16,7 +16,6 @@ import android.view.View;
 
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
-import com.limelight.utils.ArtPlanner;
 import com.limelight.utils.CacheHelper;
 
 import java.io.File;
@@ -168,7 +167,8 @@ public final class DianaSky extends View {
             String raw = CacheHelper.readInputStreamToString(
                     CacheHelper.openCacheFileForInput(context.getCacheDir(), "applist", computer));
             for (NvApp app : NvHTTP.getAppListByReader(new java.io.StringReader(raw))) {
-                if (ArtPlanner.isGame(app.getAppName())) {
+                if (!com.limelight.utils.AppKind.isOther(context, computer,
+                        app.getAppUUID(), app.getAppName())) {
                     names.add(app.getAppId() + ".png");
                 }
             }

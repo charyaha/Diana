@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pcvpn_add">VPN hinzufügen</string>
+    <string name="vpn_add_wireguard">WireGuard (.conf-Datei)</string>
+    <string name="vpn_add_tailscale">Tailscale (Adresse des PCs)</string>
+    <string name="tailscale_ready">Tailscale ist für diesen PC eingerichtet. Es muss auf dem PC mit demselben Konto verbunden sein.</string>
+</resources>

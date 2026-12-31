@@ -85,7 +85,7 @@ The assistant goes step by step: pick the computer, type the code on the PC, cho
 
 ### Games
 
-Covers on one row, the running game first. **A** starts, **X** or **Y** opens the options, **L1 / R1** switches between games and other apps.
+Covers on one row, the running game first. **A** starts, **X** or **Y** opens the options, **L1 / R1** switches between games and other apps. Everything starts in Games: a long press moves an entry to Other (no launcher shortcut), or back.
 
 ![Games](docs/captures/en/3-jeux.png)
 
@@ -97,7 +97,7 @@ Cover, progress, network, quality, bitrate and players. The gamepad that starts 
 
 ### VPN of a PC
 
-Each PC has its own: none, a WireGuard file from your router, or Tailscale (installed on the PC and the handheld).
+Each PC has its own. The list only shows the VPNs that are set up; **Add a VPN** offers a WireGuard file from your router, or Tailscale (installed on the PC and the console) with the PC's Tailscale address.
 
 ![VPN choice](docs/captures/en/5-vpn.png)
 

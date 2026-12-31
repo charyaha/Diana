@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="move_to_others">Sposta in «Altro» (senza .art)</string>
+    <string name="move_to_games">Sposta in «Giochi»</string>
+</resources>

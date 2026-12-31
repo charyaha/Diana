@@ -95,7 +95,26 @@ public final class StreamMode {
         // The last two are what was chosen before each PC had its own
         String chosen = p.getString(KEY_PC_VPN + "@" + uuid,
                 p.getString(KEY_PC_VPN, p.getString(Vpn.KEY_DEFAULT, null)));
+        // Tailscale only counts once this PC has been given its Tailscale address
+        if (Vpn.TAILSCALE.equals(chosen) && tailscaleAddress(context, uuid) == null) {
+            return null;
+        }
         return chosen != null && Vpn.names(context).contains(chosen) ? chosen : null;
+    }
+
+    /** The Tailscale address typed for this PC, null when Tailscale was never set up for it. */
+    public static String tailscaleAddress(Context context, String uuid) {
+        return prefs(context).getString("app_tailscale@" + uuid, null);
+    }
+
+    public static void setTailscaleAddress(Context context, String uuid, String address) {
+        SharedPreferences.Editor edit = prefs(context).edit();
+        if (address == null) {
+            edit.remove("app_tailscale@" + uuid);
+        } else {
+            edit.putString("app_tailscale@" + uuid, address);
+        }
+        edit.apply();
     }
 
     // Once: a single VPN used to apply without being chosen, it stays the choice of the PCs of that time

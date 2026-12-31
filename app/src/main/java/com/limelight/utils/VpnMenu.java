@@ -7,9 +7,16 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
+import android.text.InputType;
+import android.widget.EditText;
 import android.widget.Toast;
 
+import com.limelight.PcView;
 import com.limelight.R;
+import com.limelight.computers.ComputerDatabaseManager;
+import com.limelight.computers.ComputerManagerService;
+import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.NvHTTP;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,12 +31,16 @@ public final class VpnMenu {
     public static void show(Activity activity, String uuid, String pcName) {
         List<String> files = new ArrayList<>(Vpn.names(activity));
         files.remove(Vpn.TAILSCALE);
+        // Only what is really set up: Tailscale appears once this PC has its address
+        List<String> set = new ArrayList<>(files);
+        if (StreamMode.tailscaleAddress(activity, uuid) != null) {
+            set.add(Vpn.TAILSCALE);
+        }
 
         List<String> lines = new ArrayList<>();
         lines.add(activity.getString(R.string.vpn_none));
-        lines.addAll(files);
-        lines.add(Vpn.TAILSCALE);
-        lines.add("+  " + activity.getString(R.string.vpn_import));
+        lines.addAll(set);
+        lines.add("+  " + activity.getString(R.string.pcvpn_add));
 
         String current = StreamMode.vpnNameFor(activity, uuid);
         int checked = current == null ? 0 : lines.indexOf(current);
@@ -40,45 +51,100 @@ public final class VpnMenu {
                     if (which == 0) {
                         StreamMode.setVpnNameFor(activity, uuid, "");
                     } else if (which == lines.size() - 1) {
-                        pickFile(activity, uuid);
-                    } else if (Vpn.TAILSCALE.equals(lines.get(which))) {
-                        useTailscale(activity, uuid);
+                        add(activity, uuid);
                     } else {
                         StreamMode.setVpnNameFor(activity, uuid, lines.get(which));
-                        askConsent(activity);
+                        if (!Vpn.TAILSCALE.equals(lines.get(which))) {
+                            askConsent(activity);
+                        }
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null);
-        if (!files.isEmpty()) {
-            dialog.setNeutralButton(R.string.vpn_delete, (d, w) -> delete(activity, files));
+        if (!set.isEmpty()) {
+            dialog.setNeutralButton(R.string.vpn_delete, (d, w) -> delete(activity, uuid, set));
         }
         dialog.show();
     }
 
-    private static void useTailscale(Activity activity, String uuid) {
+    private static void add(Activity activity, String uuid) {
+        String[] kinds = {activity.getString(R.string.vpn_add_wireguard),
+                activity.getString(R.string.vpn_add_tailscale)};
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.pcvpn_add)
+                .setItems(kinds, (d, which) -> {
+                    if (which == 0) {
+                        pickFile(activity, uuid);
+                    } else if (!Vpn.tailscaleInstalled(activity)) {
+                        message(activity, activity.getString(R.string.tailscale_missing));
+                    } else {
+                        askAddress(activity, uuid);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void askAddress(Activity activity, String uuid) {
+        EditText field = new EditText(activity);
+        field.setSingleLine(true);
+        field.setHint("100.64.0.1");
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.setup_tailscale_title)
+                .setMessage(R.string.setup_tailscale_where)
+                .setView(field)
+                .setPositiveButton(android.R.string.ok,
+                        (d, w) -> useTailscale(activity, uuid, field.getText().toString().trim()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Keeps the address with the PC, without trying it: at home Tailscale is off. */
+    private static void useTailscale(Activity activity, String uuid, String typed) {
+        ComputerManagerService.ComputerManagerBinder binder =
+                activity instanceof PcView ? ((PcView) activity).binder() : null;
+        ComputerDetails computer = binder == null ? null : binder.getComputer(uuid);
+        if (computer == null || !typed.matches("[A-Za-z0-9][A-Za-z0-9.-]*")) {
+            message(activity, activity.getString(R.string.setup_bad_address));
+            return;
+        }
         try {
             Vpn.addTailscale(activity);
         } catch (java.io.IOException e) {
-            Toast.makeText(activity, e.getMessage(), Toast.LENGTH_LONG).show();
+            message(activity, e.getMessage());
             return;
         }
+        computer.manualAddress = new ComputerDetails.AddressTuple(typed, NvHTTP.DEFAULT_HTTP_PORT);
+        ComputerDatabaseManager database = new ComputerDatabaseManager(activity);
+        database.updateComputer(computer);
+        database.close();
+        StreamMode.setTailscaleAddress(activity, uuid, typed);
         StreamMode.setVpnNameFor(activity, uuid, Vpn.TAILSCALE);
+        message(activity, activity.getString(R.string.tailscale_ready));
+    }
+
+    private static void message(Activity activity, String text) {
         new AlertDialog.Builder(activity)
                 .setTitle(Vpn.TAILSCALE)
-                .setMessage(Vpn.tailscaleInstalled(activity)
-                        ? R.string.tailscale_added : R.string.tailscale_missing)
+                .setMessage(text)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
 
-    private static void delete(Activity activity, List<String> files) {
+    private static void delete(Activity activity, String uuid, List<String> set) {
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.vpn_delete)
-                .setItems(files.toArray(new String[0]), (d, which) ->
+                .setItems(set.toArray(new String[0]), (d, which) ->
                         new AlertDialog.Builder(activity)
-                                .setMessage(activity.getString(R.string.vpn_remove, files.get(which)))
-                                .setPositiveButton(R.string.vpn_delete,
-                                        (d2, w) -> Vpn.delete(activity, files.get(which)))
+                                .setMessage(activity.getString(R.string.vpn_remove, set.get(which)))
+                                .setPositiveButton(R.string.vpn_delete, (d2, w) -> {
+                                    if (Vpn.TAILSCALE.equals(set.get(which))) {
+                                        // Taken from this PC only
+                                        StreamMode.setTailscaleAddress(activity, uuid, null);
+                                    } else {
+                                        Vpn.delete(activity, set.get(which));
+                                    }
+                                })
                                 .setNegativeButton(android.R.string.cancel, null)
                                 .show())
                 .show();
