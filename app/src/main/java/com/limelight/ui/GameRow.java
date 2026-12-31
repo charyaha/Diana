@@ -64,6 +64,14 @@ public final class GameRow extends LinearLayout {
     private final TextView subtitle;
     private final Map<Integer, Card> cards = new HashMap<>();
     private Card chosen;
+    // The controller's selection has left the row, for the buttons at the top
+    private boolean away;
+    private final android.view.ViewTreeObserver.OnGlobalFocusChangeListener leaving = (from, to) -> {
+        // Nothing focused, as under a finger: leave the row as it is
+        if (to != null) {
+            setAway(!(to instanceof Card));
+        }
+    };
     private int seenRunning;
     private ObjectAnimator sliding;
     private Drawable painted = new ColorDrawable(Color.TRANSPARENT);
@@ -273,13 +281,35 @@ public final class GameRow extends LinearLayout {
         return card;
     }
 
+    private void setAway(boolean value) {
+        if (away != value) {
+            away = value;
+            title.setAlpha(value ? 0f : 1f);
+            if (chosen != null) {
+                arrange(true);
+            }
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnGlobalFocusChangeListener(leaving);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnGlobalFocusChangeListener(leaving);
+        super.onDetachedFromWindow();
+    }
+
     /** Grows the chosen card and moves the others aside. */
     private void arrange(boolean animate) {
-        int at = row.indexOfChild(chosen);
+        int at = away ? -1 : row.indexOfChild(chosen);
         for (int i = 0; i < row.getChildCount(); i++) {
             Card card = (Card) row.getChildAt(i);
             float scale = i == at ? GROWN : 1f;
-            float aside = i < at ? -px(ROOM) : i > at ? px(ROOM) : 0;
+            float aside = at < 0 ? 0 : i < at ? -px(ROOM) : i > at ? px(ROOM) : 0;
             card.animate().cancel();
             if (animate) {
                 card.animate().scaleX(scale).scaleY(scale).translationX(aside)
