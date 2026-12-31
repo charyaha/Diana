@@ -43,12 +43,13 @@ Diana is built from [Artemis](https://github.com/ClassicOldSong/moonlight-androi
 
 ## 🔧 AYN problems fixed
 
-These fixes work **even when Diana is closed** (Android game, emulator, launcher).
+### While streaming: the DualSense Edge
 
-| The problem | With Diana |
-|---|---|
-| **DualSense Edge:** the handheld creates a copy of it, and L2 / R2 may respond incorrectly | The built-in controls are switched off when you plug into a TV (or, optionally, when a gamepad connects) |
-| **Bluetooth gamepads** staying on while the handheld sleeps | They switch off after 10 minutes to 1 hour of sleep, your choice |
+The handheld creates a copy of the gamepad, and **L2 / R2 may respond incorrectly**. While you play with Diana, the built-in controls are switched off when you plug into a TV (or, optionally, when a gamepad connects).
+
+### All the time: gamepads that sleep
+
+Bluetooth gamepads stay on while the handheld sleeps. With Diana they **switch off after 10 minutes to 1 hour of sleep**, your choice, **even when Diana is closed** (Android game, emulator, launcher).
 
 ## ⚡ The rest is automatic
 

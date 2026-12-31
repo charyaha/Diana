@@ -43,12 +43,13 @@ Diana est construite à partir d'[Artemis](https://github.com/ClassicOldSong/moo
 
 ## 🔧 Les soucis AYN corrigés
 
-Ces corrections marchent **même quand Diana est fermée** (jeu Android, émulateur, lanceur).
+### Pendant le streaming : la DualSense Edge
 
-| Le souci | Avec Diana |
-|---|---|
-| **DualSense Edge :** la console en crée une copie, et les gâchettes L2 / R2 peuvent mal répondre | Les commandes de la console sont coupées au branchement sur la télé (ou, en option, dès qu'une manette se connecte) |
-| **Manettes Bluetooth** qui restent allumées quand la console dort | Elles s'éteignent après 10 minutes à 1 heure de veille, au choix |
+La console crée une copie de la manette, et les gâchettes **L2 / R2 peuvent mal répondre**. Pendant que vous jouez avec Diana, les commandes de la console sont coupées au branchement sur la télé (ou, en option, dès qu'une manette se connecte).
+
+### Tout le temps : les manettes en veille
+
+Les manettes Bluetooth restent allumées quand la console dort. Avec Diana, elles **s'éteignent après 10 minutes à 1 heure de veille**, au choix, **même quand Diana est fermée** (jeu Android, émulateur, lanceur).
 
 ## ⚡ Le reste est automatique
 
