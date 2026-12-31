@@ -11,6 +11,20 @@ et [Moonlight](https://github.com/moonlight-stream/moonlight-android) : le jeu t
 
 > Version bêta, testée uniquement sur l'**AYN Odin 2 Portal**.
 
+## Artemis ou Diana ?
+
+**Artemis est un excellent client de streaming, pour tous les appareils : il vous donne les réglages.
+Diana en part pour faire de la console AYN une console de jeu : elle fait les réglages à votre place.**
+
+| | Artemis | Diana |
+|---|---|---|
+| **But** | Diffuser le PC sur un appareil Android | Jouer comme sur une console |
+| **Appareils** | Tous les appareils Android | Pensée pour les AYN |
+| **Réglages d'image** | Des profils à préparer et choisir | Maison ou dehors, choisi tout seul |
+| **Autour du jeu** (VPN, manettes, lanceur) | À gérer vous-même | Géré par l'application |
+
+Si vous voulez tout régler finement, ou si vous n'avez pas de console AYN, Artemis est un très bon choix.
+
 ## 🔧 Les soucis AYN corrigés
 
 Ces corrections marchent **même quand Diana est fermée** (jeu Android, émulateur, lanceur).
@@ -44,7 +58,7 @@ En plus de ce qui précède :
 - un accueil façon console, avec de grandes jaquettes et un bouton **Reprendre** ;
 - un écran de lancement qui montre la progression et les joueurs ;
 - le choix des manettes actives et de leur numéro de joueur ;
-- les apports d'Artemis, dont l'écran virtuel (avec Apollo ou Vibepollo).
+- et elle garde les apports d'Artemis, dont l'écran virtuel (avec Apollo ou Vibepollo).
 
 ## En images
 
