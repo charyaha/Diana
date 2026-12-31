@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launch_closing">Fermeture du jeu précédent…</string>
+    <string name="launch_closing_failed">Le jeu précédent ne se ferme pas. S\'il a été lancé depuis un autre appareil, ferme-le là-bas ou sur le PC.</string>
+</resources>

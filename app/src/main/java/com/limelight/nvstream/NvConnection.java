@@ -89,6 +89,76 @@ public class NvConnection {
         return new SecureRandom().nextInt();
     }
 
+    private static final int CLOSE_WAIT_MS = 30000;
+    private volatile boolean waitAborted;
+
+    /** The player left the loading screen: nothing must be launched after that. */
+    public void abortWait() {
+        waitAborted = true;
+    }
+
+    private static boolean isClosing(HostHttpResponseException e) {
+        String message = String.valueOf(e.getMessage()).toLowerCase(java.util.Locale.ROOT);
+        return e.getErrorCode() == 503 && (message.contains("progress") || message.contains("retry"));
+    }
+
+    /**
+     * Asks every second whether the PC is free, then launches. A refusal because it is still busy
+     * is tried again instead of being shown.
+     */
+    private boolean waitAndLaunch(NvHTTP h, ConnectionContext context, boolean quit)
+            throws IOException, XmlPullParserException {
+        context.connListener.closingPrevious();
+        long end = System.nanoTime() + CLOSE_WAIT_MS * 1000000L;
+        boolean asked = !quit;
+        HostHttpResponseException refusal = null;
+
+        while (!waitAborted) {
+            try {
+                if (!asked) {
+                    if (!h.quitApp()) {
+                        context.connListener.displayMessage("Failed to quit previous session! You must quit it manually");
+                        return false;
+                    }
+                    asked = true;
+                }
+
+                String info = h.getServerInfo(true);
+                String uuid = h.getCurrentGameUUID(info);
+                if (h.getCurrentGame(info) == 0 && (uuid == null || uuid.isEmpty()) && !waitAborted &&
+                        h.launchApp(context, "launch", context.streamConfig.getApp().getAppUUID(),
+                                context.streamConfig.getApp().getAppId(), context.negotiatedHdr)) {
+                    LimeLog.info("Jeu : lancement après la fermeture du précédent");
+                    return true;
+                }
+                refusal = null;
+            } catch (HostHttpResponseException e) {
+                if (e.getErrorCode() == 599) {
+                    // The PC accepted to quit but still reports the game: it is closing
+                    asked = true;
+                } else if (e.getErrorCode() == 503) {
+                    refusal = e;
+                } else {
+                    throw e;
+                }
+            }
+
+            if (System.nanoTime() > end) {
+                if (refusal != null) {
+                    throw refusal;
+                }
+                context.connListener.displayMessage(context.connListener.closingFailed());
+                return false;
+            }
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                return false;
+            }
+        }
+        return false;
+    }
+
     public void stop() {
         // Interrupt any pending connection. This is thread-safe.
         MoonBridge.interruptConnection();
@@ -339,6 +409,8 @@ public class NvConnection {
                     context.connListener.displayMessage("The application is minimized. Resume it on the PC manually or " +
                             "quit the session and start streaming again.");
                     return false;
+                } else if (isClosing(e)) {
+                    return waitAndLaunch(h, context, false);
                 } else {
                     throw e;
                 }
@@ -354,33 +426,23 @@ public class NvConnection {
 
     protected boolean quitAndLaunch(NvHTTP h, ConnectionContext context) throws IOException,
             XmlPullParserException {
-        try {
-            if (!h.quitApp()) {
-                context.connListener.displayMessage("Failed to quit previous session! You must quit it manually");
-                return false;
-            } 
-        } catch (HostHttpResponseException e) {
-            if (e.getErrorCode() == 599) {
-                context.connListener.displayMessage("This session wasn't started by this device," +
-                        " so it cannot be quit. End streaming on the original " +
-                        "device or the PC itself. (Error code: "+e.getErrorCode()+")");
-                return false;
-            }
-            else {
-                throw e;
-            }
-        }
-
-        return launchNotRunningApp(h, context);
+        return waitAndLaunch(h, context, true);
     }
-    
+
     private boolean launchNotRunningApp(NvHTTP h, ConnectionContext context)
             throws IOException, XmlPullParserException {
         // Launch the app since it's not running
         LimeLog.info("Jeu : nouveau lancement");
-        if (!h.launchApp(context, "launch", context.streamConfig.getApp().getAppUUID(), context.streamConfig.getApp().getAppId(), context.negotiatedHdr)) {
-            context.connListener.displayMessage("Failed to launch application");
-            return false;
+        try {
+            if (!h.launchApp(context, "launch", context.streamConfig.getApp().getAppUUID(), context.streamConfig.getApp().getAppId(), context.negotiatedHdr)) {
+                context.connListener.displayMessage("Failed to launch application");
+                return false;
+            }
+        } catch (HostHttpResponseException e) {
+            if (isClosing(e)) {
+                return waitAndLaunch(h, context, false);
+            }
+            throw e;
         }
         
         LimeLog.info("Launched new game session");
@@ -409,6 +471,9 @@ public class NvConnection {
                             if (!retry) {
                                 return;
                             }
+                        }
+                        if (waitAborted) {
+                            return;
                         }
                         context.connListener.stageComplete(appName);
                     } catch (HostHttpResponseException e) {

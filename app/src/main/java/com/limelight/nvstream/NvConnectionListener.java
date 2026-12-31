@@ -10,6 +10,10 @@ public interface NvConnectionListener {
     void connectionStatusUpdate(int connectionStatus);
     
     void displayMessage(String message);
+
+    /** The previous session is still closing: the new game waits for it. */
+    default void closingPrevious() {}
+    default String closingFailed() { return "The previous game did not close."; }
     void displayTransientMessage(String message);
 
     void rumble(short controllerNumber, short lowFreqMotor, short highFreqMotor);

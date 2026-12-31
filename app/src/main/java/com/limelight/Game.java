@@ -1812,6 +1812,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             int videoFormat = decoderRenderer.getActiveVideoFormat();
 
             displayedFailureDialog = true;
+            conn.abortWait();
             stopConnection();
             String message = null;
             String selectedVideoFormat = "";
@@ -3466,6 +3467,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
 
         return handleMotionEvent(view, event);
+    }
+
+    @Override
+    public void closingPrevious() {
+        com.limelight.utils.Journal.add("Jeu : fermeture du précédent en cours");
+        runOnUiThread(() -> {
+            if (spinner != null) {
+                spinner.setMessage(getString(R.string.launch_closing));
+            }
+        });
+    }
+
+    @Override
+    public String closingFailed() {
+        return getString(R.string.launch_closing_failed);
     }
 
     @Override

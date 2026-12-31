@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launch_closing">Chiusura del gioco precedente…</string>
+    <string name="launch_closing_failed">Il gioco precedente non si chiude. Se è stato avviato da un altro dispositivo, chiudilo lì o sul PC.</string>
+</resources>
