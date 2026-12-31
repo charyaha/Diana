@@ -115,7 +115,7 @@ public final class SetupWizard extends Dialog {
         header.addView(logo, new LinearLayout.LayoutParams(px(82), px(82)));
         LinearLayout names = column();
         names.addView(label("Diana", 40, Color.WHITE, true));
-        TextView tag = label("STREAMING FOR AYN", 17, 0xFFB9B0C9, false);
+        TextView tag = label("PC GAME STREAMING", 17, 0xFFB9B0C9, false);
         tag.setLetterSpacing(0.16f);
         names.addView(tag);
         LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);

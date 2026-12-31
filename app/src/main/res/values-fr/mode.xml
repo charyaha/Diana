@@ -64,10 +64,10 @@
     <string name="wallpaper_picture">Une de mes images…</string>
     <string name="wallpaper_failed">Impossible de lire cette image</string>
     <string name="pads_help">A : activer ou désactiver    ◀ ▶ : numéro de joueur</string>
-    <string name="pads_settings_title">Réglages des manettes</string>
-    <string name="pads_cut_tv">Couper la manette de la console quand la télé est branchée (HDMI)</string>
-    <string name="pads_cut_pad">La couper aussi dès qu’une manette est connectée, sans télé</string>
-    <string name="pads_sleep_question">Éteindre les manettes après une veille de :</string>
+    <string name="pads_settings_title">Pour AYN : réglages des manettes</string>
+    <string name="pads_cut_tv">Pour AYN : couper la manette de la console quand la télé est branchée (HDMI)</string>
+    <string name="pads_cut_pad">Pour AYN : la couper aussi dès qu’une manette est connectée, sans télé</string>
+    <string name="pads_sleep_question">Pour AYN : éteindre les manettes après une veille de :</string>
     <string name="pads_never">Jamais</string>
     <string name="pads_none">Aucune manette connectée</string>
     <string name="pads_on">Activée</string>

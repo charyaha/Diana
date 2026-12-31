@@ -132,10 +132,10 @@
     <string name="wallpaper_picture">Eines meiner Bilder…</string>
     <string name="wallpaper_failed">Dieses Bild konnte nicht gelesen werden</string>
     <string name="pads_help">A: aktivieren oder deaktivieren    ◀ ▶: Spielernummer</string>
-    <string name="pads_settings_title">Controller-Einstellungen</string>
-    <string name="pads_cut_tv">Controller der Konsole abschalten, wenn der Fernseher angeschlossen ist (HDMI)</string>
-    <string name="pads_cut_pad">Auch abschalten, sobald ein Controller verbunden ist, ohne Fernseher</string>
-    <string name="pads_sleep_question">Controller ausschalten nach einem Ruhezustand von:</string>
+    <string name="pads_settings_title">Für AYN: Controller-Einstellungen</string>
+    <string name="pads_cut_tv">Für AYN: Controller der Konsole abschalten, wenn der Fernseher angeschlossen ist (HDMI)</string>
+    <string name="pads_cut_pad">Für AYN: Auch abschalten, sobald ein Controller verbunden ist, ohne Fernseher</string>
+    <string name="pads_sleep_question">Für AYN: Controller ausschalten nach einem Ruhezustand von:</string>
     <string name="pads_never">Nie</string>
     <string name="pads_none">Kein Controller verbunden</string>
     <string name="pads_on">Aktiviert</string>

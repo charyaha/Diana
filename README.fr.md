@@ -1,4 +1,4 @@
-# Diana — Streaming for AYN
+# Diana — PC Game Streaming
 
 🇬🇧 [English](README.md) · 🇫🇷 **Français**
 

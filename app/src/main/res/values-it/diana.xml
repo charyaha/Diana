@@ -132,10 +132,10 @@
     <string name="wallpaper_picture">Una delle mie immagini…</string>
     <string name="wallpaper_failed">Impossibile leggere questa immagine</string>
     <string name="pads_help">A: attiva o disattiva    ◀ ▶: numero giocatore</string>
-    <string name="pads_settings_title">Impostazioni dei controller</string>
-    <string name="pads_cut_tv">Disattiva il controller della console quando il televisore è collegato (HDMI)</string>
-    <string name="pads_cut_pad">Disattivalo anche appena si collega un controller, senza televisore</string>
-    <string name="pads_sleep_question">Spegni i controller dopo uno standby di:</string>
+    <string name="pads_settings_title">Per AYN: Impostazioni dei controller</string>
+    <string name="pads_cut_tv">Per AYN: Disattiva il controller della console quando il televisore è collegato (HDMI)</string>
+    <string name="pads_cut_pad">Per AYN: Disattivalo anche appena si collega un controller, senza televisore</string>
+    <string name="pads_sleep_question">Per AYN: Spegni i controller dopo uno standby di:</string>
     <string name="pads_never">Mai</string>
     <string name="pads_none">Nessun controller collegato</string>
     <string name="pads_on">Attivo</string>

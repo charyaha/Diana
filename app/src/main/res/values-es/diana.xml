@@ -132,10 +132,10 @@
     <string name="wallpaper_picture">Una de mis imágenes…</string>
     <string name="wallpaper_failed">No se pudo leer esta imagen</string>
     <string name="pads_help">A: activar o desactivar    ◀ ▶: número de jugador</string>
-    <string name="pads_settings_title">Ajustes de los mandos</string>
-    <string name="pads_cut_tv">Desactivar el mando de la consola cuando el televisor está conectado (HDMI)</string>
-    <string name="pads_cut_pad">Desactivarlo también en cuanto se conecte un mando, sin televisor</string>
-    <string name="pads_sleep_question">Apagar los mandos tras un reposo de:</string>
+    <string name="pads_settings_title">Para AYN: Ajustes de los mandos</string>
+    <string name="pads_cut_tv">Para AYN: Desactivar el mando de la consola cuando el televisor está conectado (HDMI)</string>
+    <string name="pads_cut_pad">Para AYN: Desactivarlo también en cuanto se conecte un mando, sin televisor</string>
+    <string name="pads_sleep_question">Para AYN: Apagar los mandos tras un reposo de:</string>
     <string name="pads_never">Nunca</string>
     <string name="pads_none">Ningún mando conectado</string>
     <string name="pads_on">Activado</string>
