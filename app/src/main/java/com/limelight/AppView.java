@@ -95,6 +95,11 @@ public class AppView extends AppCompatActivity {
     private ComputerManagerService.ComputerManagerBinder managerBinder;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder binder) {
+            // Seen at opening: no search service to talk to, nothing to do rather than crash
+            if (binder == null) {
+                com.limelight.utils.Journal.add("Service de recherche absent à l'ouverture");
+                return;
+            }
             final ComputerManagerService.ComputerManagerBinder localBinder =
                     ((ComputerManagerService.ComputerManagerBinder)binder);
 
