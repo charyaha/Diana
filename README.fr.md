@@ -2,14 +2,19 @@
 
 🇬🇧 [English](README.md) · 🇫🇷 **Français**
 
-**Transformez votre console AYN en vraie console, avec les jeux de votre PC.**
+**Les jeux de votre PC sur Android, comme sur une vraie console.**
+**Et sur une console AYN, des fonctions en plus.**
 
 ![Écran des PC](docs/captures/1-ecran-pc.png)
 
 Diana est une application Android basée sur [Artemis](https://github.com/ClassicOldSong/moonlight-android)
 et [Moonlight](https://github.com/moonlight-stream/moonlight-android) : le jeu tourne sur le PC, vous jouez sur la console.
 
-> Version bêta, testée uniquement sur l'**AYN Odin 2 Portal**.
+| | Tout Android (7 ou plus récent) | En plus sur AYN |
+|---|---|---|
+| **Fonctions** | Streaming, débit automatique, VPN, raccourcis pour lanceur, choix des manettes | Manettes Bluetooth éteintes en veille, correction DualSense Edge |
+
+> Version bêta, testée uniquement sur l'**AYN Odin 2 Portal**, pas sur d'autres appareils.
 
 ## 📶 Débit automatique : vous ne gérez plus rien
 
@@ -41,7 +46,7 @@ Le débit **Auto** est déjà activé pour le jeu à distance. Pour la maison, m
 
 Diana est construite à partir d'[Artemis](https://github.com/ClassicOldSong/moonlight-android), une version enrichie de Moonlight, et en garde les apports, dont l'écran virtuel (avec Apollo ou Vibepollo).
 
-## 🔧 Les soucis AYN corrigés
+## 🔧 En plus sur AYN
 
 ### Pendant le streaming : la DualSense Edge
 
@@ -114,7 +119,7 @@ Chaque manette s'active ou se désactive, avec son numéro de joueur. Le bouton 
 
 ## Bon à savoir
 
-- Android 7 ou plus récent. Les corrections AYN n'ont aucun effet sur les autres appareils et ne sont pas vérifiées sur les autres consoles AYN.
+- Les fonctions AYN n'ont aucun effet sur les autres appareils.
 - Les nouvelles versions publiées ici sont proposées dans l'application.
 - Français, anglais, espagnol, allemand, italien.
 - Projet personnel, sans assistance ni garantie.

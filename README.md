@@ -2,14 +2,19 @@
 
 🇬🇧 **English** · 🇫🇷 [Français](README.fr.md)
 
-**Turn your AYN handheld into a real console, with your PC games.**
+**Your PC games on Android, like on a real console.**
+**And on an AYN handheld, extra features.**
 
 ![PC screen](docs/captures/en/1-ecran-pc.png)
 
 Diana is an Android app based on [Artemis](https://github.com/ClassicOldSong/moonlight-android)
 and [Moonlight](https://github.com/moonlight-stream/moonlight-android): the game runs on your PC, you play on the handheld.
 
-> Beta, tested on the **AYN Odin 2 Portal** only.
+| | Any Android (7 or later) | Extra on AYN |
+|---|---|---|
+| **Features** | Streaming, automatic bitrate, VPN, launcher shortcuts, gamepad choice | Bluetooth gamepads switched off during sleep, DualSense Edge fix |
+
+> Beta, tested on the **AYN Odin 2 Portal** only, not on other devices.
 
 ## 📶 Automatic bitrate: nothing left to manage
 
@@ -41,7 +46,7 @@ You pick the resolution once for home and once for away, and never go back to it
 
 Diana is built from [Artemis](https://github.com/ClassicOldSong/moonlight-android), an enhanced version of Moonlight, and keeps what it adds, including the virtual display (with Apollo or Vibepollo).
 
-## 🔧 AYN problems fixed
+## 🔧 Extra on AYN
 
 ### While streaming: the DualSense Edge
 
@@ -114,7 +119,7 @@ Each gamepad can be enabled or disabled, with its player number. The **Settings*
 
 ## Good to know
 
-- Android 7 or later. The AYN fixes do nothing on other devices and are not verified on other AYN handhelds.
+- The AYN features do nothing on other devices.
 - New versions published here are offered in the app.
 - English, French, Spanish, German, Italian.
 - Personal project, no support or warranty.
