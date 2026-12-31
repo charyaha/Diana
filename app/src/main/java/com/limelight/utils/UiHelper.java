@@ -122,6 +122,33 @@ public class UiHelper {
         }
     }
 
+    /** Full screen: Android's bars are hidden and keep no room; a swipe from an edge shows them. */
+    public static void hideStatusBar(Activity activity) {
+        android.view.Window window = activity.getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController bars = window.getInsetsController();
+            if (bars != null) {
+                bars.setSystemBarsBehavior(
+                        android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                bars.hide(WindowInsets.Type.systemBars());
+            }
+        }
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        // The page was padded for the bars that are gone
+        View content = activity.findViewById(android.R.id.content);
+        content.setOnApplyWindowInsetsListener((view, insets) -> {
+            view.setPadding(0, 0, 0, 0);
+            return insets;
+        });
+        content.setPadding(0, 0, 0, 0);
+        content.requestApplyInsets();
+    }
+
     public static void notifyNewRootView(final Activity activity)
     {
         View rootView = activity.findViewById(android.R.id.content);

@@ -113,6 +113,7 @@ public class ServerHelper {
         gameIntent.putExtra(Game.EXTRA_PC_UUID, computer.uuid);
         gameIntent.putExtra(Game.EXTRA_PC_NAME, computer.name);
         gameIntent.putExtra(Game.EXTRA_VDISPLAY, withVDisplay);
+        gameIntent.putExtra(Game.EXTRA_AUTO_BITRATE, AutoConnect.autoBitrate());
         gameIntent.putExtra(Game.EXTRA_SERVER_COMMANDS, (ArrayList<String>) computer.serverCommands);
 
         try {
@@ -137,8 +138,86 @@ public class ServerHelper {
         return gameIntent;
     }
 
+    // UI thread only
+    private static boolean preparing;
+    // Cancelling moves on: the preparation still running is then ignored
+    private static int attempt;
+
     @RequiresApi(api = Build.VERSION_CODES.O)
     public static void doStart(
+            Activity parent,
+            NvApp app,
+            ComputerDetails computer,
+            ComputerManagerService.ComputerManagerBinder managerBinder,
+            boolean withVDisplay
+    ) {
+        if (!AutoConnect.isConfigured(parent)) {
+            startNow(parent, app, computer, managerBinder, withVDisplay);
+            return;
+        }
+
+        // Pressing again while it prepares must not start a second game
+        if (preparing) {
+            return;
+        }
+        preparing = true;
+        final int mine = ++attempt;
+        final boolean multi = PreferenceConfiguration.readPreferences(parent).multiController;
+        LaunchScreen screen = new LaunchScreen(parent, computer.uuid, app.getAppId(), app.getAppName(),
+                computer.name, true,
+                () -> com.limelight.binding.input.BuiltinGamepad.players(parent, multi),
+                () -> {
+                    attempt++;
+                    preparing = false;
+                });
+
+        new Thread(() -> {
+            ComputerDetails live = managerBinder.getComputer(computer.uuid);
+            ComputerDetails target = live != null ? live : computer;
+            if (AutoConnect.prepare(parent.getApplicationContext(), target)) {
+                waitOnline(managerBinder, target);
+            }
+            boolean test = AutoConnect.willMeasure(parent);
+            screen.describe(0, 0);
+            if (test) {
+                screen.testing();
+            }
+            AutoConnect.measureIfAsked(parent.getApplicationContext(), target);
+            screen.describe(AutoConnect.autoBitrate(), AutoConnect.lastMeasured());
+            parent.runOnUiThread(() -> {
+                if (mine != attempt) {
+                    return;
+                }
+                preparing = false;
+                if (parent.isFinishing() || target.state == ComputerDetails.State.OFFLINE
+                        || target.activeAddress == null) {
+                    screen.dismiss();
+                }
+                if (!parent.isFinishing()) {
+                    startNow(parent, app, target, managerBinder, withVDisplay);
+                    parent.overridePendingTransition(0, 0);
+                    // Stays until the game screen covers it, the list does not show in between
+                    new android.os.Handler(android.os.Looper.getMainLooper())
+                            .postDelayed(screen::dismiss, 1500);
+                }
+            });
+        }).start();
+    }
+
+    /** Blocking. Polling must be running for the state to change. */
+    public static void waitOnline(ComputerManagerService.ComputerManagerBinder managerBinder, ComputerDetails computer) {
+        managerBinder.invalidateStateForComputer(computer.uuid);
+        for (int i = 0; i < 150 && computer.state != ComputerDetails.State.ONLINE; i++) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private static void startNow(
             Activity parent,
             NvApp app,
             ComputerDetails computer,

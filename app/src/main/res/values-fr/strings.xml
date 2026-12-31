@@ -315,7 +315,7 @@
     <string name="audioconf_71surround">Son surround 7.1</string>
 
     <string name="videoformat_auto">Automatique (recommandé)</string>
-    <string name="videoformat_av1always">Préférer AV1 (expérimental)</string>
+    <string name="videoformat_av1always">Préférer AV1</string>
     <string name="videoformat_hevcalways">Préférer HEVC</string>
     <string name="videoformat_h264always">Préférer H.264</string>
 
@@ -590,4 +590,75 @@
     <string name="title_checkbox_remember_zoom_pan">Mémoriser le zoom et le panoramique</string>
     <string name="summary_checkbox_remember_zoom_pan">Enregistre la position de zoom et de panoramique entre les sessions.</string>
     <string name="title_edit_profile">Modifier le profil</string>
+    <string name="title_auto_export_folder">Dossier des raccourcis (launcher)</string>
+    <string name="auto_export_change">Changer de dossier</string>
+    <string name="auto_export_disable">Désactiver</string>
+    <string name="auto_export_failed">Impossible d’écrire les raccourcis. Rechoisis le dossier dans les réglages.</string>
+    <string name="label_connection_type">Basculement automatique</string>
+    <string name="hint_vpn_tunnel">Nom du tunnel WireGuard (vide : pas de VPN)</string>
+    <string name="auto_vpn_connecting">Connexion du VPN…</string>
+    <string-array name="connection_types">
+        <item>Manuel seulement</item>
+        <item>Local (à la maison)</item>
+        <item>Distance (hors de chez moi)</item>
+    </string-array>
+    <string name="title_builtin_gamepad">Manette intégrée de la console</string>
+    <string name="summary_builtin_gamepad">La manette qui lance le jeu est joueur 1, les autres suivent</string>
+    <string name="builtin_gamepad_auto">Automatique (toutes les manettes jouent)</string>
+    <string name="builtin_gamepad_off">Ne jamais ignorer</string>
+    <string name="label_auto_bitrate">Débit choisi automatiquement (le débit réglé plus bas est le maximum)</string>
+    <string name="auto_bitrate_failed">Test de débit impossible, débit par défaut utilisé</string>
+    <string name="loading_profile">%1$s · %2$.1f Mbit/s</string>
+    <string name="loading_profile_auto">%1$s · %2$.1f Mbit/s (auto)</string>
+    <string name="title_app_vpn_tunnel">Tunnel WireGuard (hors de chez moi)</string>
+    <string name="vpn_remove">Retirer %1$s ?</string>
+    <string name="label_use_vpn">Utiliser le VPN</string>
+    <string name="vpn_stopped">VPN coupé</string>
+    <string name="vpn_protocol">Type de VPN</string>
+    <string name="vpn_name">Nom du VPN</string>
+    <string name="vpn_choose_file">Choisir le fichier .conf</string>
+    <string name="vpn_bad_file">Ce n’est pas un fichier WireGuard lisible</string>
+    <string name="vpn_add_first">Ajoute d’abord un VPN dans les réglages</string>
+    <string name="vpn_missing">Ce VPN n’existe plus, choisis-en un autre dans le profil</string>
+    <string name="vpn_no_permission">Autorise Diana à créer un VPN, puis réessaie</string>
+    <string name="vpn_did_not_start">Le VPN n’a pas démarré, vérifie le fichier</string>
+    <string name="vpn_replace">Remplacer</string>
+    <string name="vpn_delete">Retirer</string>
+    <string name="title_app_vpn_auto">Activer le VPN automatiquement quand je ne suis pas à la maison</string>
+    <string name="category_app_shortcuts">Raccourcis</string>
+    <string name="title_app_vpn_tunnels">Liste des VPN</string>
+    <string name="connecting_to_pc">Connexion à ton PC… (touche ici pour le gérer)</string>
+    <string name="summary_auto_export_folder">Garde un fichier .art par jeu dans ce dossier : les nouveaux sont ajoutés, ceux des jeux retirés sont supprimés</string>
+    <string name="auto_export_done">%1$d raccourci(s) mis à jour</string>
+    <string name="auto_bitrate_result">Débit auto : %1$.1f Mbps (liaison : %2$.1f Mbps, jaquette : %3$d Ko)</string>
+    <string name="journal_share">Partager</string>
+    <string name="journal_copy">Copier</string>
+    <string name="journal_clear">Effacer</string>
+    <string name="title_app_update">Mettre à jour</string>
+    <string name="update_checking">Recherche…</string>
+    <string name="update_none">Déjà à jour (%1$s)</string>
+    <string name="update_available">La version %1$s est disponible</string>
+    <string name="update_install">Installer</string>
+    <string name="update_allow">Autorise Diana à installer des applis, puis retouche « Mettre à jour »</string>
+    <string name="update_downloading">Téléchargement…</string>
+    <string name="update_failed">GitHub injoignable : vérifiez la connexion</string>
+    <string name="preparing_stream">Préparation de la connexion…</string>
+    <string name="leave_title">Que veux-tu faire ?</string>
+    <string name="leave_keep_running">Déconnecter</string>
+    <string name="leave_close_game">Quitter la session</string>
+    <string name="leave_cancel">Annuler</string>
+    <string name="speed_test_running">Test de débit en cours…</string>
+    <string name="tab_games">Jeux</string>
+    <string name="tab_others">Autres</string>
+    <string name="advanced_show">Paramètres avancés ▼</string>
+    <string name="advanced_hide">Paramètres avancés ▲</string>
+    <string name="title_enable_10bit">10 bits</string>
+    <string name="summary_enable_10bit">Dégradés plus fins, sans HDR. Demande HEVC ou AV1.</string>
+    <string name="update_button">Mettre à jour</string>
+    <string name="favorite_add">★ Mettre en favori</string>
+    <string name="favorite_remove">Retirer des favoris</string>
+    <string name="back_to_pcs">Retour aux PC</string>
+    <string name="title_pc_vpn">VPN de ce PC</string>
+    <string name="vpn_none">Aucun</string>
+    <string name="vpn_add">Ajouter un VPN</string>
 </resources>

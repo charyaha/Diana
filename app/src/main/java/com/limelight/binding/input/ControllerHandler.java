@@ -118,6 +118,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final Activity activityContext;
     private final double stickDeadzone;
     private final InputDeviceContext defaultContext = new InputDeviceContext();
+    private final android.util.SparseArray<Boolean> ignoredDevices = new android.util.SparseArray<>();
+    private final java.util.Set<Integer> heardDevices = new java.util.HashSet<>();
+    private String builtinSetting = BuiltinGamepad.AUTO;
     private final GameGestures gestures;
     private final InputManager inputManager;
     private final Vibrator deviceVibrator;
@@ -158,6 +161,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         this.sceManager = new SceManager(activityContext);
         this.sceManager.start();
+
+        builtinSetting = BuiltinGamepad.setting(activityContext);
 
         int deadzonePercentage = prefConfig.deadzonePercentage;
 
@@ -207,6 +212,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         // currentControllers set which will allow them to properly unplug
         // if they are removed.
         initialControllers = getAttachedControllerMask(activityContext);
+        journalPads("début du flux");
 
         // Register ourselves for input device notifications
         inputManager.registerInputDeviceListener(this, null);
@@ -229,13 +235,37 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         return hasGameController;
     }
 
+    /** Test builds: every gamepad the system shows, to tell them apart in the log. */
+    private static void journalPads(String when) {
+        StringBuilder list = new StringBuilder("Manettes (" + when + ") :");
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice dev = InputDevice.getDevice(id);
+            if (dev != null && (hasJoystickAxes(dev) || hasGamepadButtons(dev))) {
+                list.append(String.format(java.util.Locale.ROOT, " [%d %s %04x:%04x %s%s%s]", id, dev.getName(),
+                        dev.getVendorId(), dev.getProductId(), dev.getDescriptor().substring(0, 6),
+                        hasJoystickAxes(dev) ? "" : " sans sticks", dev.isVirtual() ? " virtuel" : ""));
+            }
+        }
+        com.limelight.utils.Journal.add(list.toString());
+    }
+
     @Override
     public void onInputDeviceAdded(int deviceId) {
-        // Nothing happening here yet
+        journalPads("branchement de l'appareil " + deviceId);
+        ignoredDevices.clear();
+        // A gamepad that now has to step aside gives its player number back
+        for (int i = inputDeviceContexts.size() - 1; i >= 0; i--) {
+            int id = inputDeviceContexts.keyAt(i);
+            if (BuiltinGamepad.shouldIgnore(InputDevice.getDevice(id), builtinSetting)) {
+                onInputDeviceRemoved(id);
+            }
+        }
     }
 
     @Override
     public void onInputDeviceRemoved(int deviceId) {
+        journalPads("débranchement de l'appareil " + deviceId);
+        ignoredDevices.clear();
         InputDeviceContext context = inputDeviceContexts.get(deviceId);
         if (context != null) {
             LimeLog.info("Removed controller: "+context.name+" ("+deviceId+")");
@@ -377,7 +407,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 continue;
             }
 
-            if (hasJoystickAxes(dev)) {
+            if (hasJoystickAxes(dev) && !BuiltinGamepad.shouldIgnore(dev, BuiltinGamepad.setting(context))) {
                 LimeLog.info("Counting InputDevice: "+dev.getName());
                 mask |= 1 << count++;
             }
@@ -408,7 +438,78 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         return mask;
     }
 
+    /**
+     * The handheld adds a copy (0x2020:0x111) right after a real Sony DualSense (0x054c): one pad,
+     * two devices with consecutive ids. Returns the other one if it already has a player number.
+     */
+    private InputDeviceContext twinOf(GenericControllerContext context) {
+        if (!(context instanceof InputDeviceContext) || context instanceof UsbDeviceContext) {
+            return null;
+        }
+        InputDeviceContext pad = (InputDeviceContext) context;
+        InputDeviceContext twin;
+        if (pad.vendorId == 0x054c) {
+            twin = inputDeviceContexts.get(pad.id + 1);
+            if (twin == null || twin.vendorId != 0x2020 || twin.productId != 0x111) {
+                return null;
+            }
+        } else if (pad.vendorId == 0x2020 && pad.productId == 0x111) {
+            twin = inputDeviceContexts.get(pad.id - 1);
+            if (twin == null || twin.vendorId != 0x054c) {
+                return null;
+            }
+        } else {
+            return null;
+        }
+        return twin.assignedControllerNumber ? twin : null;
+    }
+
+    /**
+     * Declares the gamepads to the PC as soon as the stream starts, without waiting for a button:
+     * first those with a chosen number, in order, then in automatic mode the other external pads,
+     * the one that started the game first.
+     */
+    public void announceChosenPads() {
+        if (stopped) {
+            return;
+        }
+        for (int player = 1; player <= 4; player++) {
+            for (InputDevice dev : BuiltinGamepad.shown()) {
+                if (BuiltinGamepad.player(activityContext, dev) == player) {
+                    announce(dev);
+                }
+            }
+        }
+        java.util.List<InputDevice> others = BuiltinGamepad.shown();
+        others.sort((a, b) -> Boolean.compare(b.getId() == BuiltinGamepad.lead, a.getId() == BuiltinGamepad.lead));
+        for (InputDevice dev : others) {
+            // The built-in controls alone keep waiting for their first button
+            if (!BuiltinGamepad.isHandheld(dev)) {
+                announce(dev);
+            }
+        }
+    }
+
+    private void announce(InputDevice dev) {
+        if (BuiltinGamepad.shouldIgnore(dev, builtinSetting)) {
+            return;
+        }
+        InputDeviceContext context = inputDeviceContexts.get(dev.getId());
+        if (context == null) {
+            context = createInputDeviceContextForDevice(dev);
+            inputDeviceContexts.put(dev.getId(), context);
+        }
+        assignControllerNumberIfNeeded(context);
+    }
+
     private void releaseControllerNumber(GenericControllerContext context) {
+        // The number stays taken while the other face of the same pad uses it
+        InputDeviceContext twin = twinOf(context);
+        if (twin != null && twin.controllerNumber == context.controllerNumber && context.reservedControllerNumber) {
+            twin.reservedControllerNumber = true;
+            context.reservedControllerNumber = false;
+        }
+
         // If we reserved a controller number, remove that reservation
         if (context.reservedControllerNumber) {
             LimeLog.info("Controller number "+context.controllerNumber+" is now available");
@@ -459,6 +560,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             return;
         }
 
+        InputDeviceContext twin = twinOf(context);
+        if (twin != null) {
+            context.controllerNumber = twin.controllerNumber;
+            context.assignedControllerNumber = true;
+            LimeLog.info("Même manette que " + twin.id + " : n° " + (twin.controllerNumber + 1));
+            return;
+        }
+
         if (context instanceof InputDeviceContext) {
             InputDeviceContext devContext = (InputDeviceContext) context;
 
@@ -491,14 +600,26 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             } else {
 
                 LimeLog.info(devContext.name+" ("+context.id+") needs a controller number assigned");
-                if (!devContext.external) {
-                    LimeLog.info("Built-in buttons hardcoded as controller 0");
-                    context.controllerNumber = 0;
-                }
-                else if (prefConfig.multiController && devContext.hasJoystickAxes) {
+                // Player 1 is the pad that started the game, else the first one used
+                if (prefConfig.multiController && devContext.hasJoystickAxes) {
                     LimeLog.info("Reserving the next available controller number");
-                    for (short i = 0; i < MAX_GAMEPADS; i++) {
-                        if ((currentControllers & (1 << i)) == 0) {
+                    int lead = BuiltinGamepad.lead;
+                    boolean keepFirst = lead != -1 && devContext.id != lead && InputDevice.getDevice(lead) != null
+                            && !BuiltinGamepad.shouldIgnore(InputDevice.getDevice(lead), builtinSetting);
+                    // A number chosen in the gamepad list comes first, and stays kept for its pad
+                    int wanted = BuiltinGamepad.player(activityContext, devContext.inputDevice) - 1;
+                    int kept = 0;
+                    for (InputDevice other : BuiltinGamepad.connected()) {
+                        int number = BuiltinGamepad.player(activityContext, other) - 1;
+                        if (number >= 0 && other.getId() != devContext.id
+                                && !BuiltinGamepad.shouldIgnore(other, builtinSetting)) {
+                            kept |= 1 << number;
+                        }
+                    }
+                    int from = wanted >= 0 && (currentControllers & (1 << wanted)) == 0 ? wanted
+                            : (keepFirst ? 1 : 0);
+                    for (short i = (short) from; i < MAX_GAMEPADS; i++) {
+                        if ((currentControllers & (1 << i)) == 0 && (i == wanted || (kept & (1 << i)) == 0)) {
                             // Found an unused controller value
                             currentControllers |= (1 << i);
 
@@ -510,6 +631,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                             break;
                         }
                     }
+                }
+                else if (!devContext.external) {
+                    context.controllerNumber = 0;
                 }
                 else if (!devContext.hasJoystickAxes) {
                     // If this device doesn't have joystick axes, it may be an input device associated
@@ -1036,6 +1160,23 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             if (event.getDeviceId() == -1) {
                 return defaultContext;
             }
+        }
+
+        // Test builds: the first thing received from each device, ignored or not
+        if (heardDevices.add(event.getDeviceId())) {
+            com.limelight.utils.Journal.add("Premier signal de l'appareil " + event.getDeviceId() + " "
+                    + event.getDevice().getName() + (event instanceof KeyEvent
+                    ? " (bouton " + KeyEvent.keyCodeToString(((KeyEvent) event).getKeyCode()) + ")" : " (stick)")
+                    + (BuiltinGamepad.shouldIgnore(event.getDevice(), builtinSetting) ? ", ignoré" : ""));
+        }
+
+        // Events are swallowed, so the built-in pad never takes a player number
+        if (ignoredDevices.get(event.getDeviceId(), null) == null) {
+            ignoredDevices.put(event.getDeviceId(),
+                    BuiltinGamepad.shouldIgnore(event.getDevice(), builtinSetting));
+        }
+        if (ignoredDevices.get(event.getDeviceId())) {
+            return null;
         }
 
         // Return the existing context if it exists
@@ -2010,6 +2151,22 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     // This must only be called if hasDualAmplitudeControlledRumbleVibrators() is true!
+    // The PC only sends changes, this bounds a rumble whose stop gets lost
+    private static final int RUMBLE_MAX_MS = 3000;
+
+    // Replacing the effect with a one millisecond one stops motors that ignore cancel()
+    @TargetApi(31)
+    private void stopRumble(VibratorManager vm) {
+        CombinedVibration.ParallelCombination combo = CombinedVibration.startParallel();
+        for (int id : vm.getVibratorIds()) {
+            combo.addVibrator(id, VibrationEffect.createOneShot(1, 1));
+        }
+        if (vm.getVibratorIds().length > 0) {
+            vm.vibrate(combo.combine());
+        }
+        vm.cancel();
+    }
+
     @TargetApi(31)
     private void rumbleDualVibrators(VibratorManager vm, short lowFreqMotor, short highFreqMotor) {
         // Normalize motor values to 0-255 amplitudes for VibrationManager
@@ -2018,7 +2175,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         // If they're both zero, we can just call cancel().
         if (lowFreqMotor == 0 && highFreqMotor == 0) {
-            vm.cancel();
+            stopRumble(vm);
             return;
         }
 
@@ -2034,7 +2191,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             // It's illegal to create a VibrationEffect with an amplitude of 0.
             // Simply excluding that vibrator from our ParallelCombination will turn it off.
             if (vibratorAmplitudes[i] != 0) {
-                combo.addVibrator(vibratorIds[i], VibrationEffect.createOneShot(60000, vibratorAmplitudes[i]));
+                combo.addVibrator(vibratorIds[i], VibrationEffect.createOneShot(RUMBLE_MAX_MS, vibratorAmplitudes[i]));
             }
         }
 
@@ -2044,6 +2201,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             vibrationAttributes.setUsage(VibrationAttributes.USAGE_MEDIA);
         }
 
+        vm.cancel();
         vm.vibrate(combo.combine(), vibrationAttributes.build());
     }
 
@@ -2077,7 +2235,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         // If they're all zero, we can just call cancel().
         if (lowFreqMotor == 0 && highFreqMotor == 0 && leftTrigger == 0 && rightTrigger == 0) {
-            vm.cancel();
+            stopRumble(vm);
             return;
         }
 
@@ -2092,7 +2250,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             // It's illegal to create a VibrationEffect with an amplitude of 0.
             // Simply excluding that vibrator from our ParallelCombination will turn it off.
             if (vibratorAmplitudes[i] != 0) {
-                combo.addVibrator(vibratorIds[i], VibrationEffect.createOneShot(60000, vibratorAmplitudes[i]));
+                combo.addVibrator(vibratorIds[i], VibrationEffect.createOneShot(RUMBLE_MAX_MS, vibratorAmplitudes[i]));
             }
         }
 
@@ -2102,6 +2260,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             vibrationAttributes.setUsage(VibrationAttributes.USAGE_MEDIA);
         }
 
+        vm.cancel();
         vm.vibrate(combo.combine(), vibrationAttributes.build());
     }
 
@@ -2126,7 +2285,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         // supports amplitude-based vibration control.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (vibrator.hasAmplitudeControl()) {
-                VibrationEffect effect = VibrationEffect.createOneShot(60000, simulatedAmplitude);
+                VibrationEffect effect = VibrationEffect.createOneShot(RUMBLE_MAX_MS, simulatedAmplitude);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     VibrationAttributes vibrationAttributes = new VibrationAttributes.Builder()
                             .setUsage(VibrationAttributes.USAGE_MEDIA)
@@ -2698,8 +2857,13 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         sendControllerInputPacket(context);
 
         if (context.pendingExit && context.inputMap == 0) {
-            // All buttons from the quit combo are lifted. Finish the activity now.
-            activityContext.finish();
+            // All buttons from the quit combo are lifted: ask what to do with the game
+            context.pendingExit = false;
+            if (activityContext instanceof com.limelight.Game) {
+                ((com.limelight.Game) activityContext).askLeave(context);
+            } else {
+                activityContext.finish();
+            }
         }
 
         return true;
@@ -3258,6 +3422,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     type = MoonBridge.guessControllerType(inputDevice.getVendorId(), inputDevice.getProductId());
                     break;
             }
+            // The console's copy of a DualSense is still a DualSense for the PC
+            if (inputDevice.getVendorId() == 0x2020 && inputDevice.getProductId() == 0x111) {
+                type = MoonBridge.LI_CTYPE_PS;
+            }
 
             int supportedButtonFlags = 0;
             for (Map.Entry<Integer, Integer> entry : ANDROID_TO_LI_BUTTON_MAP.entrySet()) {
@@ -3357,6 +3525,17 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 if (hasButtonUnderTouchpad(inputDevice, type)) {
                     supportedButtonFlags |= ControllerPacket.TOUCHPAD_FLAG;
                 }
+            }
+
+            LimeLog.info("Manette annoncée au PC : n° " + (controllerNumber + 1) + ", type " + reportedType + ", " + inputDevice.getName());
+            // The console's copy of a DualSense declares the same abilities as the real one, so
+            // that the PC builds the same virtual gamepad (its gyroscope still sends nothing)
+            if (inputDevice.getVendorId() == 0x2020 && inputDevice.getProductId() == 0x111) {
+                reportedType = MoonBridge.LI_CTYPE_PS;
+                supportedButtonFlags |= ControllerPacket.TOUCHPAD_FLAG;
+                capabilities |= MoonBridge.LI_CCAP_ANALOG_TRIGGERS | MoonBridge.LI_CCAP_RUMBLE
+                        | MoonBridge.LI_CCAP_TOUCHPAD | MoonBridge.LI_CCAP_ACCEL
+                        | MoonBridge.LI_CCAP_GYRO | MoonBridge.LI_CCAP_RGB_LED;
             }
 
             conn.sendControllerArrivalEvent((byte)controllerNumber, getActiveControllerMask(),

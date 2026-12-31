@@ -120,6 +120,11 @@ public class ComputerDetails {
         }
     }
 
+    /** 100.64.0.0/10, the range Tailscale gives out. */
+    private static boolean isTailscale(String address) {
+        return address.matches("100\\.(6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])\\..*");
+    }
+
     public void update(ComputerDetails details) {
         this.state = details.state;
         this.name = details.name;
@@ -129,7 +134,10 @@ public class ComputerDetails {
             this.activeAddress = details.activeAddress;
         }
         // We can get IPv4 loopback addresses with GS IPv6 Forwarder
-        if (details.localAddress != null && !details.localAddress.address.startsWith("127.")) {
+        // Reached through Tailscale, the PC gives that address as its own: the home one is kept
+        if (details.localAddress != null && !details.localAddress.address.startsWith("127.")
+                && (this.localAddress == null || !isTailscale(details.localAddress.address)
+                || isTailscale(this.localAddress.address))) {
             this.localAddress = details.localAddress;
         }
         if (details.remoteAddress != null) {

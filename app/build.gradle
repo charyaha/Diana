@@ -8,11 +8,11 @@ android {
     namespace 'com.limelight'
 
     defaultConfig {
-        minSdk 21
+        minSdk 24
         targetSdk 34
 
-        versionName "20.2.6"
-        versionCode = 57
+        versionName "1.0.0-beta"
+        versionCode = 200
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
@@ -182,6 +182,7 @@ dependencies {
     implementation 'com.google.ai.edge.litert:litert:1.4.0'
     implementation 'com.google.ai.edge.litert:litert-gpu:1.4.0'
     implementation 'org.opencv:opencv:4.12.0'
+    implementation 'com.wireguard.android:tunnel:1.0.20260102'
 
     // Unit test dependencies
     testImplementation 'junit:junit:4.13.2'

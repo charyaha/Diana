@@ -1,6 +1,7 @@
 package com.limelight;
 
 
+import com.limelight.utils.AutoConnect;
 import static com.limelight.StartExternalDisplayControlReceiver.requestFocusToExternalDisplayControl;
 import static com.limelight.binding.input.KeyboardTranslator.getModifier;
 import static com.limelight.utils.ExternalDisplayControlActivity.SECONDARY_SCREEN_NOTIFICATION_ID;
@@ -51,6 +52,7 @@ import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.LaunchScreen;
 import com.limelight.utils.UiHelper;
 
 import android.annotation.SuppressLint;
@@ -184,7 +186,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private int currentOrientation;
 
     public NvConnection conn;
-    private SpinnerDialog spinner;
+    private LaunchScreen spinner;
     private boolean displayedFailureDialog = false;
     private boolean connecting = false;
     public boolean connected = false;
@@ -264,6 +266,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_PC_NAME = "PcName";
     public static final String EXTRA_APP_HDR = "HDR";
     public static final String EXTRA_SERVER_CERT = "ServerCert";
+    public static final String EXTRA_AUTO_BITRATE = "AutoBitrate";
     public static final String EXTRA_VDISPLAY = "VirtualDisplay";
     public static final String EXTRA_SERVER_COMMANDS = "ServerCommands";
     public static final String EXTRA_DISPLAY_ID = "DisplayID";
@@ -338,6 +341,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     };
 
     @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility"})
+    // Shows which profile and bitrate were picked for this stream
+    private String loadingTitle() {
+        int bitrate = getIntent().getIntExtra(EXTRA_AUTO_BITRATE, 0);
+        boolean auto = bitrate > 0;
+        if (!auto) {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            PreferenceConfiguration config = PreferenceConfiguration.readPreferences(this);
+            bitrate = cm.isActiveNetworkMetered() ? config.meteredBitrate : config.bitrate;
+        }
+
+        return getString(auto ? R.string.loading_profile_auto : R.string.loading_profile,
+                com.limelight.utils.StreamMode.sideName(this), bitrate / 1000f);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -378,11 +395,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         setContentView(R.layout.activity_game);
 
         clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-
-        // Start the spinner
-        spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                getResources().getString(R.string.conn_establishing_msg), true);
-
 
         Display currentDisplay = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -577,6 +589,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         app = new NvApp(appName != null ? appName : "app", appUUID, appId, appSupportsHdr);
 
+        // Shown until the stream is up
+        spinner = new LaunchScreen(this, getIntent().getStringExtra(EXTRA_PC_UUID), appId,
+                app.getAppName(), pcName, false,
+                () -> com.limelight.binding.input.BuiltinGamepad.players(this, prefConfig.multiController),
+                this::finish);
+        spinner.describe(getIntent().getIntExtra(EXTRA_AUTO_BITRATE, 0),
+                com.limelight.utils.AutoConnect.lastMeasured());
+
         try {
             if (derCertData != null) {
                 serverCert = (X509Certificate) CertificateFactory.getInstance("X.509")
@@ -587,6 +607,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        com.limelight.utils.Journal.add("Jeu : ouverture, appli " + appId + " " + appName + " sur " + host
+                + (vDisplay ? ", affichage virtuel" : ""));
 
         if (appId == StreamConfiguration.INVALID_APP_ID) {
             finish();
@@ -723,16 +746,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         int supportedVideoFormats = MoonBridge.VIDEO_FORMAT_H264;
         if (decoderRenderer.isHevcSupported()) {
             supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_H265;
-            if (willStreamHdr && decoderRenderer.isHevcMain10Hdr10Supported()) {
+            if ((willStreamHdr || prefConfig.enable10bit) && decoderRenderer.isHevcMain10Hdr10Supported()) {
                 supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_H265_MAIN10;
             }
         }
         if (decoderRenderer.isAv1Supported()) {
             supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_AV1_MAIN8;
-            if (willStreamHdr && decoderRenderer.isAv1Main10Supported()) {
+            if ((willStreamHdr || prefConfig.enable10bit) && decoderRenderer.isAv1Main10Supported()) {
                 supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_AV1_MAIN10;
             }
         }
+
+        // Before anything counts the gamepads
+        com.limelight.utils.ConsolePad.startStream(this);
 
         int gamepadMask = ControllerHandler.getAttachedControllerMask(this);
         if (!prefConfig.multiController) {
@@ -787,7 +813,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setResolutionScaleFactor(prefConfig.resolutionScaleFactor)
                 .setApp(app)
                 .setEnableUltraLowLatency(prefConfig.enableUltraLowLatency)
-                .setBitrate(isMetered ? prefConfig.meteredBitrate: prefConfig.bitrate)
+                .setBitrate(getIntent().getIntExtra(EXTRA_AUTO_BITRATE, 0) > 0
+                        ? getIntent().getIntExtra(EXTRA_AUTO_BITRATE, 0)
+                        : isMetered ? prefConfig.meteredBitrate: prefConfig.bitrate)
                 .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
                 .setMaxPacketSize(1392)
@@ -797,6 +825,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setClientRefreshRateX100((int)(displayRefreshRate * 100))
                 .setAudioConfiguration(prefConfig.audioConfiguration)
                 .setColorSpace(decoderRenderer.getPreferredColorSpace())
+                .setHdr(willStreamHdr)
                 .setColorRange(decoderRenderer.getPreferredColorRange())
                 .setPersistGamepadsAfterDisconnect(!prefConfig.multiController)
                 .build();
@@ -1761,6 +1790,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     protected void onStop() {
         super.onStop();
 
+        if (spinner != null) {
+            spinner.dismiss();
+            spinner = null;
+        }
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
 
@@ -3437,11 +3470,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void stageStarting(final String stage) {
+        com.limelight.utils.Journal.add("Jeu : étape " + stage);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 if (spinner != null) {
-                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage);
+                    spinner.stage(stage);
                 }
             }
         });
@@ -3449,9 +3483,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void stageComplete(String stage) {
+        com.limelight.utils.Journal.add("Jeu : étape finie " + stage);
     }
 
     private void stopConnection() {
+        com.limelight.utils.Journal.add("Jeu : arrêt demandé");
         if (connecting || connected) {
             connecting = connected = false;
             updatePipAutoEnter();
@@ -3485,6 +3521,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean stageFailed(final String stage, final int portFlags, final int errorCode) {
+        com.limelight.utils.Journal.add("Jeu : ECHEC " + stage + " code " + errorCode + " ports " + portFlags);
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
@@ -3561,6 +3598,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionTerminated(final int errorCode) {
+        com.limelight.utils.Journal.add("Jeu : connexion coupée, code " + errorCode);
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         final int portFlags = MoonBridge.getPortFlagsFromTerminationErrorCode(errorCode);
@@ -3675,6 +3713,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionStarted() {
+        com.limelight.utils.Journal.add("Jeu : diffusion démarrée");
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -3686,6 +3725,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 connecting = false;
                 updatePipAutoEnter();
+                controllerHandler.announceChosenPads();
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone
@@ -3700,7 +3740,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }, 500);
 
                 // Keep the display on
+                // No sleep while the stream runs; menus follow the delay set in Android
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+                // Temporary: tells a black picture sent by the PC from one not shown here
+                for (int delay : new int[]{5000, 15000}) {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> journalPicture(), delay);
+                }
 
                 // Update GameManager state to indicate we're in game
                 UiHelper.notifyStreamConnected(Game.this);
@@ -3739,6 +3785,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void displayMessage(final String message) {
+        com.limelight.utils.Journal.add("Jeu : message " + message);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -3762,15 +3809,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     public void rumble(short controllerNumber, short lowFreqMotor, short highFreqMotor) {
         if (prefConfig.enableRumble) {
-            LimeLog.info(String.format((Locale)null, "Rumble on gamepad %d: %04x %04x", controllerNumber, lowFreqMotor, highFreqMotor));
             controllerHandler.handleRumble(controllerNumber, lowFreqMotor, highFreqMotor);
         }
     }
 
     @Override
     public void rumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger) {
-        LimeLog.info(String.format((Locale)null, "Rumble on gamepad triggers %d: %04x %04x", controllerNumber, leftTrigger, rightTrigger));
-
         controllerHandler.handleRumbleTriggers(controllerNumber, leftTrigger, rightTrigger);
     }
 
@@ -4224,6 +4268,66 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     //切换触控灵敏度开关
     public void switchTouchSensitivity(){
         prefConfig.enableTouchSensitivity = !prefConfig.enableTouchSensitivity;
+    }
+
+    private void journalPicture() {
+        if (isFinishing() || isDestroyed() || !connected || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            return;
+        }
+        SurfaceView view = streamContainer.getSurfaceView();
+        android.graphics.Bitmap sample =
+                android.graphics.Bitmap.createBitmap(64, 36, android.graphics.Bitmap.Config.ARGB_8888);
+        try {
+            android.view.PixelCopy.request(view, sample, result -> {
+                if (result != android.view.PixelCopy.SUCCESS) {
+                    com.limelight.utils.Journal.add("Image : impossible à lire, code " + result);
+                    return;
+                }
+                int brightest = 0;
+                for (int x = 0; x < sample.getWidth(); x++) {
+                    for (int y = 0; y < sample.getHeight(); y++) {
+                        int c = sample.getPixel(x, y);
+                        brightest = Math.max(brightest, Math.max(android.graphics.Color.red(c),
+                                Math.max(android.graphics.Color.green(c), android.graphics.Color.blue(c))));
+                    }
+                }
+                com.limelight.utils.Journal.add("Image reçue : " + (brightest < 20 ? "NOIRE" : "visible")
+                        + " (luminosité max " + brightest + "), vue " + view.getWidth() + "x" + view.getHeight()
+                        + (view.isShown() ? "" : ", cachée"));
+            }, new Handler(Looper.getMainLooper()));
+        } catch (IllegalArgumentException e) {
+            com.limelight.utils.Journal.add("Image : pas de surface, " + e.getMessage());
+        }
+    }
+
+    private AlertDialog leaveDialog;
+
+    /** Controller quit combo: close the game on the PC, or only leave it running. */
+    public void askLeave(GameInputDevice device) {
+        if (leaveDialog != null && leaveDialog.isShowing()) {
+            return;
+        }
+        Context context = isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null
+                ? ExternalDisplayControlActivity.instance : this;
+        String[] choices = {
+                getString(R.string.leave_keep_running),
+                getString(R.string.leave_close_game),
+                getString(R.string.leave_options),
+                getString(R.string.leave_cancel)
+        };
+        leaveDialog = new AlertDialog.Builder(context)
+                .setTitle(R.string.leave_title)
+                .setItems(choices, (dialog, which) -> {
+                    if (which == 0) {
+                        disconnect();
+                    } else if (which == 1) {
+                        quitOnStop = true;
+                        finish();
+                    } else if (which == 2) {
+                        showGameMenu(device);
+                    }
+                })
+                .show();
     }
 
     public void disconnect() {

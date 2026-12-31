@@ -66,7 +66,9 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
             prgView.setVisibility(View.INVISIBLE);
         }
 
-        txtView.setText(obj.details.name);
+        boolean favorite = obj.details.uuid.equals(androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(context).getString(com.limelight.utils.StreamMode.KEY_FAVORITE_PC, null));
+        txtView.setText(favorite ? "★ " + obj.details.name : obj.details.name);
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             txtView.setAlpha(1.0f);
         }

@@ -28,8 +28,8 @@ import java.util.Set;
 @SuppressWarnings("unchecked")
 public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
     private static final int ART_WIDTH_PX = 300;
-    private static final int SMALL_WIDTH_DP = 110;
-    private static final int LARGE_WIDTH_DP = 170;
+    private static final int SMALL_WIDTH_DP = 124;
+    private static final int LARGE_WIDTH_DP = 200;
 
     private final ComputerDetails computer;
     private final String uniqueId;
@@ -38,6 +38,58 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
     private CachedAppAssetLoader loader;
     private Set<Integer> hiddenAppIds = new HashSet<>();
     private ArrayList<AppView.AppObject> allApps = new ArrayList<>();
+    // Everything on screen across both tabs; itemList is the part of the current one
+    private final ArrayList<AppView.AppObject> visibleApps = new ArrayList<>();
+    private boolean others;
+
+    private void showTab() {
+        itemList.clear();
+        boolean split = hasBothKinds();
+        for (AppView.AppObject app : visibleApps) {
+            if (!split || others != com.limelight.utils.ArtPlanner.isGame(app.app.getAppName())) {
+                itemList.add(app);
+            }
+        }
+        // The game already running comes first, the others keep their order
+        Collections.sort(itemList, (a, b) -> Boolean.compare(b.isRunning, a.isRunning));
+    }
+
+    public void runningChanged() {
+        showTab();
+        notifyDataSetChanged();
+    }
+
+    /** Without both games and other entries there is nothing to separate. */
+    public boolean hasBothKinds() {
+        boolean game = false;
+        boolean other = false;
+        for (AppView.AppObject app : visibleApps) {
+            if (com.limelight.utils.ArtPlanner.isGame(app.app.getAppName())) {
+                game = true;
+            } else {
+                other = true;
+            }
+        }
+        return game && other;
+    }
+
+    public boolean showingOthers() {
+        return others;
+    }
+
+    public void showOthers(boolean value) {
+        others = value;
+        showTab();
+        notifyDataSetChanged();
+    }
+
+    public int getFullCount() {
+        return visibleApps.size();
+    }
+
+    public AppView.AppObject getFull(int i) {
+        return visibleApps.get(i);
+    }
 
     public AppGridAdapter(Context context, PreferenceConfiguration prefs, ComputerDetails computer, String uniqueId, boolean showHiddenApps) {
         super(context, getLayoutIdForPreferences(prefs));
@@ -55,14 +107,15 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
 
         if (hideImmediately) {
             // Reconstruct the itemList with the new hidden app set
-            itemList.clear();
+            visibleApps.clear();
             for (AppView.AppObject app : allApps) {
                 app.isHidden = hiddenAppIds.contains(app.app.getAppId());
 
                 if (!app.isHidden || showHiddenApps) {
-                    itemList.add(app);
+                    visibleApps.add(app);
                 }
             }
+            showTab();
         }
         else {
             // Just update the isHidden state to show the correct UI indication
@@ -151,20 +204,23 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
             loader.queueCacheLoad(app.app);
 
             // Add the app to our sorted list
-            itemList.add(app);
-            sortList(itemList);
+            visibleApps.add(app);
+            sortList(visibleApps);
+            showTab();
         }
     }
 
     public void removeApp(AppView.AppObject app) {
-        itemList.remove(app);
+        visibleApps.remove(app);
         allApps.remove(app);
+        showTab();
     }
 
     @Override
     public void clear() {
         super.clear();
         allApps.clear();
+        visibleApps.clear();
     }
 
     @Override

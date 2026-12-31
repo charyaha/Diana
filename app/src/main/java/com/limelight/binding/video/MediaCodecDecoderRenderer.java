@@ -172,6 +172,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private VideoStats activeWindowVideoStats;
     private VideoStats lastWindowVideoStats;
     private VideoStats globalVideoStats;
+    private int journalWindows;
 
     private long lastTimestampUs;
     private int lastFrameNumber;
@@ -1771,6 +1772,22 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         // Flip stats windows roughly every second
         if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
+            // Test builds: one line every 5 seconds in the log, to see where stutter comes from
+            if (++journalWindows >= 5) {
+                journalWindows = 0;
+                VideoStats recent = new VideoStats();
+                recent.add(lastWindowVideoStats);
+                recent.add(activeWindowVideoStats);
+                VideoStatsFps rate = recent.getFps();
+                long rtt = MoonBridge.getEstimatedRttInfo();
+                com.limelight.utils.Journal.add(String.format(java.util.Locale.ROOT,
+                        "Fluidité : reçues %.0f/s, affichées %.0f/s, perdues %.1f %%, décodage %.1f ms, PC %.1f ms, réseau %d ms",
+                        rate.receivedFps, rate.renderedFps,
+                        100f * recent.framesLost / Math.max(1, recent.totalFrames),
+                        (float) recent.decoderTimeMs / Math.max(1, recent.totalFramesReceived),
+                        recent.totalHostProcessingLatency / 10f / Math.max(1, recent.framesWithHostProcessingLatency),
+                        (int) (rtt >> 32)));
+            }
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 VideoStats lastTwo = new VideoStats();
                 lastTwo.add(lastWindowVideoStats);

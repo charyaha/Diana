@@ -201,6 +201,13 @@ public class NvHTTP {
         return new HttpUrl.Builder().scheme("https").host(baseUrlHttp.host()).port(httpsPort).build();
     }
     
+    /** Reuse connections between requests, for the speed test. */
+    public void keepConnectionsOpen() {
+        httpClientLongConnectTimeout = httpClientLongConnectTimeout.newBuilder()
+                .connectionPool(new ConnectionPool(1, 2, TimeUnit.SECONDS))
+                .build();
+    }
+
     public NvHTTP(ComputerDetails.AddressTuple address, int httpsPort, String uniqueId, X509Certificate serverCert, LimelightCryptoProvider cryptoProvider) throws IOException {
         this.uniqueId = uniqueId;
 

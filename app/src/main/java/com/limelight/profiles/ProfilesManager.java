@@ -199,11 +199,9 @@ public class ProfilesManager {
      */
     public SharedPreferences getOverlayingSharedPreferences(Context context) {
         SharedPreferences base = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
-        SettingsProfile active = getActive();
-        if (active == null || active.getOptions() == null) {
-            return base;
-        }
-        return new OverlaySharedPreferences(base, active.getOptions());
+        // Profiles are no longer used: only the quality picked in the settings is laid over
+        Map<String, Object> patch = com.limelight.utils.StreamMode.overlay(context);
+        return patch.isEmpty() ? base : new OverlaySharedPreferences(base, patch);
     }
 
     /**

@@ -348,7 +348,7 @@
     <string name="audioconf_71surround">7.1 Surround Sound</string>
 
     <string name="videoformat_auto">Automatic (Recommended)</string>
-    <string name="videoformat_av1always">Prefer AV1 (Experimental)</string>
+    <string name="videoformat_av1always">Prefer AV1</string>
     <string name="videoformat_hevcalways">Prefer HEVC</string>
     <string name="videoformat_h264always">Prefer H.264</string>
 
@@ -743,4 +743,75 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+    <string name="title_auto_export_folder">Launcher files folder</string>
+    <string name="auto_export_change">Change folder</string>
+    <string name="auto_export_disable">Disable</string>
+    <string name="auto_export_failed">Could not write launcher files. Choose the folder again in settings.</string>
+    <string name="label_connection_type">Automatic switching</string>
+    <string name="hint_vpn_tunnel">WireGuard tunnel name (empty: no VPN)</string>
+    <string name="auto_vpn_connecting">Connecting VPN…</string>
+    <string-array name="connection_types">
+        <item>Manual only</item>
+        <item>Local (at home)</item>
+        <item>Remote (away)</item>
+    </string-array>
+    <string name="title_builtin_gamepad">Console\'s built-in gamepad</string>
+    <string name="summary_builtin_gamepad">Player 1 is the gamepad that starts the game, the others follow</string>
+    <string name="builtin_gamepad_auto">Automatic (every gamepad plays)</string>
+    <string name="builtin_gamepad_off">Never ignore</string>
+    <string name="label_auto_bitrate">Automatic bitrate (the bitrate below is the maximum)</string>
+    <string name="auto_bitrate_failed">Speed test failed, default bitrate used</string>
+    <string name="loading_profile">%1$s · %2$.1f Mbit/s</string>
+    <string name="loading_profile_auto">%1$s · %2$.1f Mbit/s (auto)</string>
+    <string name="title_app_vpn_tunnel">WireGuard tunnel (used away from home)</string>
+    <string name="vpn_remove">Remove %1$s?</string>
+    <string name="label_use_vpn">Use the VPN</string>
+    <string name="vpn_stopped">VPN stopped</string>
+    <string name="vpn_protocol">VPN type</string>
+    <string name="vpn_name">VPN name</string>
+    <string name="vpn_choose_file">Choose the .conf file</string>
+    <string name="vpn_bad_file">This is not a readable WireGuard file</string>
+    <string name="vpn_add_first">Add a VPN in the app settings first</string>
+    <string name="vpn_missing">This VPN no longer exists, pick another one in the profile</string>
+    <string name="vpn_no_permission">Allow Diana to create a VPN, then try again</string>
+    <string name="vpn_did_not_start">The VPN did not start, check the file</string>
+    <string name="vpn_replace">Replace</string>
+    <string name="vpn_delete">Remove</string>
+    <string name="title_app_vpn_auto">Turn the VPN on automatically when I am not at home</string>
+    <string name="category_app_shortcuts">Launcher shortcuts</string>
+    <string name="title_app_vpn_tunnels">VPN list</string>
+    <string name="connecting_to_pc">Connecting to your PC… (tap to manage it)</string>
+    <string name="summary_auto_export_folder">Keeps one .art file per game in this folder: new ones are added, files of removed games are deleted</string>
+    <string name="auto_export_done">%1$d shortcut(s) updated</string>
+    <string name="auto_bitrate_result">Automatic bitrate: %1$.1f Mbps (link: %2$.1f Mbps, cover: %3$d KB)</string>
+    <string name="journal_share">Share</string>
+    <string name="journal_copy">Copy</string>
+    <string name="journal_clear">Clear</string>
+    <string name="title_app_update">Update</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">Already up to date (%1$s)</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_install">Install</string>
+    <string name="update_allow">Allow Diana to install apps, then tap Update again</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_failed">Cannot reach GitHub: check the connection</string>
+    <string name="preparing_stream">Preparing the connection…</string>
+    <string name="leave_title">Leave the game?</string>
+    <string name="leave_keep_running">Disconnect</string>
+    <string name="leave_close_game">Quit session</string>
+    <string name="leave_cancel">Cancel</string>
+    <string name="speed_test_running">Speed test in progress…</string>
+    <string name="tab_games">Games</string>
+    <string name="tab_others">Other</string>
+    <string name="advanced_show">Advanced settings ▼</string>
+    <string name="advanced_hide">Advanced settings ▲</string>
+    <string name="title_enable_10bit">10-bit colour</string>
+    <string name="summary_enable_10bit">Smoother gradients without HDR. Needs HEVC or AV1.</string>
+    <string name="update_button">Update</string>
+    <string name="favorite_add">★ Set as favorite</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="back_to_pcs">Back to computers</string>
+    <string name="title_pc_vpn">VPN of this PC</string>
+    <string name="vpn_none">None</string>
+    <string name="vpn_add">Add a VPN</string>
 </resources>

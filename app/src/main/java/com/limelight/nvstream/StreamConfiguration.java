@@ -32,6 +32,13 @@ public class StreamConfiguration {
     private boolean persistGamepadsAfterDisconnect;
     private boolean enableUltraLowLatency;
 
+    // Asks the PC for HDR; 10-bit alone only shows in the video formats
+    private boolean hdr;
+
+    public boolean isHdr() {
+        return hdr;
+    }
+
     public static class Builder {
         private StreamConfiguration config = new StreamConfiguration();
         
@@ -135,6 +142,11 @@ public class StreamConfiguration {
             config.colorRange = colorRange;
             return this;
         }
+        public Builder setHdr(boolean hdr) {
+            config.hdr = hdr;
+            return this;
+        }
+
 
         public StreamConfiguration.Builder setColorSpace(int colorSpace) {
             config.colorSpace = colorSpace;

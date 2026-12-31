@@ -1,5 +1,6 @@
 package com.limelight;
 
+import com.limelight.utils.AutoConnect;
 import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 
 import android.app.Activity;
@@ -51,8 +52,31 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private ArrayList<Intent> intentStack = new ArrayList<>();
 
     private int wakeHostTries = 10;
+    private boolean measured;
+    private boolean launched;
+
+    // A .art file only carries the UUID: take the real id and HDR support from the cached app list,
+    // so the stream starts exactly as it does from the games screen
+    private void completeFromCache() {
+        if (app == null || app.getAppId() > 0 || app.getAppUUID() == null) {
+            return;
+        }
+        try {
+            String raw = CacheHelper.readInputStreamToString(
+                    CacheHelper.openCacheFileForInput(getCacheDir(), "applist", uuidString));
+            for (NvApp cached : NvHTTP.getAppListByReader(new StringReader(raw))) {
+                if (app.getAppUUID().equalsIgnoreCase(cached.getAppUUID())) {
+                    app = cached;
+                    return;
+                }
+            }
+        } catch (IOException | XmlPullParserException e) {
+            Log.w(TAG, "No cached app list: " + e.getMessage());
+        }
+    }
     private ComputerDetails computer;
     private SpinnerDialog blockingLoadSpinner;
+    private com.limelight.utils.LaunchScreen launchScreen;
 
     private ComputerManagerService.ComputerManagerBinder managerBinder;
 
@@ -95,6 +119,16 @@ public class ShortcutTrampoline extends AppCompatActivity {
                         return;
                     }
 
+                    completeFromCache();
+                    com.limelight.utils.Journal.add("Raccourci : PC " + computer.name + ", jeu " +
+                            (app == null ? "aucun" : app.getAppName() + " id " + app.getAppId()));
+
+                    if (app != null) {
+                        AutoConnect.prepare(getApplicationContext(), computer);
+                        // The active profile may have changed
+                        prefConfig = PreferenceConfiguration.readPreferences(ShortcutTrampoline.this);
+                    }
+
                     // Force CMS to repoll this machine
                     managerBinder.invalidateStateForComputer(computer.uuid);
 
@@ -124,6 +158,30 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                 }
                             }
 
+                            com.limelight.utils.Journal.add("Raccourci : PC " + details.state + " " + details.pairState
+                                    + " adresse " + details.activeAddress + " jeu en cours " + details.runningGameId);
+
+                            // Still on the polling thread, the test may block it
+                            if (app != null && !measured && details.state == ComputerDetails.State.ONLINE &&
+                                    details.pairState == PairingManager.PairState.PAIRED) {
+                                measured = true;
+                                com.limelight.utils.LaunchScreen screen = launchScreen;
+                                SpinnerDialog spinner = blockingLoadSpinner;
+                                boolean test = AutoConnect.willMeasure(getApplicationContext());
+                                if (screen != null) {
+                                    screen.describe(0, 0);
+                                    if (test) {
+                                        screen.testing();
+                                    }
+                                } else if (spinner != null && test) {
+                                    spinner.setMessage(getString(R.string.speed_test_running));
+                                }
+                                AutoConnect.measureIfAsked(getApplicationContext(), details);
+                                if (screen != null) {
+                                    screen.describe(AutoConnect.autoBitrate(), AutoConnect.lastMeasured());
+                                }
+                            }
+
                             if (details.state != ComputerDetails.State.UNKNOWN) {
                                 runOnUiThread(new Runnable() {
                                     @Override
@@ -141,7 +199,24 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                             return;
                                         }
 
+                                        if (launched) {
+                                            return;
+                                        }
+
+                                        // Kept up to the game screen on a plain launch, else it
+                                        // makes room for the question or the error
+                                        boolean plain = details.state == ComputerDetails.State.ONLINE
+                                                && details.pairState == PairingManager.PairState.PAIRED
+                                                && app != null && (details.runningGameId == 0
+                                                || details.runningGameId == app.getAppId()
+                                                || Objects.equals(details.runningGameUUID, app.getAppUUID()));
+                                        if (!plain && launchScreen != null) {
+                                            launchScreen.dismiss();
+                                        }
+
                                         if (details.state == ComputerDetails.State.ONLINE && details.pairState == PairingManager.PairState.PAIRED) {
+                                            launched = true;
+                                            com.limelight.utils.Journal.add("Raccourci : lancement");
                                             
                                             // Launch game if provided app ID, otherwise launch app view
                                             if (app != null) {
@@ -153,6 +228,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
 
                                                     // Now start the activities
                                                     startActivities(intentStack.toArray(new Intent[]{}));
+                                                    overridePendingTransition(0, 0);
                                                 } else {
                                                     // Create the start intent immediately, so we can safely unbind the managerBinder
                                                     // below before we return.
@@ -353,6 +429,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.limelight.binding.input.BuiltinGamepad.lead = -1;
 
         prefConfig = PreferenceConfiguration.readPreferences(this);
 
@@ -362,6 +439,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
 
         Intent intent = getIntent();
         String action = intent.getAction();
+        com.limelight.utils.Journal.add("Raccourci : ouverture " + action + " " + intent.getData());
         Uri dataUri = intent.getData();
 
         String hostUUID = null;
@@ -504,13 +582,27 @@ public class ShortcutTrampoline extends AppCompatActivity {
         bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
 
-        blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                getResources().getString(R.string.applist_connect_msg), true);
+        completeFromCache();
+        if (app != null && app.getAppName() != null) {
+            ComputerDetails known = dbManager.getComputerByUUID(uuidString);
+            launchScreen = new com.limelight.utils.LaunchScreen(this, uuidString, app.getAppId(),
+                    app.getAppName(), known != null ? known.name : null, true,
+                    () -> com.limelight.binding.input.BuiltinGamepad.players(this, prefConfig.multiController),
+                    this::finish);
+        } else {
+            blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
+                    getResources().getString(R.string.applist_connect_msg), true);
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        com.limelight.utils.Journal.add("Raccourci : écran fermé");
+        if (launchScreen != null) {
+            launchScreen.dismiss();
+            launchScreen = null;
+        }
 
         if (blockingLoadSpinner != null) {
             blockingLoadSpinner.dismiss();

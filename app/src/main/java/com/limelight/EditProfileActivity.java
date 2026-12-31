@@ -1,5 +1,11 @@
 package com.limelight;
 
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.CheckBox;
+import com.limelight.utils.AutoConnect;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -74,6 +80,23 @@ public class EditProfileActivity extends AppCompatActivity {
             inMemoryPrefs = new InMemorySharedPreferences(PreferenceManager.getDefaultSharedPreferences(this).getAll());
         }
 
+        Spinner type = findViewById(R.id.connection_type);
+        ArrayAdapter<CharSequence> types = ArrayAdapter.createFromResource(this,
+                R.array.connection_types, android.R.layout.simple_spinner_item);
+        types.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        type.setAdapter(types);
+        String savedType = inMemoryPrefs.getString(AutoConnect.KEY_TYPE, "");
+        type.setSelection(AutoConnect.TYPE_LOCAL.equals(savedType) ? 1 :
+                AutoConnect.TYPE_REMOTE.equals(savedType) ? 2 : 0);
+        CheckBox autoBitrate = findViewById(R.id.auto_bitrate);
+        autoBitrate.setChecked(inMemoryPrefs.getBoolean(AutoConnect.KEY_AUTO_BITRATE, false));
+        type.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                autoBitrate.setVisibility(position == 2 ? View.VISIBLE : View.GONE);
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
         prefsFragment = new ProfilePreferenceFragment(this, inMemoryPrefs);
 
         // Load preference fragment
@@ -117,6 +140,14 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void saveProfile() {
+        int position = ((Spinner) findViewById(R.id.connection_type)).getSelectedItemPosition();
+        inMemoryPrefs.edit()
+                .putString(AutoConnect.KEY_TYPE, position == 1 ? AutoConnect.TYPE_LOCAL :
+                        position == 2 ? AutoConnect.TYPE_REMOTE : "")
+                .putBoolean(AutoConnect.KEY_AUTO_BITRATE, position == 2 &&
+                        ((CheckBox) findViewById(R.id.auto_bitrate)).isChecked())
+                .apply();
+
         // Get the profile options from our in-memory prefs
         Map<String, Object> profileOptions = new HashMap<>(inMemoryPrefs.getAll());
 

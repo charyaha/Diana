@@ -1,7 +1,11 @@
 package com.limelight;
 
+import android.view.MotionEvent;
+import android.view.KeyEvent;
+import android.view.InputDevice;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -15,8 +19,8 @@ import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
-import com.limelight.ui.AdapterFragment;
-import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.utils.ArtPlanner;
+import com.limelight.utils.LauncherFileSync;
 import com.limelight.utils.CacheHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
@@ -42,9 +46,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ContextMenu.ContextMenuInfo;
-import android.widget.AbsListView;
 import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -55,7 +57,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.xmlpull.v1.XmlPullParserException;
 
-public class AppView extends AppCompatActivity implements AdapterFragmentCallbacks {
+public class AppView extends AppCompatActivity {
+    private String computerName;
     private AppGridAdapter appGridAdapter;
     private String uuidString;
     private ShortcutHelper shortcutHelper;
@@ -140,25 +143,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     // Start updates
                     startComputerUpdates();
 
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (isFinishing() || isChangingConfigurations()) {
-                                return;
-                            }
-
-                            // Despite my best efforts to catch all conditions that could
-                            // cause the activity to be destroyed when we try to commit
-                            // I haven't been able to, so we have this try-catch block.
-                            try {
-                                getFragmentManager().beginTransaction()
-                                        .replace(R.id.appFragmentContainer, new AdapterFragment())
-                                        .commitAllowingStateLoss();
-                            } catch (IllegalStateException e) {
-                                e.printStackTrace();
-                            }
-                        }
-                    });
+                    runOnUiThread(AppView.this::showRow);
                 }
             }.start();
         }
@@ -180,15 +165,30 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             // Update the app grid adapter to create grid items with the correct layout
             appGridAdapter.updateLayoutWithPreferences(this, this.prefConfig);
 
-            try {
-                // Reinflate the app grid itself to pick up the layout change
-                getFragmentManager().beginTransaction()
-                        .replace(R.id.appFragmentContainer, new AdapterFragment())
-                        .commitAllowingStateLoss();
-            } catch (IllegalStateException e) {
-                e.printStackTrace();
-            }
+            showRow();
         }
+    }
+
+    // The tunnel is cut when the application is left: bring it back on return
+    private volatile boolean reconnecting;
+
+    private void reconnectVpn() {
+        final ComputerManagerService.ComputerManagerBinder binder = managerBinder;
+        ComputerDetails target = binder.getComputer(uuidString);
+        if (target == null || reconnecting) {
+            return;
+        }
+        reconnecting = true;
+        new Thread(() -> {
+            try {
+                if (com.limelight.utils.AutoConnect.prepare(getApplicationContext(), target)) {
+                    binder.invalidateStateForComputer(uuidString);
+                }
+            } finally {
+                reconnecting = false;
+                runOnUiThread(this::showMode);
+            }
+        }).start();
     }
 
     private void startComputerUpdates() {
@@ -196,6 +196,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         if (managerBinder == null || !inForeground) {
             return;
         }
+
+        reconnectVpn();
 
         managerBinder.startPolling(new ComputerManagerListener() {
             @Override
@@ -211,12 +213,19 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
 
                 if (details.state == ComputerDetails.State.OFFLINE) {
+                    // Expected until the tunnel is back
+                    if (reconnecting) {
+                        return;
+                    }
+
                     // The PC is unreachable now
                     AppView.this.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             // Display a toast to the user and quit the activity
                             Toast.makeText(AppView.this, R.string.lost_connection, Toast.LENGTH_SHORT).show();
+                            startActivity(new Intent(AppView.this, PcView.class)
+                                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                             finish();
                         }
                     });
@@ -313,19 +322,42 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         UiHelper.notifyNewRootView(this);
 
+        findViewById(R.id.settingsButton)
+            .setOnClickListener(view -> startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class)
+                    .putExtra(com.limelight.preferences.StreamSettings.EXTRA_PC_SCREEN, true)));
+
         // Setup the profiles button
         findViewById(R.id.profilesButton)
-            .setOnClickListener(v -> startActivity(new Intent(this, ProfilesActivity.class)));
+            .setOnClickListener(v -> com.limelight.utils.PadMenu.show(this, this::showMode));
+
+        findViewById(R.id.backButton).setOnClickListener(view -> {
+            // The list is wanted: the favorite must not open again on the way
+            PcView.favoriteOpened = true;
+            startActivity(new Intent(this, PcView.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        });
+        findViewById(R.id.bluetoothButton).setOnClickListener(view -> {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+            } catch (android.content.ActivityNotFoundException ignored) {
+                // No such screen on this device
+            }
+        });
+        findViewById(R.id.updateButton).setOnClickListener(view -> com.limelight.utils.Updater.install(this));
+        findViewById(R.id.tabGames).setOnClickListener(view -> chooseTab(false));
+        findViewById(R.id.tabOthers).setOnClickListener(view -> chooseTab(true));
 
         showHiddenApps = getIntent().getBooleanExtra(SHOW_HIDDEN_APPS_EXTRA, false);
         uuidString = getIntent().getStringExtra(UUID_EXTRA);
+        com.limelight.utils.StreamMode.setPc(this, uuidString);
 
         SharedPreferences hiddenAppsPrefs = getSharedPreferences(HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE);
         for (String hiddenAppIdStr : hiddenAppsPrefs.getStringSet(uuidString, new HashSet<String>())) {
             hiddenAppIds.add(Integer.parseInt(hiddenAppIdStr));
         }
 
-        String computerName = getIntent().getStringExtra(NAME_EXTRA);
+        computerName = getIntent().getStringExtra(NAME_EXTRA);
 
         TextView label = findViewById(R.id.appListText);
         setTitle(computerName);
@@ -391,6 +423,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     @Override
     protected void onResume() {
         super.onResume();
+        ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE))
+                .registerInputDeviceListener(padListener, null);
 
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
@@ -398,24 +432,82 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         inForeground = true;
         startComputerUpdates();
 
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
-        // User report Samsung and Xiaomi devices have this problem
-        // Why just these two brands have the most problems?
-        if (profilesButton == null) {
+        showMode();
+
+        com.limelight.utils.Updater.lookFor(this, () -> {
+            View update = findViewById(R.id.updateButton);
+            if (update != null) {
+                update.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    // Remember which gamepad is choosing the game: it will be player 1
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if ((event.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {
+            com.limelight.binding.input.BuiltinGamepad.lead = event.getDeviceId();
+        }
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_R1) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                chooseTab(code == KeyEvent.KEYCODE_BUTTON_R1);
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        com.limelight.binding.input.BuiltinGamepad.lead = -1;
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void showTabs() {
+        TextView games = findViewById(R.id.tabGames);
+        TextView others = findViewById(R.id.tabOthers);
+        if (games == null || others == null || appGridAdapter == null) {
             return;
         }
-        String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
+        boolean split = appGridAdapter.hasBothKinds();
+        boolean onOthers = appGridAdapter.showingOthers();
+        findViewById(R.id.tabs).setVisibility(split ? View.VISIBLE : View.GONE);
+        games.setActivated(!onOthers);
+        others.setActivated(onOthers);
+    }
+
+    private void chooseTab(boolean others) {
+        if (appGridAdapter != null && appGridAdapter.hasBothKinds()) {
+            appGridAdapter.showOthers(others);
+            showTabs();
+        }
+    }
+
+    private final android.hardware.input.InputManager.InputDeviceListener padListener =
+            new android.hardware.input.InputManager.InputDeviceListener() {
+                @Override public void onInputDeviceAdded(int deviceId) { showMode(); }
+                @Override public void onInputDeviceRemoved(int deviceId) { showMode(); }
+                @Override public void onInputDeviceChanged(int deviceId) { showMode(); }
+            };
+
+    private void showMode() {
+        ExtendedFloatingActionButton button = findViewById(R.id.profilesButton);
+        // Missing on some devices
+        if (button != null) {
+            // Gamepad icon in the top right corner, with how many will play
+            button.setIconResource(R.drawable.ic_gamepad);
+            button.setText(getString(R.string.row_pads, com.limelight.utils.PadMenu.playing(this)));
+            button.setVisibility(View.VISIBLE);
+            button.extend();
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE))
+                .unregisterInputDeviceListener(padListener);
 
         inForeground = false;
         stopComputerUpdates();
@@ -629,8 +721,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 boolean updated = false;
 
                     // Look through our current app list to tag the running app
-                for (int i = 0; i < appGridAdapter.getCount(); i++) {
-                    AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
+                for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
+                    AppObject existingApp = appGridAdapter.getFull(i);
 
                     // There can only be one or zero apps running.
                     if (existingApp.isRunning &&
@@ -654,16 +746,29 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
 
                 if (updated) {
-                    appGridAdapter.notifyDataSetChanged();
+                    appGridAdapter.runningChanged();
                 }
             }
         });
+    }
+
+    // Hidden apps get no launcher file
+    private void syncLauncherFiles(List<NvApp> appList) {
+        List<ArtPlanner.App> apps = new ArrayList<>();
+        for (NvApp app : appList) {
+            if (!hiddenAppIds.contains(app.getAppId())) {
+                apps.add(new ArtPlanner.App(app.getAppUUID(), app.getAppName()));
+            }
+        }
+        LauncherFileSync.sync(this, computer.uuid, computer.name, apps);
     }
 
     private void updateUiWithAppList(final List<NvApp> appList) {
         AppView.this.runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                syncLauncherFiles(appList);
+
                 boolean updated = false;
 
                 // First handle app updates and additions
@@ -671,8 +776,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     boolean foundExistingApp = false;
 
                     // Try to update an existing app in the list first
-                    for (int i = 0; i < appGridAdapter.getCount(); i++) {
-                        AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
+                    for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
+                        AppObject existingApp = appGridAdapter.getFull(i);
                         if (existingApp.app.getAppId() == app.getAppId()) {
                             // Found the app; update its properties
                             if (!existingApp.app.getAppName().equals(app.getAppName())) {
@@ -700,9 +805,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
                 // Next handle app removals
                 int i = 0;
-                while (i < appGridAdapter.getCount()) {
+                while (i < appGridAdapter.getFullCount()) {
                     boolean foundExistingApp = false;
-                    AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
+                    AppObject existingApp = appGridAdapter.getFull(i);
 
                     // Check if this app is in the latest list
                     for (NvApp app : appList) {
@@ -730,49 +835,43 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 if (updated) {
                     appGridAdapter.notifyDataSetChanged();
                 }
+                showTabs();
             }
         });
     }
 
-    @Override
-    public int getAdapterFragmentLayoutId() {
-        return PreferenceConfiguration.readPreferences(AppView.this).smallIconMode ?
-                    R.layout.app_grid_view_small : R.layout.app_grid_view;
+    private void showRow() {
+        android.widget.FrameLayout container = findViewById(R.id.appFragmentContainer);
+        if (isFinishing() || isChangingConfigurations() || container == null || appGridAdapter == null) {
+            return;
+        }
+        container.removeAllViews();
+        container.addView(new com.limelight.ui.GameRow(this, appGridAdapter, uuidString, computerName,
+                findViewById(R.id.backdrop), this::launch));
+        // The PC's name is under the games now
+        findViewById(R.id.appListText).setAlpha(0f);
     }
 
-    @Override
-    public void receiveAbsListView(AbsListView listView) {
-        listView.setAdapter(appGridAdapter);
-        listView.setOnItemClickListener(new OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> arg0, View arg1, int pos,
-                                    long id) {
-                AppObject app = (AppObject) appGridAdapter.getItem(pos);
-
-                // Only open the context menu if something is running, otherwise start it
-                if (lastRunningAppId != 0) {
-                    if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
-                        ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
-                    } else {
-                        openContextMenu(arg1);
-                    }
-                } else {
-                    if (prefConfig.useVirtualDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
-                        UiHelper.displayVdisplayConfirmationDialog(
-                                AppView.this,
-                                computer,
-                                () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
-                                null
-                        );
-                    } else {
-                        ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
-                    }
-                }
+    private void launch(AppObject app, View card) {
+        // Only open the context menu if something is running, otherwise start it
+        if (lastRunningAppId != 0) {
+            if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
+                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+            } else {
+                openContextMenu(card);
             }
-        });
-        UiHelper.applyStatusBarPadding(listView);
-        registerForContextMenu(listView);
-        listView.requestFocus();
+        } else {
+            if (prefConfig.useVirtualDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
+                UiHelper.displayVdisplayConfirmationDialog(
+                        AppView.this,
+                        computer,
+                        () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
+                        null
+                );
+            } else {
+                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+            }
+        }
     }
 
     public static class AppObject {
@@ -790,6 +889,14 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         @Override
         public String toString() {
             return app.getAppName();
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) {
+            com.limelight.utils.UiHelper.hideStatusBar(this);
         }
     }
 }

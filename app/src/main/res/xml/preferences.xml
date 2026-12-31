@@ -5,6 +5,28 @@
     app:iconSpaceReserved="false">
 
     <PreferenceCategory
+        android:key="category_mode"
+        android:title="@string/category_mode"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:key="app_picture"
+            android:title="@string/title_picture"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+
+    <PreferenceCategory
+        android:key="category_app_shortcuts"
+        android:title="@string/category_app_shortcuts"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:key="auto_export_folder"
+            android:title="@string/title_auto_export_folder"
+            android:summary="@string/summary_auto_export_folder"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
         app:initialExpandedChildrenCount="3"
@@ -213,13 +235,20 @@
 
         <CheckBoxPreference
             android:defaultValue="false"
+            android:key="checkbox_enable_10bit"
+            android:summary="@string/summary_enable_10bit"
+            android:title="@string/title_enable_10bit"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:key="checkbox_enable_fullexdisplay"
             android:summary="@string/summary_fullexdisplay_mode"
             android:title="@string/title_fullexdisplay_mode"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory
+    <PreferenceCategory android:key="category_audio"
         android:title="@string/category_audio_settings"
         app:iconSpaceReserved="false">
         <ListPreference
@@ -252,6 +281,11 @@
             android:title="@string/title_seekbar_deadzone"
             app:iconSpaceReserved="false"
             seekbar:min="-20" />
+        <Preference
+            android:key="builtin_gamepad"
+            android:title="@string/title_builtin_gamepad"
+            android:summary="@string/summary_builtin_gamepad"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="checkbox_multi_controller"
@@ -488,7 +522,7 @@
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory
+    <PreferenceCategory android:key="category_host"
         android:title="@string/category_host_settings"
         app:iconSpaceReserved="false">
         <CheckBoxPreference
@@ -505,7 +539,7 @@
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory
+    <PreferenceCategory android:key="category_clipboard"
         android:title="@string/category_general_settings"
         app:initialExpandedChildrenCount="1"
         app:iconSpaceReserved="false">
@@ -994,7 +1028,7 @@
             android:icon="@drawable/ic_language"
             android:key="list_languages"
             android:summary="@string/summary_language_list"
-            android:title="@string/title_language_list" />
+            android:title="@string/title_language_list" app:iconSpaceReserved="false" />
 
         <Preference
             android:key="import_special_button_file"
@@ -1015,18 +1049,18 @@
             android:title="@string/title_debug_info"
             app:iconSpaceReserved="false" />
 
-        <com.limelight.preferences.WebLauncherPreference
-            url="https://github.com/ClassicOldSong/moonlight-android/releases"
-            android:key="option_software_release"
-            android:summary="@string/summary_software_update"
-            android:title="@string/title_software_update"
-            app:iconSpaceReserved="false" />
-
-        <com.limelight.preferences.WebLauncherPreference
-            url="@string/obtainium_app_url"
-            android:key="option_follow_update"
-            android:summary="@string/summary_follow_update"
-            android:title="@string/title_follow_update"
-            app:iconSpaceReserved="false" />
     </PreferenceCategory>
+    <Preference
+        android:key="app_update"
+        android:title="@string/title_app_update"
+        app:iconSpaceReserved="false" />
+    <Preference
+        android:key="app_journal"
+        android:title="Journal"
+        app:iconSpaceReserved="false" />
+    <Preference
+        android:key="app_version"
+        android:title="Version"
+        android:selectable="false"
+        app:iconSpaceReserved="false" />
 </PreferenceScreen>

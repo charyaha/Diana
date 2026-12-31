@@ -1,10 +1,14 @@
 package com.limelight;
 
+import com.limelight.utils.StreamMode;
+import android.widget.TextView;
+import com.limelight.utils.Vpn;
+import com.limelight.utils.AutoConnect;
+import com.limelight.computers.ComputerDatabaseManager;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.UnknownHostException;
 
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.crypto.AndroidCryptoProvider;
 import com.limelight.computers.ComputerManagerListener;
@@ -17,13 +21,10 @@ import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.nvstream.http.PairingManager.PairState;
 import com.limelight.nvstream.wol.WakeOnLanSender;
-import com.limelight.preferences.AddComputerManually;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
-import com.limelight.ui.AdapterFragment;
-import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
@@ -52,11 +53,8 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.View.OnClickListener;
-import android.widget.AbsListView;
 import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemClickListener;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
@@ -70,7 +68,7 @@ import org.xmlpull.v1.XmlPullParserException;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
-public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks {
+public class PcView extends AppCompatActivity {
     private RelativeLayout noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
@@ -95,6 +93,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
                     // Start updates
                     startComputerUpdates();
+
+                    // Away from home: remote profile and VPN before anything is tapped
+                    runOnUiThread(() -> chooseSide());
 
                     // Force a keypair to be generated early to avoid discovery delays
                     new AndroidCryptoProvider(PcView.this).getClientCertificate();
@@ -121,8 +122,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             initializeViews();
         }
 
-        refreshProfileButton();
-    }
+            }
 
     private final static int PAIR_ID = 2;
     private final static int UNPAIR_ID = 3;
@@ -134,6 +134,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int FULL_APP_LIST_ID = 9;
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
+    private final static int FAVORITE_ID = 30;
+    private final static int WALLPAPER_ID = 31;
+    private final static int VPN_ID = 32;
+    private final static int PICTURE_REQUEST = 4302;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
     private final static int PAIR_ID_OTP = 21;
 
@@ -154,10 +158,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         pcGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));
 
         // Setup the list view
-        ImageButton settingsButton = findViewById(R.id.settingsButton);
-        ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
-        ImageButton helpButton = findViewById(R.id.helpButton);
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
+        View settingsButton = findViewById(R.id.settingsButton);
+        View addComputerButton = findViewById(R.id.manuallyAddPc);
+        View helpButton = findViewById(R.id.helpButton);
 
         settingsButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -168,8 +171,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         addComputerButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent i = new Intent(PcView.this, AddComputerManually.class);
-                startActivity(i);
+                showSetup();
             }
         });
         helpButton.setOnClickListener(new OnClickListener() {
@@ -178,23 +180,31 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 HelpLauncher.launchSetupGuide(PcView.this);
             }
         });
-        profilesButton.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(PcView.this, ProfilesActivity.class));
+        findViewById(R.id.updateButton).setOnClickListener(view -> com.limelight.utils.Updater.install(this));
+        findViewById(R.id.bluetoothButton).setOnClickListener(view -> {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+            } catch (android.content.ActivityNotFoundException ignored) {
+                // No such screen on this device
             }
         });
+        android.widget.FrameLayout screen = findViewById(R.id.pcScreen);
+        screen.addView(new com.limelight.ui.PcScreen(this, pcGridAdapter, new com.limelight.ui.PcScreen.Actions() {
+            @Override
+            public void open(ComputerObject computer, View from) {
+                openComputer(computer, from);
+            }
 
-        // Amazon review didn't like the help button because the wiki was not entirely
-        // navigable via the Fire TV remote (though the relevant parts were). Let's hide
-        // it on Fire TV.
-        if (getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) {
-            helpButton.setVisibility(View.GONE);
-        }
+            @Override
+            public void resume(ComputerObject computer) {
+                resumeGame(computer);
+            }
 
-        getFragmentManager().beginTransaction()
-            .replace(R.id.pcFragmentContainer, new AdapterFragment())
-            .commitAllowingStateLoss();
+            @Override
+            public void wake(ComputerObject computer) {
+                doWakeOnLan(computer.details);
+            }
+        }));
 
         noPcFoundLayout = findViewById(R.id.no_pc_found_layout);
         if (pcGridAdapter.getCount() == 0) {
@@ -209,6 +219,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
 
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
@@ -281,6 +292,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         pcGridAdapter = new PcGridAdapter(this, PreferenceConfiguration.readPreferences(this));
 
         initializeViews();
+        offerSetup();
     }
 
     private void startComputerUpdates() {
@@ -342,26 +354,13 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
     }
 
-    private void refreshProfileButton() {
-        ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
-        // User report Samsung and Xiaomi devices have this problem
-        // Why just these two brands have the most problems?
-        if (profilesButton == null) {
-            return;
-        }
-        String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
-    }
-
     @Override
     public void onDestroy() {
         super.onDestroy();
 
+        if (setup != null) {
+            setup.dismiss();
+        }
         if (managerBinder != null) {
             unbindService(serviceConnection);
         }
@@ -374,10 +373,19 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
-        refreshProfileButton();
+        com.limelight.utils.Updater.lookFor(this, () -> {
+            View update = findViewById(R.id.updateButton);
+            if (update != null) {
+                update.setVisibility(View.VISIBLE);
+            }
+        });
 
+        
         inForeground = true;
         startComputerUpdates();
+        // The settings may just have changed
+        chooseSide();
+        offerSetup();
     }
 
     @Override
@@ -454,9 +462,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
         }
 
+        if (computer.details.serverCert != null) {
+            menu.add(Menu.NONE, FAVORITE_ID, 0, getResources().getString(
+                    computer.details.uuid.equals(favorite()) ? R.string.favorite_remove : R.string.favorite_add));
+        }
+        menu.add(Menu.NONE, VPN_ID, 4, getResources().getString(R.string.title_pc_vpn));
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
         menu.add(Menu.NONE, DELETE_ID, 6, getResources().getString(R.string.pcview_menu_delete_pc));
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 7,  getResources().getString(R.string.pcview_menu_details));
+        menu.add(Menu.NONE, WALLPAPER_ID, 8, getResources().getString(R.string.wallpaper_change));
     }
 
     @Override
@@ -711,6 +725,32 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }).start();
     }
 
+    private void connectThenOpen(ComputerDetails computer, View view) {
+        Intent consent = !Vpn.hasWireGuard(this) ? null : Vpn.consent(this);
+        if (consent != null) {
+            // Tap the PC again once allowed
+            startActivityForResult(consent, 4301);
+            return;
+        }
+        Toast.makeText(this, R.string.auto_vpn_connecting, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            boolean requested = AutoConnect.prepare(getApplicationContext(), computer);
+            if (requested) {
+                ServerHelper.waitOnline(managerBinder, computer);
+            }
+            runOnUiThread(() -> {
+                if (isFinishing()) {
+                    return;
+                }
+                if (computer.state == ComputerDetails.State.ONLINE) {
+                    doAppList(computer, false, false);
+                } else {
+                    openContextMenu(view);
+                }
+            });
+        }).start();
+    }
+
     private void doAppList(ComputerDetails computer, boolean newlyPaired, boolean showHiddenGames) {
         if (computer.state == ComputerDetails.State.OFFLINE) {
             Toast.makeText(PcView.this, getResources().getString(R.string.error_pc_offline), Toast.LENGTH_SHORT).show();
@@ -727,6 +767,11 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         i.putExtra(AppView.NEW_PAIR_EXTRA, newlyPaired);
         i.putExtra(AppView.SHOW_HIDDEN_APPS_EXTRA, showHiddenGames);
         startActivity(i);
+
+        // Back from the games leaves the app, there is no PC list to return to
+        if (!showHiddenGames) {
+            finish();
+        }
     }
 
     @Override
@@ -734,6 +779,19 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         AdapterContextMenuInfo info = (AdapterContextMenuInfo) item.getMenuInfo();
         final ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(info.position);
         switch (item.getItemId()) {
+            case VPN_ID:
+                com.limelight.utils.VpnMenu.show(this, computer.details.uuid, computer.details.name);
+                return true;
+
+            case WALLPAPER_ID:
+                chooseWallpaper();
+                return true;
+
+            case FAVORITE_ID:
+                // An empty value means: no favorite, and do not pick one again
+                setFavorite(computer.details.uuid.equals(favorite()) ? "" : computer.details.uuid);
+                return true;
+
             case PAIR_ID:
                 doPair(computer.details, null, null);
                 return true;
@@ -772,12 +830,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 return true;
 
             case RESUME_ID:
-                if (managerBinder == null) {
-                    Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
-                    return true;
-                }
-
-                ServerHelper.doStart(this, new NvApp("app", null, computer.details.runningGameId, false), computer.details, managerBinder, false);
+                resumeGame(computer);
                 return true;
 
             case QUIT_ID:
@@ -853,6 +906,60 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
     }
 
+    // One PC only: once it is paired, the others are not offered anymore
+    private boolean vpnAsked;
+    // Once per visit: coming back from the games must show the list
+    static boolean favoriteOpened;
+
+    private String favorite() {
+        android.content.SharedPreferences prefs =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+        return prefs.getString(StreamMode.KEY_FAVORITE_PC, null);
+    }
+
+    private void setFavorite(String uuid) {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .edit().putString(StreamMode.KEY_FAVORITE_PC, uuid).apply();
+        pcGridAdapter.notifyDataSetChanged();
+    }
+
+    // The favorite PC opens straight on its games
+    private void openGames() {
+        if (favoriteOpened || setup != null || !inForeground || isFinishing()) {
+            return;
+        }
+        String favorite = favorite();
+        for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+            ComputerDetails details = ((ComputerObject) pcGridAdapter.getItem(i)).details;
+            if (details.uuid.equals(favorite) && details.pairState == PairState.PAIRED
+                    && details.state == ComputerDetails.State.ONLINE) {
+                favoriteOpened = true;
+                doAppList(details, false, false);
+                return;
+            }
+        }
+    }
+
+    private void chooseSide() {
+        final ComputerManagerService.ComputerManagerBinder binder = managerBinder;
+        if (binder == null) {
+            return;
+        }
+        // Ask for the VPN right away, once. Coming back from the dialog runs this again
+        if (!vpnAsked && AutoConnect.isConfigured(this) && Vpn.hasWireGuard(this)) {
+            Intent consent = Vpn.consent(this);
+            if (consent != null) {
+                vpnAsked = true;
+                startActivityForResult(consent, 4301);
+                return;
+            }
+        }
+        new Thread(() -> {
+            AutoConnect.prepareAtLaunch(getApplicationContext(),
+                    new ComputerDatabaseManager(PcView.this).getAllComputers());
+        }).start();
+    }
+
     private void updateComputer(ComputerDetails details) {
         ComputerObject existingEntry = null;
 
@@ -880,35 +987,205 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // Notify the view that the data has changed
         pcGridAdapter.notifyDataSetChanged();
-    }
 
-    @Override
-    public int getAdapterFragmentLayoutId() {
-        return R.layout.pc_grid_view;
-    }
-
-    @Override
-    public void receiveAbsListView(AbsListView listView) {
-        listView.setAdapter(pcGridAdapter);
-        listView.setOnItemClickListener(new OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> arg0, View arg1, int pos,
-                                    long id) {
-                ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(pos);
-                if (computer.details.state == ComputerDetails.State.UNKNOWN ||
-                    computer.details.state == ComputerDetails.State.OFFLINE) {
-                    // Open the context menu if a PC is offline or refreshing
-                    openContextMenu(arg1);
-                } else if (computer.details.pairState != PairState.PAIRED) {
-                    // Pair an unpaired machine by default
-                    doPair(computer.details, null, null);
-                } else {
-                    doAppList(computer.details, false, false);
+        // Before there was a choice, the only PC opened by itself: it stays that way
+        if (favorite() == null) {
+            int paired = 0;
+            String uuid = null;
+            for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+                ComputerDetails known = ((ComputerObject) pcGridAdapter.getItem(i)).details;
+                if (known.serverCert != null) {
+                    paired++;
+                    uuid = known.uuid;
                 }
             }
-        });
-        UiHelper.applyStatusBarPadding(listView);
-        registerForContextMenu(listView);
+            if (paired == 1) {
+                setFavorite(uuid);
+            }
+        }
+
+        openGames();
+    }
+
+    private com.limelight.ui.SetupWizard setup;
+    // Offered by itself once per start of the application
+    private static boolean setupOffered;
+
+    private void showSetup() {
+        if (setup != null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        boolean first = true;
+        for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+            first &= ((ComputerObject) pcGridAdapter.getItem(i)).details.serverCert == null;
+        }
+        setup = new com.limelight.ui.SetupWizard(this, first);
+        setup.show();
+    }
+
+    /** With no paired PC, the assistant comes up on its own. */
+    private void offerSetup() {
+        if (!completeOnCreateCalled || setupOffered || pendingPairingAddress != null || getIntent().getStringExtra("hostname") != null) {
+            return;
+        }
+        setupOffered = true;
+        new Thread(() -> {
+            ComputerDatabaseManager database = new ComputerDatabaseManager(this);
+            boolean none = true;
+            for (ComputerDetails computer : database.getAllComputers()) {
+                none &= computer.serverCert == null;
+            }
+            database.close();
+            if (none) {
+                runOnUiThread(this::showSetup);
+            }
+        }).start();
+    }
+
+    public android.widget.BaseAdapter computers() {
+        return pcGridAdapter;
+    }
+
+    public ComputerManagerService.ComputerManagerBinder binder() {
+        return managerBinder;
+    }
+
+    /** Blocking: the search stops while a PC is being paired. */
+    public void pausePolling() {
+        stopComputerUpdates(true);
+    }
+
+    public void resumePolling() {
+        startComputerUpdates();
+    }
+
+    public void setupClosed() {
+        setup = null;
+        startComputerUpdates();
+        // Closing it must not jump into the games
+        favoriteOpened = true;
+    }
+
+    public void setupDone(String uuid) {
+        if (favorite() == null || favorite().isEmpty()) {
+            setFavorite(uuid);
+        }
+    }
+
+    public void openSetupGames(String uuid) {
+        for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+            ComputerDetails details = ((ComputerObject) pcGridAdapter.getItem(i)).details;
+            if (details.uuid.equals(uuid)) {
+                doAppList(details, false, false);
+                return;
+            }
+        }
+    }
+
+    private void chooseWallpaper() {
+        String[] values = {com.limelight.ui.DianaSky.AUTO, com.limelight.ui.DianaSky.LANDSCAPE,
+                com.limelight.ui.DianaSky.PLAIN, com.limelight.ui.DianaSky.PICTURE};
+        String[] names = {getString(R.string.wallpaper_games), getString(R.string.wallpaper_diana),
+                getString(R.string.wallpaper_plain), getString(R.string.wallpaper_picture)};
+        int current = java.util.Arrays.asList(values).indexOf(androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(this)
+                .getString(com.limelight.ui.DianaSky.PREF, com.limelight.ui.DianaSky.AUTO));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.wallpaper_change)
+                .setSingleChoiceItems(names, current, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (com.limelight.ui.DianaSky.PICTURE.equals(values[which])) {
+                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("image/*");
+                        try {
+                            startActivityForResult(pick, PICTURE_REQUEST);
+                        } catch (android.content.ActivityNotFoundException e) {
+                            Toast.makeText(this, R.string.wallpaper_failed, Toast.LENGTH_LONG).show();
+                        }
+                    } else {
+                        setWallpaper(values[which]);
+                    }
+                })
+                .show();
+    }
+
+    private void setWallpaper(String value) {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .edit().putString(com.limelight.ui.DianaSky.PREF, value).apply();
+        com.limelight.ui.DianaSky sky = findViewById(R.id.sky);
+        if (sky != null) {
+            sky.build();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == com.limelight.utils.VpnMenu.FILE_REQUEST && resultCode == RESULT_OK
+                && data != null && data.getData() != null) {
+            // The permission is asked right there, not a second time on coming back
+            vpnAsked = true;
+            com.limelight.utils.VpnMenu.imported(this, data.getData());
+            if (setup != null) {
+                setup.refresh();
+            }
+            return;
+        }
+        if (requestCode != PICTURE_REQUEST || resultCode != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        android.net.Uri source = data.getData();
+        new Thread(() -> {
+            boolean copied = false;
+            try (java.io.InputStream in = getContentResolver().openInputStream(source);
+                 java.io.OutputStream out = new java.io.FileOutputStream(
+                         com.limelight.ui.DianaSky.picture(this))) {
+                byte[] part = new byte[65536];
+                int read;
+                while ((read = in.read(part)) > 0) {
+                    out.write(part, 0, read);
+                }
+                copied = true;
+            } catch (java.io.IOException | RuntimeException e) {
+                LimeLog.warning("Fond d'écran illisible : " + e);
+            }
+            boolean done = copied;
+            runOnUiThread(() -> {
+                if (done) {
+                    setWallpaper(com.limelight.ui.DianaSky.PICTURE);
+                } else {
+                    Toast.makeText(this, R.string.wallpaper_failed, Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
+    }
+
+    private void openComputer(ComputerObject computer, View from) {
+        if (computer.details.state == ComputerDetails.State.UNKNOWN ||
+            computer.details.state == ComputerDetails.State.OFFLINE) {
+            // A PC away from home only shows up once the VPN is connected
+            if (computer.details.serverCert != null && AutoConnect.isConfigured(PcView.this)) {
+                connectThenOpen(computer.details, from);
+                return;
+            }
+            // Open the context menu if a PC is offline or refreshing
+            openContextMenu(from);
+        } else if (computer.details.pairState != PairState.PAIRED) {
+            // Pair an unpaired machine by default
+            doPair(computer.details, null, null);
+        } else {
+            doAppList(computer.details, false, false);
+        }
+    }
+
+    private void resumeGame(ComputerObject computer) {
+        if (managerBinder == null) {
+            Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
+            return;
+        }
+        ServerHelper.doStart(this, com.limelight.ui.PcScreen.running(this, computer.details), computer.details,
+                managerBinder, false);
     }
 
     public static class ComputerObject {
@@ -928,6 +1205,14 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         public String guessManagementUrl() {
             if (details.activeAddress == null) return null;
             return "https://" + details.activeAddress.address + ":" + (details.guessExternalPort() + 1);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) {
+            com.limelight.utils.UiHelper.hideStatusBar(this);
         }
     }
 }

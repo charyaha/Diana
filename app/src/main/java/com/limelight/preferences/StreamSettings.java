@@ -1,5 +1,6 @@
 package com.limelight.preferences;
 
+import android.app.AlertDialog;
 import static com.limelight.utils.ServerHelper.getActiveDisplay;
 
 import android.content.Context;
@@ -44,6 +45,10 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import com.google.gson.Gson;
+import com.limelight.utils.LauncherFileSync;
+import com.limelight.utils.AutoConnect;
+import com.limelight.utils.Vpn;
+import com.limelight.binding.input.BuiltinGamepad;
 import com.limelight.DebugInfoActivity;
 import com.limelight.BuildConfig;
 import com.limelight.GameMenu;
@@ -66,10 +71,26 @@ import java.util.Iterator;
 import java.util.Map;
 
 public class StreamSettings extends AppCompatActivity {
+    /** Opened from a PC's games rather than from the main screen. */
+    public static final String EXTRA_PC_SCREEN = "pc_screen";
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
     private SettingsFragment prefsFragment;
+    private int tab;
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        int code = event.getKeyCode();
+        if (prefsFragment != null && (code == android.view.KeyEvent.KEYCODE_BUTTON_L1
+                || code == android.view.KeyEvent.KEYCODE_BUTTON_R1)) {
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                prefsFragment.stepTab(code == android.view.KeyEvent.KEYCODE_BUTTON_R1 ? 1 : -1);
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
 
     // HACK for Android 9
     static DisplayCutout displayCutoutP;
@@ -319,8 +340,63 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
             View view = super.onCreateView(inflater, container, savedInstanceState);
-            UiHelper.applyStatusBarPadding(view);
-            return view;
+            android.widget.LinearLayout page = new android.widget.LinearLayout(requireContext());
+            page.setOrientation(android.widget.LinearLayout.VERTICAL);
+            page.addView(tabs.bar(requireContext(), this::openTab));
+            page.addView(view, new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+            tabs.show(tabPosition());
+            UiHelper.applyStatusBarPadding(page);
+            return page;
+        }
+
+        private SettingsTabs tabs;
+
+        // Kept by the screen: the list is rebuilt after some changes
+        private int tabPosition() {
+            StreamSettings screen = (StreamSettings) requireActivity();
+            return Math.max(0, Math.min(tabs.count() - 1, screen.tab));
+        }
+
+        private void openTab(int position) {
+            ((StreamSettings) requireActivity()).tab = position;
+            tabs.show(position);
+            getListView().scrollToPosition(0);
+        }
+
+        /** L1 and R1. */
+        void stepTab(int by) {
+            if (tabs == null || tabs.count() == 0) {
+                return;
+            }
+            int next = (tabPosition() + by + tabs.count()) % tabs.count();
+            openTab(next);
+            tabs.focus(next);
+        }
+
+        // Two columns on a wide screen, the headings across both
+        @NonNull
+        @Override
+        public androidx.recyclerview.widget.RecyclerView.LayoutManager onCreateLayoutManager() {
+            int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 2 : 1;
+            androidx.recyclerview.widget.GridLayoutManager grid =
+                    new androidx.recyclerview.widget.GridLayoutManager(requireContext(), columns);
+            grid.setSpanSizeLookup(new androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup() {
+                @Override
+                public int getSpanSize(int position) {
+                    Object adapter = getListView().getAdapter();
+                    if (adapter instanceof androidx.preference.PreferenceGroupAdapter) {
+                        androidx.preference.PreferenceGroupAdapter list =
+                                (androidx.preference.PreferenceGroupAdapter) adapter;
+                        if (position < list.getItemCount()
+                                && list.getItem(position) instanceof androidx.preference.PreferenceGroup) {
+                            return columns;
+                        }
+                    }
+                    return 1;
+                }
+            });
+            return grid;
         }
 
         public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState, boolean unused) {
@@ -754,6 +830,107 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference(LauncherFileSync.PREF_FOLDER);
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(preference.getContext());
+                    if (prefs.getString(LauncherFileSync.PREF_FOLDER, null) == null) {
+                        pickExportFolder();
+                    } else {
+                        new AlertDialog.Builder(preference.getContext())
+                                .setTitle(R.string.title_auto_export_folder)
+                                .setPositiveButton(R.string.auto_export_change, (d, w) -> pickExportFolder())
+                                .setNegativeButton(R.string.auto_export_disable, (d, w) ->
+                                        prefs.edit().remove(LauncherFileSync.PREF_FOLDER).apply())
+                                .show();
+                    }
+                    return true;
+                });
+            }
+
+            _pref = findPreference(BuiltinGamepad.PREF);
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    pickBuiltinGamepad(preference);
+                    return true;
+                });
+            }
+
+            _pref = findPreference(AutoConnect.KEY_APP_TUNNELS);
+            if (_pref != null) {
+                vpnEntry = _pref;
+                showVpnNames();
+                vpnEntry.setOnPreferenceClickListener(preference -> {
+                    manageVpn();
+                    return true;
+                });
+            }
+
+            _pref = findPreference(AutoConnect.KEY_VPN_AUTO);
+            if (_pref != null) {
+                _pref.setOnPreferenceChangeListener((preference, value) -> {
+                    Intent consent = Boolean.TRUE.equals(value) && Vpn.hasWireGuard(preference.getContext())
+                            ? Vpn.consent(preference.getContext()) : null;
+                    if (consent != null) {
+                        startActivityForResult(consent, REQUEST_VPN_CONSENT);
+                    }
+                    return true;
+                });
+            }
+
+            // Picture and bitrate have their own window
+            for (String key : new String[]{"list_resolution", "list_fps", "seekbar_bitrate_kbps",
+                    "seekbar_metered_bitrate_kbps", "seekbar_resolution_scale_factor",
+                    "edit_diy_w_h", "edit_diy_bitrate", "custom_refresh_rate", "checkbox_unlock_fps"}) {
+                _pref = findPreference(key);
+                if (_pref != null) {
+                    _pref.setVisible(false);
+                }
+            }
+            _pref = findPreference(com.limelight.utils.StreamMode.KEY_PC_VPN);
+            if (_pref != null) {
+                showPcVpn(_pref);
+                _pref.setOnPreferenceClickListener(preference -> {
+                    pickPcVpn(preference);
+                    return true;
+                });
+            }
+
+            _pref = findPreference("app_picture");
+            if (_pref != null) {
+                final Preference entry = _pref;
+                entry.setSummary(com.limelight.utils.StreamMode.summary(entry.getContext()));
+                entry.setOnPreferenceClickListener(preference -> {
+                    com.limelight.utils.StreamMode.choose(requireActivity(),
+                            () -> entry.setSummary(com.limelight.utils.StreamMode.summary(entry.getContext())));
+                    return true;
+                });
+            }
+
+            _pref = findPreference("app_update");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.utils.Updater.check(requireActivity());
+                    return true;
+                });
+            }
+
+            _pref = findPreference("app_journal");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    showJournal(preference.getContext());
+                    return true;
+                });
+            }
+
+            AppSettings.filter(getPreferenceScreen(),
+                    requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
+
+            _pref = findPreference("app_version");
+            if (_pref != null) {
+                _pref.setSummary(com.limelight.BuildConfig.VERSION_NAME);
+            }
+
             _pref = findPreference("import_special_button_file");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -956,6 +1133,9 @@ public class StreamSettings extends AppCompatActivity {
                     }
                 });
             }
+
+            tabs = new SettingsTabs(getPreferenceScreen(),
+                    requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
         }
 
         private void removeEntryFromListAndSetValue(String resolutionPrefString, String entryToRemove, String nextDefault) {
@@ -995,8 +1175,208 @@ public class StreamSettings extends AppCompatActivity {
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
 
+        private static final int REQUEST_EXPORT_FOLDER = 4201;
+
+        private void pickBuiltinGamepad(Preference preference) {
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            java.util.List<String> values = new java.util.ArrayList<>();
+            labels.add(getString(R.string.builtin_gamepad_auto));
+            values.add(BuiltinGamepad.AUTO);
+            labels.add(getString(R.string.builtin_gamepad_off));
+            values.add(BuiltinGamepad.OFF);
+            for (int id : android.view.InputDevice.getDeviceIds()) {
+                android.view.InputDevice dev = android.view.InputDevice.getDevice(id);
+                if (dev != null && BuiltinGamepad.isGamepad(dev)) {
+                    labels.add(dev.getName());
+                    values.add(BuiltinGamepad.key(dev));
+                }
+            }
+
+            // Profiles keep their own store
+            androidx.preference.PreferenceDataStore store = preference.getPreferenceDataStore();
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(preference.getContext());
+            String current = store != null ? store.getString(BuiltinGamepad.PREF, BuiltinGamepad.AUTO)
+                    : prefs.getString(BuiltinGamepad.PREF, BuiltinGamepad.AUTO);
+            new AlertDialog.Builder(preference.getContext())
+                    .setTitle(R.string.title_builtin_gamepad)
+                    .setSingleChoiceItems(labels.toArray(new String[0]), values.indexOf(current), (d, which) -> {
+                        if (store != null) {
+                            store.putString(BuiltinGamepad.PREF, values.get(which));
+                        } else {
+                            prefs.edit().putString(BuiltinGamepad.PREF, values.get(which)).apply();
+                        }
+                        d.dismiss();
+                    })
+                    .show();
+        }
+
+        private static final int REQUEST_VPN_FILE = 4202;
+        private static final int REQUEST_VPN_CONSENT = 4203;
+        private Preference vpnEntry;
+        private String vpnName;
+
+        private void showVpnNames() {
+            if (vpnEntry != null) {
+                vpnEntry.setSummary(TextUtils.join(", ", Vpn.names(vpnEntry.getContext())));
+            }
+        }
+
+        // Every saved VPN, then the line to add one
+        private void manageVpn() {
+            Context context = requireContext();
+            java.util.List<String> names = Vpn.names(context);
+            if (names.isEmpty()) {
+                pickVpnProtocol();
+                return;
+            }
+            java.util.List<String> lines = new java.util.ArrayList<>(names);
+            lines.add(getString(R.string.vpn_add));
+            new AlertDialog.Builder(context)
+                    .setTitle(R.string.title_app_vpn_tunnels)
+                    .setItems(lines.toArray(new String[0]), (d, which) -> {
+                        if (which == names.size()) {
+                            pickVpnProtocol();
+                            return;
+                        }
+                        String name = names.get(which);
+                        new AlertDialog.Builder(context)
+                                .setTitle(name)
+                                .setPositiveButton(R.string.vpn_delete, (d2, w) -> {
+                                    Vpn.delete(context, name);
+                                    showVpnNames();
+                                })
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
+                    })
+                    .show();
+        }
+
+        private void pickPcVpn(Preference entry) {
+            Context context = entry.getContext();
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            lines.add(getString(R.string.vpn_none));
+            lines.addAll(Vpn.names(context));
+            String current = com.limelight.utils.StreamMode.vpnName(context);
+            int checked = current == null ? 0 : lines.indexOf(current);
+            new AlertDialog.Builder(context)
+                    .setTitle(R.string.title_pc_vpn)
+                    .setSingleChoiceItems(lines.toArray(new String[0]), checked, (d, which) -> {
+                        com.limelight.utils.StreamMode.setVpnName(context, which == 0 ? "" : lines.get(which));
+                        showPcVpn(entry);
+                        d.dismiss();
+                        Intent consent = which == 0 || Vpn.TAILSCALE.equals(Vpn.names(context).get(which - 1))
+                                ? null : Vpn.consent(context);
+                        if (consent != null) {
+                            startActivityForResult(consent, REQUEST_VPN_CONSENT);
+                        }
+                    })
+                    .show();
+        }
+
+        private void showPcVpn(Preference entry) {
+            String name = com.limelight.utils.StreamMode.vpnName(entry.getContext());
+            entry.setSummary(name == null ? getString(R.string.vpn_none) : name);
+        }
+
+        private void pickVpnProtocol() {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.vpn_protocol)
+                    .setItems(new String[]{"WireGuard", Vpn.TAILSCALE}, (d, which) -> {
+                        if (which == 0) {
+                            nameVpn();
+                        } else {
+                            addTailscale();
+                        }
+                    })
+                    .show();
+        }
+
+        /** Nothing to import: the Tailscale application is already set up on the console and the PC. */
+        private void addTailscale() {
+            try {
+                Vpn.addTailscale(requireContext());
+                showVpnNames();
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(Vpn.TAILSCALE)
+                        .setMessage(Vpn.tailscaleInstalled(requireContext())
+                                ? R.string.tailscale_added : R.string.tailscale_missing)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            } catch (java.io.IOException e) {
+                Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        }
+
+        private void nameVpn() {
+            android.widget.EditText input = new android.widget.EditText(requireContext());
+            input.setSingleLine();
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.vpn_name)
+                    .setView(input)
+                    .setPositiveButton(R.string.vpn_choose_file, (d, w) -> {
+                        vpnName = input.getText().toString().trim();
+                        if (vpnName.isEmpty()) {
+                            vpnName = "VPN";
+                        }
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*");
+                        startActivityForResult(intent, REQUEST_VPN_FILE);
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void importVpn(Uri uri) {
+            try (java.io.InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
+                Vpn.save(requireContext(), vpnName == null ? "VPN" : vpnName, in);
+                showVpnNames();
+                Intent consent = Vpn.consent(requireContext());
+                if (consent != null) {
+                    startActivityForResult(consent, REQUEST_VPN_CONSENT);
+                }
+            } catch (Exception e) {
+                Toast.makeText(requireContext(), R.string.vpn_bad_file, Toast.LENGTH_LONG).show();
+            }
+        }
+
+        private void showJournal(Context context) {
+            String log = com.limelight.utils.Journal.read(20000);
+            new AlertDialog.Builder(context)
+                    .setTitle("Journal")
+                    .setMessage(log)
+                    .setPositiveButton(R.string.journal_share, (d, w) -> startActivity(Intent.createChooser(
+                            new Intent(Intent.ACTION_SEND).setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT, log), "Journal")))
+                    .setNeutralButton(R.string.journal_copy, (d, w) ->
+                            ((android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE))
+                                    .setPrimaryClip(android.content.ClipData.newPlainText("Journal", log)))
+                    .setNegativeButton(R.string.journal_clear, (d, w) -> com.limelight.utils.Journal.clear())
+                    .show();
+        }
+
+        private void pickExportFolder() {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_EXPORT_FOLDER);
+        }
+
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
+            if (requestCode == REQUEST_VPN_FILE) {
+                if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                    importVpn(data.getData());
+                }
+                return;
+            }
+            if (requestCode == REQUEST_EXPORT_FOLDER) {
+                if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                    Uri folder = data.getData();
+                    getActivity().getContentResolver().takePersistableUriPermission(folder,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                    PreferenceManager.getDefaultSharedPreferences(getActivity()).edit()
+                            .putString(LauncherFileSync.PREF_FOLDER, folder.toString()).apply();
+                }
+                return;
+            }
             super.onActivityResult(requestCode, resultCode, data);
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
                 try {
@@ -1081,6 +1461,14 @@ public class StreamSettings extends AppCompatActivity {
                 return null;
             }
             return file1;
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) {
+            com.limelight.utils.UiHelper.hideStatusBar(this);
         }
     }
 }
