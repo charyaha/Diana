@@ -9,10 +9,10 @@ Vos jeux tournent sur votre PC, vous jouez sur votre console.
 
 ## 🔧 Diana corrige les gros problèmes des consoles AYN
 
-### 🎮 La DualSense Edge qui déconne
+### 🎮 DualSense Edge : des gâchettes fiables
 
-**Le problème :** la console crée une copie de la manette. Les gâchettes **L2 / R2 réagissent
-n'importe comment**, et le jeu peut voir une manette de trop.
+**Le problème :** la console crée une copie de la manette. Les gâchettes **L2 / R2 peuvent mal
+répondre**, et le jeu peut voir une manette de trop.
 
 **Avec Diana :** les commandes de la console sont coupées au bon moment. Plus de copie,
 **la DualSense Edge fonctionne normalement**, avec la vraie manette en joueur 1.

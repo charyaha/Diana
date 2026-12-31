@@ -33,9 +33,9 @@ itself based on [Moonlight](https://github.com/moonlight-stream/moonlight-androi
 
 ## 🔧 Diana fixes the big problems of AYN handhelds
 
-### 🎮 The DualSense Edge misbehaving
+### 🎮 DualSense Edge: reliable triggers
 
-**The problem:** the handheld creates a copy of the gamepad. **L2 / R2 go haywire**, and the game
+**The problem:** the handheld creates a copy of the gamepad. **L2 / R2 may respond incorrectly**, and the game
 may see one gamepad too many.
 
 **With Diana:** the built-in controls are switched off at the right moment. No more copy,
