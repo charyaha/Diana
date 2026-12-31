@@ -60,15 +60,47 @@ En plus de ce qui précède :
 - le choix des manettes actives et de leur numéro de joueur ;
 - et elle garde les apports d'Artemis, dont l'écran virtuel (avec Apollo ou Vibepollo).
 
-## En images
+## Les écrans
 
-| Assistant | Mes jeux |
-|---|---|
-| ![Assistant](docs/captures/2-assistant.png) | ![Mes jeux](docs/captures/3-jeux.png) |
-| **Lancement** | **VPN par PC** |
-| ![Lancement](docs/captures/4-lancement.png) | ![VPN](docs/captures/5-vpn.png) |
-| **Image et débit** | **Manettes** |
-| ![Image et débit](docs/captures/6-image.png) | ![Manettes](docs/captures/7-manettes.png) |
+### Mes PC (capture en haut de page)
+
+Le PC choisi en grand, avec son état : en ligne ou éteint, à la maison ou à distance. Si un jeu est resté ouvert, sa jaquette et le bouton **Reprendre** apparaissent. Le menu **⋯** donne le PC favori, le VPN, le fond d'écran et l'allumage d'un PC en veille.
+
+### Ajouter un PC
+
+L'assistant avance étape par étape : choisir l'ordinateur, saisir le code sur le PC, choisir l'accès à distance, puis la qualité d'image.
+
+![Assistant](docs/captures/2-assistant.png)
+
+### Mes jeux
+
+Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ou **Y** ouvre les options, **L1 / R1** passe des jeux aux autres applications.
+
+![Mes jeux](docs/captures/3-jeux.png)
+
+### Lancement
+
+La jaquette, l'avancement, le réseau, la qualité, le débit et les joueurs. La manette qui lance le jeu est le **joueur 1**.
+
+![Lancement](docs/captures/4-lancement.png)
+
+### VPN d'un PC
+
+Chaque PC a le sien : aucun, un fichier WireGuard fourni par votre box, ou Tailscale (installé sur le PC et la console).
+
+![Choix du VPN](docs/captures/5-vpn.png)
+
+### Image et débit
+
+Deux colonnes de réglages, maison et dehors : 720p à 4K, 60 ou 120 images par seconde, débit fixe ou **Auto**, option 10 bits.
+
+![Image et débit](docs/captures/6-image.png)
+
+### Manettes
+
+Chaque manette s'active ou se désactive, avec son numéro de joueur. Le bouton **Réglages** contient le délai d'extinction et la coupure sur la télé.
+
+![Manettes](docs/captures/7-manettes.png)
 
 ## En jeu
 

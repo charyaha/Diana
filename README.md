@@ -60,15 +60,47 @@ Besides the above:
 - a choice of active gamepads and their player numbers;
 - and it keeps what Artemis adds, including the virtual display (with Apollo or Vibepollo).
 
-## Screenshots
+## The screens
 
-| Assistant | Games |
-|---|---|
-| ![Assistant](docs/captures/en/2-assistant.png) | ![Games](docs/captures/en/3-jeux.png) |
-| **Launch** | **VPN per PC** |
-| ![Launch](docs/captures/en/4-lancement.png) | ![VPN](docs/captures/en/5-vpn.png) |
-| **Picture and bitrate** | **Gamepads** |
-| ![Picture and bitrate](docs/captures/en/6-image.png) | ![Gamepads](docs/captures/en/7-manettes.png) |
+### PCs (screenshot at the top)
+
+The chosen PC in large, with its status: online or off, at home or away. If a game was left open, its cover and a **Resume** button appear. The **⋯** menu holds the favourite PC, the VPN, the wallpaper and waking a sleeping PC.
+
+### Adding a PC
+
+The assistant goes step by step: pick the computer, type the code on the PC, choose remote access, then picture quality.
+
+![Assistant](docs/captures/en/2-assistant.png)
+
+### Games
+
+Covers on one row, the running game first. **A** starts, **X** or **Y** opens the options, **L1 / R1** switches between games and other apps.
+
+![Games](docs/captures/en/3-jeux.png)
+
+### Launch
+
+Cover, progress, network, quality, bitrate and players. The gamepad that starts the game is **player 1**.
+
+![Launch](docs/captures/en/4-lancement.png)
+
+### VPN of a PC
+
+Each PC has its own: none, a WireGuard file from your router, or Tailscale (installed on the PC and the handheld).
+
+![VPN choice](docs/captures/en/5-vpn.png)
+
+### Picture and bitrate
+
+Two sets of settings, home and away: 720p to 4K, 60 or 120 frames per second, fixed bitrate or **Auto**, 10-bit option.
+
+![Picture and bitrate](docs/captures/en/6-image.png)
+
+### Gamepads
+
+Each gamepad can be enabled or disabled, with its player number. The **Settings** button holds the switch-off delay and the TV option.
+
+![Gamepads](docs/captures/en/7-manettes.png)
 
 ## In game
 
