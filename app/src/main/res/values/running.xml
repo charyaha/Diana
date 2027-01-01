@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="running_title">%1$s is running</string>
+    <string name="running_body">To start %1$s, it has to be closed. Unsaved progress will be lost.</string>
+    <string name="running_resume">Resume the running game</string>
+    <string name="running_start">Close and start</string>
+    <string name="running_unknown">A game</string>
+    <string name="row_closing">Closing</string>
+    <string name="pc_closing">Closing: %1$s</string>
+</resources>

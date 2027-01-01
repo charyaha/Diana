@@ -147,6 +147,8 @@ public class NvConnection {
                 if (refusal != null) {
                     throw refusal;
                 }
+                // It will not close: the next try must be able to resume it, to see why
+                h.forgetQuit();
                 context.connListener.displayMessage(context.connListener.closingFailed());
                 return false;
             }
@@ -382,7 +384,7 @@ public class NvConnection {
         }
         
         // A game being closed must be neither resumed nor closed twice over: wait for it
-        if (NvHTTP.closing() && h.getCurrentGame(serverInfo) != 0 &&
+        if (h.closing() && h.getCurrentGame(serverInfo) != 0 &&
                 !Objects.equals(NvApp.REMOTE_INPUT_UUID, app.getAppUUID())) {
             return waitAndLaunch(h, context, true);
         }
@@ -473,6 +475,9 @@ public class NvConnection {
                     boolean retry = false;
                     try {
                         if (!startApp()) {
+                            if (waitAborted) {
+                                return;
+                            }
                             retry = context.connListener.stageFailed(appName, 0, 0);
                             if (!retry) {
                                 return;

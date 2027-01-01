@@ -291,15 +291,34 @@ public final class GameRow extends LinearLayout {
         }
     }
 
+    // "Running" turns into "Closing" as soon as a quit is asked, before the PC says it is done
+    private final Runnable badges = new Runnable() {
+        @Override
+        public void run() {
+            boolean closing = adapter.closing();
+            for (int i = 0; i < row.getChildCount(); i++) {
+                Card card = (Card) row.getChildAt(i);
+                if (card.badge.getVisibility() == VISIBLE && closing != Boolean.TRUE.equals(card.badge.getTag())) {
+                    card.badge.setTag(closing);
+                    card.badge.setText(closing ? R.string.row_closing : R.string.row_running);
+                    card.badge.setBackground(rounded(closing ? 0xFFFF8A4C : 0xFF4ADE80, 30));
+                }
+            }
+            postDelayed(this, 300);
+        }
+    };
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        post(badges);
         getViewTreeObserver().addOnGlobalFocusChangeListener(leaving);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         getViewTreeObserver().removeOnGlobalFocusChangeListener(leaving);
+        removeCallbacks(badges);
         super.onDetachedFromWindow();
     }
 

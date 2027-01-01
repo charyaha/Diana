@@ -271,6 +271,7 @@ public class ServerHelper {
                               final Runnable onComplete,
                               final Runnable onFail
     ) {
+        httpConn.markQuit();
         parent.runOnUiThread(() -> Toast.makeText(parent, parent.getResources().getString(R.string.applist_quit_app) + " " + appName + "...", Toast.LENGTH_SHORT).show());
         new Thread(new Runnable() {
             @Override

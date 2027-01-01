@@ -3522,6 +3522,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 public void run() {
                     conn.stop();
                     if (httpConn != null && quitOnStop) {
+                        httpConn.markQuit();
                         try {
                             sleep(1000);
                             httpConn.quitApp();

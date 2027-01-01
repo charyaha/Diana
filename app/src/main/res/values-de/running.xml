@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="running_title">%1$s läuft</string>
+    <string name="running_body">Um %1$s zu starten, muss es beendet werden. Nicht gespeicherter Fortschritt geht verloren.</string>
+    <string name="running_resume">Laufendes Spiel fortsetzen</string>
+    <string name="running_start">Beenden und starten</string>
+    <string name="running_unknown">Ein Spiel</string>
+    <string name="row_closing">Wird beendet</string>
+    <string name="pc_closing">Wird beendet: %1$s</string>
+</resources>

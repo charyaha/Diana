@@ -277,7 +277,9 @@ public final class PcScreen extends FrameLayout {
         name.setText(details.name);
 
         NvApp running = online && paired && details.runningGameId != 0 ? running(activity, details) : null;
-        game.setText(running == null ? "" : activity.getString(R.string.pc_running, running.getAppName()));
+        int label = com.limelight.nvstream.http.NvHTTP.closing(details.serverCert)
+                ? R.string.pc_closing : R.string.pc_running;
+        game.setText(running == null ? "" : activity.getString(label, running.getAppName()));
         showArt(details.uuid, running == null ? 0 : running.getAppId());
 
         int position = adapterPosition(details.uuid);

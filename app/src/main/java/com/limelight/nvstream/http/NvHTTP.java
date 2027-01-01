@@ -902,7 +902,7 @@ public class NvHTTP {
                 (verb.equals("resume") && !getXmlString(xmlStr, "resume", true).equals("0")))) {
             // sessionUrl0 will be missing for older GFE versions
             context.rtspSessionUrl = getXmlString(xmlStr, "sessionUrl0", false);
-            quitAskedAt = 0;
+            forgetQuit();
             return true;
         }
         else {
@@ -910,28 +910,58 @@ public class NvHTTP {
         }
     }
     
-    // When this device last asked a PC to quit, 0 once a game has started again
+    // The PC this device last asked to quit, known by its certificate, and when. 0: none pending.
+    private static volatile X509Certificate quitHost;
     private static volatile long quitAskedAt;
 
-    /** A quit asked moments ago: the PC may still report the game while it closes. */
-    public static boolean closing() {
-        return quitAskedAt != 0 && System.nanoTime() - quitAskedAt < 30_000_000_000L;
+    /** A quit asked moments ago: that PC may still report the game while it closes. */
+    public static boolean closing(X509Certificate host) {
+        return host != null && host.equals(quitHost) && quitAskedAt != 0 &&
+                System.nanoTime() - quitAskedAt < 30_000_000_000L;
+    }
+
+    /** For a quit about to be sent, so that the screens already say so. */
+    public void markQuit() {
+        quitHost = serverCert;
+        quitAskedAt = System.nanoTime();
+    }
+
+    /** The quit failed, or a game has started again. */
+    public void forgetQuit() {
+        if (serverCert != null && serverCert.equals(quitHost)) {
+            quitAskedAt = 0;
+        }
+    }
+
+    public boolean closing() {
+        return closing(serverCert);
     }
 
     public boolean quitApp() throws IOException, XmlPullParserException {
-        quitAskedAt = System.nanoTime();
-        String xmlStr = openHttpConnectionToString(httpClientLongConnectNoReadTimeout, getHttpsUrl(true), "cancel");
-        if (getXmlString(xmlStr, "cancel", true).equals("0")) {
-            quitAskedAt = 0;
-            return false;
-        }
+        markQuit();
+        try {
+            String xmlStr = openHttpConnectionToString(httpClientLongConnectNoReadTimeout, getHttpsUrl(true), "cancel");
+            if (getXmlString(xmlStr, "cancel", true).equals("0")) {
+                forgetQuit();
+                return false;
+            }
 
-        // Newer GFE versions will just return success even if quitting fails
-        // if we're not the original requestor.
-        if (getCurrentGame(getServerInfo(true)) != 0) {
-            // Generate a synthetic GfeResponseException letting the caller know
-            // that they can't kill someone else's stream.
-            throw new HostHttpResponseException(599, "");
+            // Newer GFE versions will just return success even if quitting fails
+            // if we're not the original requestor.
+            if (getCurrentGame(getServerInfo(true)) != 0) {
+                // Generate a synthetic GfeResponseException letting the caller know
+                // that they can't kill someone else's stream.
+                throw new HostHttpResponseException(599, "");
+            }
+        } catch (HostHttpResponseException e) {
+            // 599: accepted, but the game is still reported, as while it closes
+            if (e.getErrorCode() != 599) {
+                forgetQuit();
+            }
+            throw e;
+        } catch (IOException | XmlPullParserException e) {
+            forgetQuit();
+            throw e;
         }
 
         return true;

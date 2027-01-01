@@ -62,6 +62,11 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         return com.limelight.utils.AppKind.isOther(context, computer.uuid,
                 app.app.getAppUUID(), app.app.getAppName());
     }
+    /** A quit was just asked of this PC. */
+    public boolean closing() {
+        return com.limelight.nvstream.http.NvHTTP.closing(computer.serverCert);
+    }
+
     public boolean showingOthers() {
         return others;
     }

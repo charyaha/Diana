@@ -958,7 +958,7 @@ public class AppView extends AppCompatActivity {
             }
         };
 
-        if (lastRunningAppId == 0 || com.limelight.nvstream.http.NvHTTP.closing()) {
+        if (lastRunningAppId == 0 || com.limelight.nvstream.http.NvHTTP.closing(computer.serverCert)) {
             // Already closing: nothing left to ask, the loading screen waits for the PC
             checked.run();
         } else if (lastRunningAppId == app.app.getAppId() ||
@@ -966,7 +966,20 @@ public class AppView extends AppCompatActivity {
             // Resuming, or taking the controls only, closes nothing
             start.run();
         } else {
-            UiHelper.displayQuitConfirmationDialog(AppView.this, checked, null);
+            NvApp running = null;
+            for (int i = 0; i < appGridAdapter.getFullCount(); i++) {
+                if (appGridAdapter.getFull(i).app.getAppId() == lastRunningAppId) {
+                    running = appGridAdapter.getFull(i).app;
+                }
+            }
+            NvApp current = running != null ? running
+                    : new NvApp(getString(R.string.running_unknown), null, lastRunningAppId, false);
+            com.limelight.ui.RunningDialog.show(AppView.this, uuidString,
+                    running != null ? running.getAppName() : getString(R.string.running_unknown),
+                    lastRunningAppId, app.app.getAppName(), app.app.getAppId(),
+                    () -> ServerHelper.doStart(AppView.this, current, computer, managerBinder,
+                            prefConfig.useVirtualDisplay),
+                    checked);
         }
     }
 

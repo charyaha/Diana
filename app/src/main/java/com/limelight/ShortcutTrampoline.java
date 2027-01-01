@@ -220,7 +220,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                             
                                             // Launch game if provided app ID, otherwise launch app view
                                             if (app != null) {
-                                                if (details.runningGameId == 0 || details.runningGameId == app.getAppId() || Objects.equals(details.runningGameUUID, app.getAppUUID()) || com.limelight.nvstream.http.NvHTTP.closing()) {
+                                                if (details.runningGameId == 0 || details.runningGameId == app.getAppId() || Objects.equals(details.runningGameUUID, app.getAppUUID()) || com.limelight.nvstream.http.NvHTTP.closing(details.serverCert)) {
                                                     intentStack.add(ServerHelper.createStartIntent(ShortcutTrampoline.this, app, details, managerBinder, prefConfig.useVirtualDisplay));
 
                                                     // Close this activity
@@ -234,24 +234,21 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                                     // below before we return.
                                                     final Intent startIntent = ServerHelper.createStartIntent(ShortcutTrampoline.this, app, details, managerBinder, prefConfig.useVirtualDisplay);
 
-                                                    UiHelper.displayQuitConfirmationDialog(ShortcutTrampoline.this, new Runnable() {
-                                                        @Override
-                                                        public void run() {
-                                                            intentStack.add(startIntent);
-
-                                                            // Close this activity
-                                                            finish();
-
-                                                            // Now start the activities
-                                                            startActivities(intentStack.toArray(new Intent[]{}));
-                                                        }
-                                                    }, new Runnable() {
-                                                        @Override
-                                                        public void run() {
-                                                            // Close this activity
-                                                            finish();
-                                                        }
-                                                    });
+                                                    // Same question as from the games screen
+                                                    final NvApp running = com.limelight.ui.PcScreen.running(ShortcutTrampoline.this, details);
+                                                    final Intent resumeIntent = ServerHelper.createStartIntent(ShortcutTrampoline.this, running, details, managerBinder, prefConfig.useVirtualDisplay);
+                                                    java.util.function.Consumer<Intent> open = intent -> {
+                                                        intentStack.add(intent);
+                                                        finish();
+                                                        startActivities(intentStack.toArray(new Intent[]{}));
+                                                    };
+                                                    com.limelight.ui.RunningDialog.show(ShortcutTrampoline.this, details.uuid,
+                                                            running.getAppName(), running.getAppId(),
+                                                            app.getAppName() != null ? app.getAppName() : getString(R.string.running_unknown),
+                                                            app.getAppId(),
+                                                            () -> open.accept(resumeIntent),
+                                                            () -> open.accept(startIntent))
+                                                            .setOnCancelListener(d -> finish());
                                                 }
                                             } else {
                                                 // Close this activity
