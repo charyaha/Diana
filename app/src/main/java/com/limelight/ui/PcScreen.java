@@ -204,9 +204,20 @@ public final class PcScreen extends FrameLayout {
         fill();
     }
 
-    private PcView.ComputerObject current() {
+    /** The PCs of this screen: the paired ones. A PC merely found on the network waits in "+ PC". */
+    private java.util.List<PcView.ComputerObject> shown() {
+        java.util.List<PcView.ComputerObject> list = new java.util.ArrayList<>();
         for (int i = 0; i < adapter.getCount(); i++) {
             PcView.ComputerObject computer = (PcView.ComputerObject) adapter.getItem(i);
+            if (computer.details.serverCert != null || computer.details.pairState == PairingManager.PairState.PAIRED) {
+                list.add(computer);
+            }
+        }
+        return list;
+    }
+
+    private PcView.ComputerObject current() {
+        for (PcView.ComputerObject computer : shown()) {
             if (computer.details.uuid.equals(chosen)) {
                 return computer;
             }
@@ -220,7 +231,12 @@ public final class PcScreen extends FrameLayout {
     }
 
     private void fill() {
-        int count = adapter.getCount();
+        java.util.List<PcView.ComputerObject> list = shown();
+        int count = list.size();
+        View none = activity.findViewById(R.id.no_pc_found_layout);
+        if (none != null) {
+            none.setVisibility(count == 0 ? VISIBLE : INVISIBLE);
+        }
         setVisibility(count == 0 ? INVISIBLE : VISIBLE);
         // The top button is only for the first PC, when there is no row to hold the card
         View first = activity.findViewById(R.id.manuallyAddPc);
@@ -232,9 +248,9 @@ public final class PcScreen extends FrameLayout {
         }
         String favorite = favorite();
         if (current() == null) {
-            chosen = ((PcView.ComputerObject) adapter.getItem(0)).details.uuid;
+            chosen = list.get(0).details.uuid;
             for (int i = 0; i < count; i++) {
-                if (((PcView.ComputerObject) adapter.getItem(i)).details.uuid.equals(favorite)) {
+                if (list.get(i).details.uuid.equals(favorite)) {
                     chosen = favorite;
                 }
             }
@@ -243,12 +259,12 @@ public final class PcScreen extends FrameLayout {
         // The chips are only rebuilt when the list changes, so that the focus stays put
         boolean same = bar.getChildCount() == count;
         for (int i = 0; same && i < count; i++) {
-            same = ((PcView.ComputerObject) adapter.getItem(i)).details.uuid.equals(bar.getChildAt(i).getTag());
+            same = list.get(i).details.uuid.equals(bar.getChildAt(i).getTag());
         }
         if (!same) {
             bar.removeAllViews();
             for (int i = 0; i < count; i++) {
-                String uuid = ((PcView.ComputerObject) adapter.getItem(i)).details.uuid;
+                String uuid = list.get(i).details.uuid;
                 Chip chip = chips.get(uuid);
                 if (chip == null) {
                     chip = chip(uuid);
@@ -260,7 +276,7 @@ public final class PcScreen extends FrameLayout {
             }
         }
         for (int i = 0; i < count; i++) {
-            PcView.ComputerObject computer = (PcView.ComputerObject) adapter.getItem(i);
+            PcView.ComputerObject computer = list.get(i);
             Chip chip = (Chip) bar.getChildAt(i);
             chip.position = i;
             // A long row scrolls under the card: the D-pad is told where to go from its end

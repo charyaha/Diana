@@ -210,6 +210,9 @@ public final class SetupWizard extends Dialog {
             activity.resumePolling();
         }
         step = next;
+        if (next == COMPUTER && activity.binder() != null) {
+            activity.binder().scanNow();
+        }
         testResult = null;
         render();
     }

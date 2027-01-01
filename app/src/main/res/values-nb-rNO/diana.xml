@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN for denne PC-en</string>
     <string name="vpn_none">Ingen</string>
     <string name="vpn_add">Legg til en VPN</string>
+    <string name="pc_none">Ingen PC ennå.\nLegg til med «+ PC».</string>
 </resources>

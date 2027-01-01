@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">Ennek a PC-nek a VPN-je</string>
     <string name="vpn_none">Nincs</string>
     <string name="vpn_add">VPN hozzáadása</string>
+    <string name="pc_none">Még nincs PC.\nAdd hozzá a „+ PC” gombbal.</string>
 </resources>

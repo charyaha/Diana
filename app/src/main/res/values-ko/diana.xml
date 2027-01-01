@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">이 PC의 VPN</string>
     <string name="vpn_none">없음</string>
     <string name="vpn_add">VPN 추가</string>
+    <string name="pc_none">PC가 없습니다.\n“+ PC”로 추가하세요.</string>
 </resources>

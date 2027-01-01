@@ -60,4 +60,5 @@
     <string name="pc_rename">Umbenennen</string>
     <string name="pc_rename_hint">Leer: der Name des PCs</string>
     <string name="keys_auto">Automatisch</string>
+    <string name="pc_none">Noch kein PC.\nMit „+ PC“ hinzufügen.</string>
 </resources>

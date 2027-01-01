@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">此電腦的 VPN</string>
     <string name="vpn_none">無</string>
     <string name="vpn_add">新增 VPN</string>
+    <string name="pc_none">尚無電腦。\n用「+ PC」新增。</string>
 </resources>

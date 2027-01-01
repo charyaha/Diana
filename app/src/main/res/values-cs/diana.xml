@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN tohoto PC</string>
     <string name="vpn_none">Žádná</string>
     <string name="vpn_add">Přidat VPN</string>
+    <string name="pc_none">Žádné PC.\nPřidejte ho přes „+ PC“.</string>
 </resources>

@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN van deze pc</string>
     <string name="vpn_none">Geen</string>
     <string name="vpn_add">VPN toevoegen</string>
+    <string name="pc_none">Nog geen pc.\nVoeg er een toe met “+ PC”.</string>
 </resources>

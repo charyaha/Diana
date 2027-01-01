@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN för den här datorn</string>
     <string name="vpn_none">Ingen</string>
     <string name="vpn_add">Lägg till en VPN</string>
+    <string name="pc_none">Ingen dator än.\nLägg till med ”+ PC”.</string>
 </resources>

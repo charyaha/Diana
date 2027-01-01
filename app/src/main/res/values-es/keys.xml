@@ -60,4 +60,5 @@
     <string name="pc_rename">Renombrar</string>
     <string name="pc_rename_hint">Vacío: el nombre del PC</string>
     <string name="keys_auto">Automático</string>
+    <string name="pc_none">Ningún PC.\nAñade uno con “+ PC”.</string>
 </resources>

@@ -72,4 +72,5 @@
     <string name="pc_rename">Rename</string>
     <string name="pc_rename_hint">Empty: the name of the PC</string>
     <string name="keys_auto">Automatic</string>
+    <string name="pc_none">No PC yet.\nAdd one with “+ PC”.</string>
 </resources>

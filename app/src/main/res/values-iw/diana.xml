@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">ה-VPN של המחשב הזה</string>
     <string name="vpn_none">ללא</string>
     <string name="vpn_add">הוספת VPN</string>
+    <string name="pc_none">אין מחשב.\nהוסיפו עם “+ PC”.</string>
 </resources>

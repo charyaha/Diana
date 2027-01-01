@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN deste PC</string>
     <string name="vpn_none">Nenhuma</string>
     <string name="vpn_add">Adicionar uma VPN</string>
+    <string name="pc_none">Nenhum PC.\nAdicione um com “+ PC”.</string>
 </resources>

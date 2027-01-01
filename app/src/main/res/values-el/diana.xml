@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN αυτού του PC</string>
     <string name="vpn_none">Κανένα</string>
     <string name="vpn_add">Προσθήκη VPN</string>
+    <string name="pc_none">Κανένα PC.\nΠροσθέστε με «+ PC».</string>
 </resources>

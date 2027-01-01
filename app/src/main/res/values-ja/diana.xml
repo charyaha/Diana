@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">このPCのVPN</string>
     <string name="vpn_none">なし</string>
     <string name="vpn_add">VPNを追加</string>
+    <string name="pc_none">PCがありません。\n「+ PC」から追加してください。</string>
 </resources>

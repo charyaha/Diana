@@ -283,4 +283,5 @@
     <string name="title_pc_vpn">VPN этого ПК</string>
     <string name="vpn_none">Нет</string>
     <string name="vpn_add">Добавить VPN</string>
+    <string name="pc_none">Нет ПК.\nДобавьте через «+ PC».</string>
 </resources>

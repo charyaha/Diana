@@ -266,6 +266,13 @@ public class ComputerManagerService extends Service {
             return ComputerManagerService.this.addComputerBlocking(fakeDetails);
         }
 
+        /** Searches the network again, for the screen that is adding a PC. */
+        public void scanNow() {
+            if (pollingActive) {
+                startScan();
+            }
+        }
+
         public void removeComputer(ComputerDetails computer) {
             ComputerManagerService.this.removeComputer(computer);
         }

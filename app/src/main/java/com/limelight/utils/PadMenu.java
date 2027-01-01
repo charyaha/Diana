@@ -322,17 +322,8 @@ public final class PadMenu {
                 gear.setBackground(box(focused ? 0xFFFFFFFF : 0x1FFFFFFF, 40));
                 gear.setColorFilter(focused ? 0xFF111111 : 0xFFFFFFFF);
             });
-            line.setOnClickListener(v -> {
-                boolean use = BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO);
-                BuiltinGamepad.choose(activity, pad, use);
-                if (!use) {
-                    // Its number is free again
-                    BuiltinGamepad.setPlayer(activity, pad, 0);
-                }
-                // Unticking or ticking one pad can change the console's row
-                pads(index);
-                onChange.run();
-            });
+            // Never on or off by itself from the list: pressing a pad opens what can be done with it
+            line.setOnClickListener(v -> buttons(pad, 0));
             line.setOnKeyListener((v, code, event) -> {
                 if (code == KeyEvent.KEYCODE_BUTTON_X) {
                     if (event.getAction() == KeyEvent.ACTION_UP) {
@@ -358,6 +349,24 @@ public final class PadMenu {
             TextView title = label(BuiltinGamepad.label(pad), 32, 0xFFFFFFFF, true);
             title.setPadding(px(20), 0, px(20), px(8));
             column.addView(title);
+
+            // Row 0: whether this pad plays
+            boolean used = !BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO);
+            LinearLayout on = action(activity.getString(R.string.pads_on));
+            TextView state = label(activity.getString(used ? R.string.pc_yes : R.string.pc_no), 24,
+                    used ? 0xFFFFFFFF : 0xFF8A8A8A, false);
+            state.setGravity(Gravity.END);
+            on.addView(state, new LinearLayout.LayoutParams(0, -2, 1));
+            on.setOnClickListener(v -> {
+                BuiltinGamepad.choose(activity, pad, !used);
+                if (used) {
+                    // Its number is free again
+                    BuiltinGamepad.setPlayer(activity, pad, 0);
+                }
+                buttons(pad, 0);
+                onChange.run();
+            });
+            separator();
 
             for (int i = 0; i < Shortcuts.ACTIONS.length; i++) {
                 int action = i;
@@ -387,8 +396,8 @@ public final class PadMenu {
             end.gravity = Gravity.END;
             column.addView(reset, end);
             foot(com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK);
-            // The title comes first
-            column.getChildAt(focus + 1).requestFocus();
+            // The title comes first, and a line separates the first row from the shortcuts
+            column.getChildAt(focus == 0 ? 1 : focus + 2).requestFocus();
         }
 
         private LinearLayout action(String name) {
@@ -417,7 +426,7 @@ public final class PadMenu {
             capturing = -1;
             handler.removeCallbacks(giveUp);
             if (action >= 0 && chosen != null) {
-                buttons(chosen, action);
+                buttons(chosen, action + 1);
             }
         }
 
