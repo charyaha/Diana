@@ -119,6 +119,7 @@ public class StreamSettings extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_stream_settings);
+        com.limelight.ui.TopStatus.add(this, true);
         com.limelight.ui.Keys.corner(this, true, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK,
                 com.limelight.ui.Keys.TABS);
 
@@ -1367,13 +1368,13 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         private void showJournal(Context context) {
-            String log = com.limelight.utils.Journal.read(20000);
+            // Shown as it will be shared: without addresses nor PC names
+            String report = com.limelight.utils.Journal.report(context);
+            String log = report.substring(Math.max(0, report.length() - 20000));
             com.limelight.ui.Keys.on(new AlertDialog.Builder(context)
                     .setTitle("Journal")
                     .setMessage(log)
-                    .setPositiveButton(R.string.journal_share, (d, w) -> startActivity(Intent.createChooser(
-                            new Intent(Intent.ACTION_SEND).setType("text/plain")
-                                    .putExtra(Intent.EXTRA_TEXT, log), "Journal")))
+                    .setPositiveButton(R.string.journal_share, (d, w) -> com.limelight.utils.Journal.share(requireActivity()))
                     .setNeutralButton(R.string.journal_copy, (d, w) ->
                             ((android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE))
                                     .setPrimaryClip(android.content.ClipData.newPlainText("Journal", log)))

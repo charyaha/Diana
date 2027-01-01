@@ -39,4 +39,7 @@
     <string name="shortcut_none">Keine</string>
     <string name="pads_short">S%1$d</string>
     <string name="pads_more">Standby und Trennung</string>
+    <string name="crash_title">Diana wurde unerwartet beendet</string>
+    <string name="crash_message">Das Protokoll zu teilen hilft bei der Fehlerbehebung. Adressen und PC-Namen werden entfernt, und nichts wird gesendet, ohne dass du das Ziel wählst.</string>
+    <string name="crash_no">Nein danke</string>
 </resources>

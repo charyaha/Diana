@@ -49,4 +49,7 @@
     <string name="shortcut_none">None</string>
     <string name="pads_short">P%1$d</string>
     <string name="pads_more">Sleep and cut-off</string>
+    <string name="crash_title">Diana stopped unexpectedly</string>
+    <string name="crash_message">Sharing the log helps to fix it. Addresses and PC names are removed, and nothing is sent unless you choose where.</string>
+    <string name="crash_no">No thanks</string>
 </resources>

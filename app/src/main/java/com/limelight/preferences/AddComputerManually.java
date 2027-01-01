@@ -326,6 +326,7 @@ public class AddComputerManually extends AppCompatActivity {
         com.limelight.ui.Keys.corner(this, true, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK);
 
         UiHelper.notifyNewRootView(this);
+        com.limelight.ui.TopStatus.add(this, false);
 
         this.hostText = findViewById(R.id.hostTextView);
         hostText.setImeOptions(EditorInfo.IME_ACTION_DONE);

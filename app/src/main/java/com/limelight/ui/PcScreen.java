@@ -65,6 +65,7 @@ public final class PcScreen extends FrameLayout {
     private final FrameLayout cover;
     private final ImageView art;
     private final LinearLayout bar;
+    private final TextView add;
     private final Map<String, Chip> chips = new HashMap<>();
     // Asking whether a PC is on this network opens a connection: never on the UI thread
     private final Map<String, Boolean> home = new HashMap<>();
@@ -169,6 +170,10 @@ public final class PcScreen extends FrameLayout {
         bar = new LinearLayout(activity);
         scroll.addView(bar);
         tray.addView(scroll, new LinearLayout.LayoutParams(0, -2, 1));
+        add = addCard();
+        add.setId(View.generateViewId());
+        tray.addView(add, new LinearLayout.LayoutParams(-2, px(100)));
+        tray.setPadding(px(18), 0, px(18), 0);
         LayoutParams bottom = new LayoutParams(-1, px(130), Gravity.BOTTOM);
         // Room underneath for the key hints, which must not touch the row
         bottom.setMargins(px(92), 0, px(92), px(90));
@@ -214,6 +219,11 @@ public final class PcScreen extends FrameLayout {
     private void fill() {
         int count = adapter.getCount();
         setVisibility(count == 0 ? INVISIBLE : VISIBLE);
+        // The top button is only for the first PC, when there is no row to hold the card
+        View first = activity.findViewById(R.id.manuallyAddPc);
+        if (first != null) {
+            first.setVisibility(count == 0 ? VISIBLE : GONE);
+        }
         if (count == 0) {
             return;
         }
@@ -250,6 +260,14 @@ public final class PcScreen extends FrameLayout {
             PcView.ComputerObject computer = (PcView.ComputerObject) adapter.getItem(i);
             Chip chip = (Chip) bar.getChildAt(i);
             chip.position = i;
+            // A long row scrolls under the card: the D-pad is told where to go from its end
+            if (chip.getId() == View.NO_ID) {
+                chip.setId(View.generateViewId());
+            }
+            chip.setNextFocusRightId(i == count - 1 ? add.getId() : View.NO_ID);
+            if (i == count - 1) {
+                add.setNextFocusLeftId(chip.getId());
+            }
             chip.setText((computer.details.uuid.equals(favorite) ? "★ " : "") + computer.details.name
                     + "\n" + activity.getString(state(computer.details)));
             chip.setActivated(computer.details.uuid.equals(chosen));
@@ -427,6 +445,32 @@ public final class PcScreen extends FrameLayout {
             }
         });
         return chip;
+    }
+
+    /** Adds a PC by its address, at the end of the row of the PCs. */
+    private TextView addCard() {
+        TextView card = new TextView(activity);
+        text(card, 24, Color.WHITE, true);
+        card.setTextColor(activity.getColorStateList(R.color.focus_content));
+        card.setText(R.string.pc_add);
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(px(36), 0, px(36), 0);
+        StateListDrawable background = new StateListDrawable();
+        background.addState(new int[]{android.R.attr.state_focused}, shape(Color.WHITE, 26, 0));
+        background.addState(new int[]{}, shape(0x1FFFFFFF, 26, 0));
+        card.setBackground(background);
+        card.setFocusable(true);
+        card.setTag("add_pc");
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            card.setDefaultFocusHighlightEnabled(false);
+        }
+        card.setOnClickListener(v -> {
+            View add = activity.findViewById(R.id.manuallyAddPc);
+            if (add != null) {
+                add.performClick();
+            }
+        });
+        return card;
     }
 
     private void choose(String uuid) {

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same group as on the PC and games screens: gamepads, Bluetooth, network, battery -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+                android:id="@+id/padsButton"
+                style="@style/PcPill"
+                android:drawableStart="@drawable/ic_gamepad"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/focus_content" />
+            <ImageView
+            android:id="@+id/bluetoothButton"
+            android:layout_width="@dimen/top_icon"
+            android:layout_height="40dp"
+            android:scaleType="center"
+            android:defaultFocusHighlightEnabled="false"
+            android:focusable="true"
+            android:clickable="true"
+            android:contentDescription="Bluetooth"
+            android:src="@drawable/ic_bluetooth_white"
+        android:tint="@color/focus_content"
+            android:background="@drawable/pill_flat" />
+            <com.limelight.ui.StatusView
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+ />
+        <com.limelight.ui.StatusView
+            android:tag="battery"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp" />
+</merge>

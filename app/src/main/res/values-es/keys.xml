@@ -39,4 +39,7 @@
     <string name="shortcut_none">Ninguno</string>
     <string name="pads_short">J%1$d</string>
     <string name="pads_more">Reposo y corte</string>
+    <string name="crash_title">Diana se ha cerrado</string>
+    <string name="crash_message">Compartir el registro ayuda a corregirlo. Se quitan las direcciones y los nombres de PC, y no se envía nada sin que elijas dónde.</string>
+    <string name="crash_no">No, gracias</string>
 </resources>

@@ -14,7 +14,7 @@ et [Moonlight](https://github.com/moonlight-stream/moonlight-android) : le jeu t
 |---|---|---|
 | **Fonctions** | Streaming, débit automatique, VPN, raccourcis pour lanceur, choix des manettes | Manettes Bluetooth éteintes en veille, correction DualSense Edge |
 
-> Version bêta, testée uniquement sur l'**AYN Odin 2 Portal**, pas sur d'autres appareils.
+> **Version bêta, testeurs bienvenus.** Testée uniquement sur l'**AYN Odin 2 Portal**. Vos retours sont attendus dans l'onglet [Issues](../../issues) : ce qui marche, ce qui casse, sur quel appareil.
 
 ## 📶 Débit automatique : vous ne gérez plus rien
 
@@ -85,7 +85,7 @@ L'assistant avance étape par étape : choisir l'ordinateur, saisir le code sur 
 
 ### Mes jeux
 
-Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ou **Y** ouvre les options, **L1 / R1** passe des jeux aux autres applications. Tout arrive dans les jeux : un appui long range une entrée dans « Autre » (sans raccourci pour le lanceur), ou la ramène.
+Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ouvre les options, **LB / RB** (L1 / R1) passe des jeux aux autres applications. Les touches affichées suivent la manette : Xbox, PlayStation ou Switch. Tout arrive dans les jeux : un appui long range une entrée dans « Autre » (sans raccourci pour le lanceur), ou la ramène.
 
 ![Mes jeux](docs/captures/3-jeux.png)
 
@@ -109,13 +109,17 @@ Deux colonnes de réglages, maison et dehors : 720p à 4K, 60 ou 120 images par 
 
 ### Manettes
 
-Chaque manette s'active ou se désactive, avec son numéro de joueur. Le bouton **Réglages** contient le délai d'extinction et la coupure sur la télé.
+Le même groupe est en haut de toutes les pages : manettes, Bluetooth, réseau, batterie. Touchez la manette : chacune s'active ou se désactive, avec son numéro de joueur, et son **engrenage** change ses raccourcis. **Veille et coupure** (AYN) contient le délai d'extinction et la coupure sur la télé.
 
 ![Manettes](docs/captures/7-manettes.png)
 
 ## En jeu
 
-**L1 + R1 + Start + Select** ouvre le menu : déconnecter (le jeu reste ouvert), quitter la session (le jeu se ferme), options, annuler.
+**L1 + R1 + Start + Select** ouvre le menu : continuer à jouer, déconnecter (le jeu reste ouvert), fermer le jeu, options. Vous pouvez définir vos propres raccourcis pour chaque type de manette.
+
+## En cas de plantage
+
+Au démarrage suivant, Diana propose de partager un journal. **Rien ne part tout seul** : vous choisissez où l'envoyer, par exemple en pièce jointe d'une [Issue](../../issues). Les noms de PC, adresses et e-mails sont masqués avant.
 
 ## Bon à savoir
 

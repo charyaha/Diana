@@ -14,7 +14,7 @@ and [Moonlight](https://github.com/moonlight-stream/moonlight-android): the game
 |---|---|---|
 | **Features** | Streaming, automatic bitrate, VPN, launcher shortcuts, gamepad choice | Bluetooth gamepads switched off during sleep, DualSense Edge fix |
 
-> Beta, tested on the **AYN Odin 2 Portal** only, not on other devices.
+> **Beta, looking for testers.** Tested on the **AYN Odin 2 Portal** only. Feedback is welcome in the [Issues](../../issues) tab: what works, what breaks, on which device.
 
 ## 📶 Automatic bitrate: nothing left to manage
 
@@ -85,7 +85,7 @@ The assistant goes step by step: pick the computer, type the code on the PC, cho
 
 ### Games
 
-Covers on one row, the running game first. **A** starts, **X** or **Y** opens the options, **L1 / R1** switches between games and other apps. Everything starts in Games: a long press moves an entry to Other (no launcher shortcut), or back.
+Covers on one row, the running game first. **A** starts, **X** opens the options, **LB / RB** (L1 / R1) switches between games and other apps. The buttons shown on screen follow the gamepad: Xbox, PlayStation or Switch. Everything starts in Games: a long press moves an entry to Other (no launcher shortcut), or back.
 
 ![Games](docs/captures/en/3-jeux.png)
 
@@ -109,13 +109,17 @@ Two sets of settings, home and away: 720p to 4K, 60 or 120 frames per second, fi
 
 ### Gamepads
 
-Each gamepad can be enabled or disabled, with its player number. The **Settings** button holds the switch-off delay and the TV option.
+The same group sits at the top of every page: gamepads, Bluetooth, network, battery. Touch the gamepad icon: each gamepad can be enabled or disabled, with its player number, and its **gear** changes its button shortcuts. **Sleep and cut-off** (AYN) holds the switch-off delay and the TV option.
 
 ![Gamepads](docs/captures/en/7-manettes.png)
 
 ## In game
 
-**L1 + R1 + Start + Select** opens the menu: disconnect (the game stays open), quit session (the game closes), options, cancel.
+**L1 + R1 + Start + Select** opens the menu: continue playing, disconnect (the game stays open), close the game, options. You can set your own shortcuts for each type of gamepad.
+
+## If it crashes
+
+At the next start, Diana offers to share a log file. **Nothing is sent on its own**: you choose where it goes, for instance attached to an [Issue](../../issues). PC names, addresses and e-mails are masked first.
 
 ## Good to know
 

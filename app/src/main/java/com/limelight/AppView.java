@@ -417,6 +417,7 @@ public class AppView extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.limelight.utils.Journal.offer(this);
         ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE))
                 .registerInputDeviceListener(padListener, null);
 
