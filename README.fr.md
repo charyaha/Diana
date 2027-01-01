@@ -46,6 +46,8 @@ Le débit **Auto** est déjà activé pour le jeu à distance. Pour la maison, m
 
 Diana est construite à partir d'[Artemis](https://github.com/ClassicOldSong/moonlight-android), une version enrichie de Moonlight, et en garde les apports, dont l'écran virtuel (avec Apollo ou Vibepollo).
 
+Le menu rapide en jeu s’inspire de [Nightjar](https://github.com/RamazanKara/nightjar). Merci !
+
 ## 🔧 En plus sur AYN
 
 ### Pendant le streaming : la DualSense Edge

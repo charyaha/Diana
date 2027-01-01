@@ -46,6 +46,8 @@ You pick the resolution once for home and once for away, and never go back to it
 
 Diana is built from [Artemis](https://github.com/ClassicOldSong/moonlight-android), an enhanced version of Moonlight, and keeps what it adds, including the virtual display (with Apollo or Vibepollo).
 
+The in-game quick menu is inspired by [Nightjar](https://github.com/RamazanKara/nightjar). Thanks!
+
 ## 🔧 Extra on AYN
 
 ### While streaming: the DualSense Edge
