@@ -1,6 +1,9 @@
 package com.limelight.computers;
 
 import java.io.IOException;
+import java.util.Set;
+import java.util.ArrayList;
+import com.limelight.utils.LanScan;
 import java.io.OutputStream;
 import java.io.StringReader;
 import java.net.Inet4Address;
@@ -203,6 +206,8 @@ public class ComputerManagerService extends Service {
 
             // Start mDNS autodiscovery too
             discoveryBinder.startDiscovery(MDNS_QUERY_PERIOD_MS);
+            // mDNS does not cross a VPN and some routers lose it: also ask the addresses one by one
+            startScan();
 
             synchronized (pollingTuples) {
                 for (PollingTuple tuple : pollingTuples) {
@@ -311,6 +316,7 @@ public class ComputerManagerService extends Service {
             // Stop mDNS autodiscovery
             discoveryBinder.stopDiscovery();
         }
+        stopScan();
 
         // Stop polling
         pollingActive = false;
@@ -433,6 +439,64 @@ public class ComputerManagerService extends Service {
                 e.printStackTrace();
             }
         };
+    }
+
+    private Thread scanThread;
+
+    private synchronized void startScan() {
+        stopScan();
+        scanThread = new Thread(() -> {
+            try {
+                // Again a little later: the automatic VPN may come up after the screen
+                for (int wait : new int[] {0, 8000, 20000, 40000}) {
+                    Thread.sleep(wait);
+                    scanOnce();
+                }
+            } catch (InterruptedException ignored) {
+                // Polling stopped
+            }
+        }, "LanScan");
+        scanThread.start();
+    }
+
+    private synchronized void stopScan() {
+        if (scanThread != null) {
+            scanThread.interrupt();
+            scanThread = null;
+        }
+    }
+
+    private void scanOnce() throws InterruptedException {
+        List<String> known = new ArrayList<>();
+        Set<String> online = new HashSet<>();
+        synchronized (pollingTuples) {
+            for (PollingTuple tuple : pollingTuples) {
+                ComputerDetails pc = tuple.computer;
+                for (ComputerDetails.AddressTuple address : new ComputerDetails.AddressTuple[] {
+                        pc.localAddress, pc.manualAddress, pc.activeAddress}) {
+                    if (address != null) {
+                        known.add(address.address);
+                        if (pc.state == ComputerDetails.State.ONLINE) {
+                            online.add(address.address);
+                        }
+                    }
+                }
+            }
+        }
+        List<String> networks = LanScan.networks(this, known);
+        List<String> found = LanScan.search(networks, online);
+        // Nothing there and nothing already online: the home behind the VPN may be another network
+        if (found.isEmpty() && online.isEmpty() && LanScan.vpnUp(this)) {
+            found = LanScan.search(LanScan.routedNetworks(networks), online);
+        }
+        for (String address : found) {
+            if (Thread.interrupted()) {
+                throw new InterruptedException();
+            }
+            ComputerDetails details = new ComputerDetails();
+            details.localAddress = new ComputerDetails.AddressTuple(address, NvHTTP.DEFAULT_HTTP_PORT);
+            addComputerBlocking(details);
+        }
     }
 
     private void addTuple(ComputerDetails details) {
