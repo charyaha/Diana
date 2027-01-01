@@ -22,9 +22,6 @@ public final class AppSettings {
             "pref_debug_info", "option_software_release", "option_follow_update", "app_version", "app_journal", "app_update", "app_where", "app_picture", "app_pc_vpn", "app_home_res", "app_home_fps", "app_home_rate",
             "app_away_res", "app_away_fps", "app_away_rate"));
 
-    /** Of the application, but looked for from a PC's games too: shown on both screens. */
-    private static final Set<String> BOTH = new HashSet<>(Arrays.asList("app_shortcuts"));
-
     /**
      * The main screen holds the application, a PC's screen holds what it streams with.
      * Hides rather than removes: the settings code still looks these entries up.
@@ -39,7 +36,7 @@ public final class AppSettings {
             } else {
                 boolean application = KEYS.contains(pref.getKey()) && !"app_picture".equals(pref.getKey())
                         && !"app_pc_vpn".equals(pref.getKey());
-                if (application == pcScreen && !BOTH.contains(pref.getKey())) {
+                if (application == pcScreen) {
                     pref.setVisible(false);
                 }
             }

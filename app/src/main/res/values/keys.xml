@@ -31,12 +31,12 @@
     <string name="shortcut_setting">Shortcuts during a game</string>
     <string name="shortcut_summary">Your own buttons, remembered for each kind of gamepad</string>
     <string name="shortcut_title">Shortcuts · %1$s</string>
-    <string name="shortcut_leave">“What do you want to do?”</string>
-    <string name="shortcut_menu">Open the menu</string>
-    <string name="shortcut_disconnect">Disconnect, the game stays open</string>
-    <string name="shortcut_quit">Quit the game</string>
+    <string name="shortcut_leave">Game menu</string>
+    <string name="shortcut_menu">In-game options</string>
+    <string name="shortcut_disconnect">Disconnect</string>
+    <string name="shortcut_quit">Close the game</string>
     <string name="shortcut_usual">Usual four buttons</string>
-    <string name="shortcut_reset">Reset all</string>
+    <string name="shortcut_reset">Reset</string>
     <string name="shortcut_console">console</string>
     <string name="shortcut_other">other gamepad</string>
     <string name="shortcut_press">Press your buttons, then let go.\nOne button alone: hold it one second during the game.</string>
@@ -46,4 +46,7 @@
     <string name="menu_disconnect_detail">The game stays open on the PC</string>
     <string name="menu_quit_detail">Closes the game on the PC. Remember to save.</string>
     <string name="menu_options_detail">Keyboard, statistics, controls</string>
+    <string name="shortcut_none">None</string>
+    <string name="pads_short">P%1$d</string>
+    <string name="pads_more">Sleep and cut-off</string>
 </resources>

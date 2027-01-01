@@ -2,10 +2,19 @@ package com.limelight.utils;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -13,6 +22,9 @@ import android.widget.TextView;
 
 import com.limelight.R;
 import com.limelight.binding.input.BuiltinGamepad;
+
+import java.util.Set;
+import java.util.TreeSet;
 
 /** The gamepads window: which ones play, and with which player number. */
 public final class PadMenu {
@@ -28,73 +40,406 @@ public final class PadMenu {
         return count;
     }
 
-    public static void show(Activity activity, Runnable onChange) {
+    /** The panel above the gamepads button: which pads play, their number, and their buttons. */
+    public static Dialog show(Activity activity, Runnable onChange) {
         BuiltinGamepad.load(activity);
-        Context themed = new android.view.ContextThemeWrapper(activity,
-                android.R.style.Theme_DeviceDefault_Dialog_Alert);
-        LinearLayout column = new LinearLayout(themed);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(themed, 16), dp(themed, 16), dp(themed, 16), dp(themed, 4));
+        return new Panel(activity, onChange).open();
+    }
 
-        TextView title = text(themed, activity.getString(R.string.tab_pads), 20, 0xFFFFFFFF);
-        title.setPadding(dp(themed, 4), 0, 0, dp(themed, 8));
-        column.addView(title);
+    private static final class Panel {
+        private static final int[] ACTION_NAMES = {R.string.shortcut_leave, R.string.shortcut_menu,
+                R.string.shortcut_disconnect, R.string.shortcut_quit};
+        /** The capture gives up after this long without a button. */
+        private static final long PATIENCE = 7000;
 
-        LinearLayout rows = new LinearLayout(themed);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        column.addView(rows);
-        fill(activity, themed, rows, onChange);
+        private final Activity activity;
+        private final Runnable onChange;
+        private final Dialog dialog;
+        private final LinearLayout column;
+        private final float unit;
+        private final Handler handler = new Handler(Looper.getMainLooper());
+        private final Set<Integer> held = new TreeSet<>();
+        private final Set<Integer> pressed = new TreeSet<>();
+        private final Runnable giveUp = this::stopCapture;
+        /** The pad whose buttons are shown, null on the list of pads. */
+        private InputDevice chosen;
+        /** The action waiting for its buttons, -1 when none. */
+        private int capturing = -1;
+        private TextView waiting;
 
-        if (ConsolePad.available()) {
-            android.widget.Button settings = new android.widget.Button(themed);
-            settings.setText(R.string.row_settings);
-            settings.setOnClickListener(v -> settings(activity, themed));
-            LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(
-                    dp(themed, 440), LinearLayout.LayoutParams.WRAP_CONTENT);
-            below.topMargin = dp(themed, 10);
-            column.addView(settings, below);
+        Panel(Activity activity, Runnable onChange) {
+            this.activity = activity;
+            this.onChange = onChange;
+            android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+            unit = Math.min(metrics.widthPixels / 1920f, metrics.heightPixels / 1080f);
+            dialog = new Dialog(activity);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            column = new LinearLayout(activity);
+            column.setOrientation(LinearLayout.VERTICAL);
+            column.setPadding(px(16), px(20), px(16), px(16));
         }
 
-        TextView help = text(themed, activity.getString(R.string.pads_help), 12, 0xFF8A8A8A);
-        help.setPadding(dp(themed, 4), dp(themed, 10), 0, 0);
-        column.addView(help);
+        private int px(float value) {
+            return Math.round(value * unit);
+        }
 
-        // The list follows the pads that come and go while the window is open
-        android.hardware.input.InputManager input =
-                (android.hardware.input.InputManager) activity.getSystemService(Context.INPUT_SERVICE);
-        android.hardware.input.InputManager.InputDeviceListener listener =
-                new android.hardware.input.InputManager.InputDeviceListener() {
-                    private void refill() {
-                        fill(activity, themed, rows, onChange);
-                        onChange.run();
+        Dialog open() {
+            ScrollView scroll = new ScrollView(activity);
+            scroll.setBackground(box(0xFF1D1D20, 40));
+            scroll.setClipToOutline(true);
+            scroll.addView(column);
+            // The rows take the focus, never the frame around them
+            scroll.setFocusable(false);
+            dialog.setContentView(scroll, new ViewGroup.LayoutParams(px(660), ViewGroup.LayoutParams.WRAP_CONTENT));
+            dialog.setOnKeyListener((d, code, event) -> key(code, event));
+
+            // The list follows the pads that come and go while the panel is open
+            android.hardware.input.InputManager input =
+                    (android.hardware.input.InputManager) activity.getSystemService(Context.INPUT_SERVICE);
+            android.hardware.input.InputManager.InputDeviceListener listener =
+                    new android.hardware.input.InputManager.InputDeviceListener() {
+                        private void refill() {
+                            if (chosen == null) {
+                                pads(0);
+                            }
+                            onChange.run();
+                        }
+                        @Override public void onInputDeviceAdded(int deviceId) { refill(); }
+                        @Override public void onInputDeviceRemoved(int deviceId) { refill(); }
+                        @Override public void onInputDeviceChanged(int deviceId) {}
+                    };
+            input.registerInputDeviceListener(listener, null);
+            dialog.setOnDismissListener(d -> {
+                handler.removeCallbacks(giveUp);
+                input.unregisterInputDeviceListener(listener);
+                onChange.run();
+            });
+
+            Window window = dialog.getWindow();
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            window.setDimAmount(0.6f);
+            // Just above the button that opened it, lined up with its right edge
+            View anchor = activity.findViewById(R.id.profilesButton);
+            View screen = activity.getWindow().getDecorView();
+            if (anchor != null && anchor.getHeight() > 0) {
+                int[] at = new int[2];
+                anchor.getLocationInWindow(at);
+                android.view.WindowManager.LayoutParams place = window.getAttributes();
+                place.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+                place.x = Math.max(0, screen.getWidth() - at[0] - anchor.getWidth());
+                place.y = screen.getHeight() - at[1] + px(16);
+                window.setAttributes(place);
+            }
+            pads(0);
+            dialog.show();
+            window.setLayout(px(660), ViewGroup.LayoutParams.WRAP_CONTENT);
+            // The gamepad starts on the first pad
+            if (!BuiltinGamepad.shown().isEmpty()) {
+                column.post(() -> column.getChildAt(0).requestFocus());
+            }
+            return dialog;
+        }
+
+        private GradientDrawable box(int colour, int radius) {
+            GradientDrawable shape = new GradientDrawable();
+            shape.setColor(colour);
+            shape.setCornerRadius(px(radius));
+            return shape;
+        }
+
+        private TextView label(String value, int size, int colour, boolean bold) {
+            TextView view = new TextView(activity);
+            view.setText(value);
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
+            view.setTextColor(colour);
+            if (bold) {
+                view.setTypeface(Typeface.DEFAULT_BOLD);
+            }
+            return view;
+        }
+
+        private LinearLayout line() {
+            LinearLayout line = new LinearLayout(activity);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setFocusable(true);
+            line.setClickable(true);
+            line.setDefaultFocusHighlightEnabled(false);
+            line.setBackground(box(0, 30));
+            line.setPadding(px(20), px(12), px(12), px(12));
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2);
+            place.topMargin = px(6);
+            column.addView(line, place);
+            return line;
+        }
+
+        private void foot(int[]... hints) {
+            com.limelight.ui.Keys bar = com.limelight.ui.Keys.bar(activity, hints);
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-2, -2);
+            place.setMargins(px(20), px(16), 0, 0);
+            column.addView(bar, place);
+        }
+
+        /** The list of pads, with the focus on the given row. */
+        private void pads(int focus) {
+            chosen = null;
+            column.removeAllViews();
+            if (BuiltinGamepad.shown().isEmpty()) {
+                TextView none = label(activity.getString(R.string.pads_none), 28, 0xFFB5B5BC, false);
+                none.setPadding(px(20), px(12), px(20), px(12));
+                column.addView(none);
+            }
+            for (InputDevice pad : BuiltinGamepad.shown()) {
+                row(pad, column.getChildCount());
+            }
+
+            separator();
+
+            LinearLayout links = new LinearLayout(activity);
+            links.addView(link(R.string.where_auto, () -> {
+                BuiltinGamepad.reset(activity);
+                pads(0);
+                onChange.run();
+            }), new LinearLayout.LayoutParams(-2, -2));
+            links.addView(new View(activity), new LinearLayout.LayoutParams(0, 0, 1));
+            if (ConsolePad.available()) {
+                links.addView(link(R.string.pads_more,
+                        () -> settings(activity, new android.view.ContextThemeWrapper(activity,
+                                android.R.style.Theme_DeviceDefault_Dialog_Alert))),
+                        new LinearLayout.LayoutParams(-2, -2));
+            }
+            column.addView(links);
+            foot(com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.OPTIONS, com.limelight.ui.Keys.BACK);
+
+            View target = column.getChildAt(Math.min(focus, column.getChildCount() - 1));
+            if (!BuiltinGamepad.shown().isEmpty()) {
+                target.requestFocus();
+            }
+        }
+
+        private void separator() {
+            View line = new View(activity);
+            line.setBackgroundColor(0x22FFFFFF);
+            LinearLayout.LayoutParams thin = new LinearLayout.LayoutParams(-1, Math.max(1, px(2)));
+            thin.setMargins(px(20), px(14), px(20), px(6));
+            column.addView(line, thin);
+        }
+
+        private TextView link(int text, Runnable action) {
+            TextView view = label(activity.getString(text), 24, 0xFFB5B5BC, false);
+            view.setPadding(px(20), px(10), px(20), px(10));
+            view.setFocusable(true);
+            view.setClickable(true);
+            view.setDefaultFocusHighlightEnabled(false);
+            view.setBackground(box(0, 24));
+            view.setOnFocusChangeListener((v, focused) -> {
+                v.setBackground(box(focused ? 0xFF2F2F34 : 0, 24));
+                view.setTextColor(focused ? 0xFFFFFFFF : 0xFFB5B5BC);
+            });
+            view.setOnClickListener(v -> action.run());
+            return view;
+        }
+
+        private void row(InputDevice pad, int index) {
+            boolean used = !BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO);
+            LinearLayout line = line();
+
+            ImageView icon = new ImageView(activity);
+            icon.setImageResource(R.drawable.ic_gamepad);
+            icon.setColorFilter(0xFFFFFFFF);
+            icon.setAlpha(used ? 1f : 0.3f);
+            line.addView(icon, new LinearLayout.LayoutParams(px(44), px(44)));
+
+            LinearLayout names = new LinearLayout(activity);
+            names.setOrientation(LinearLayout.VERTICAL);
+            names.setPadding(px(20), 0, px(12), 0);
+            TextView name = label(BuiltinGamepad.label(pad), 28, used ? 0xFFFFFFFF : 0xFF8A8A8A, true);
+            name.setMaxLines(2);
+            names.addView(name);
+            if (!used) {
+                names.addView(label(activity.getString(R.string.pads_off), 21, 0xFF8A8A8A, false));
+            }
+            line.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
+
+            int player = BuiltinGamepad.player(activity, pad);
+            TextView left = label("\u25C0", 26, 0xFFFFFFFF, false);
+            TextView number = label(!used ? "\u2014" : player == 0 ? activity.getString(R.string.pads_player_auto)
+                    : activity.getString(R.string.pads_short, player), 26, 0xFFFFFFFF, false);
+            TextView right = label("\u25B6", 26, 0xFFFFFFFF, false);
+            left.setPadding(px(12), px(14), px(12), px(14));
+            right.setPadding(px(12), px(14), px(12), px(14));
+            number.setGravity(Gravity.CENTER);
+            number.setMinWidth(px(70));
+            // No player number to choose for a pad that does not play
+            for (TextView part : new TextView[]{left, number, right}) {
+                part.setEnabled(used);
+                part.setAlpha(used ? 1f : 0.25f);
+                line.addView(part);
+            }
+
+            ImageView gear = new ImageView(activity);
+            gear.setImageResource(R.drawable.ic_settings);
+            gear.setColorFilter(0xFFFFFFFF);
+            gear.setBackground(box(0x1FFFFFFF, 40));
+            gear.setPadding(px(15), px(15), px(15), px(15));
+            gear.setContentDescription(activity.getString(R.string.keys_options));
+            LinearLayout.LayoutParams square = new LinearLayout.LayoutParams(px(68), px(68));
+            square.leftMargin = px(16);
+            line.addView(gear, square);
+
+            java.util.function.IntConsumer step = by -> {
+                if (BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO)) {
+                    return;
+                }
+                BuiltinGamepad.setPlayer(activity, pad, (BuiltinGamepad.player(activity, pad) + by + 5) % 5);
+                // Another row may have lost this number
+                pads(index);
+                onChange.run();
+            };
+            left.setOnClickListener(v -> step.accept(-1));
+            right.setOnClickListener(v -> step.accept(1));
+            gear.setOnClickListener(v -> buttons(pad, 0));
+            line.setOnFocusChangeListener((v, focused) -> {
+                v.setBackground(box(focused ? 0xFF2F2F34 : 0, 30));
+                gear.setBackground(box(focused ? 0xFFFFFFFF : 0x1FFFFFFF, 40));
+                gear.setColorFilter(focused ? 0xFF111111 : 0xFFFFFFFF);
+            });
+            line.setOnClickListener(v -> {
+                boolean use = BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO);
+                BuiltinGamepad.choose(activity, pad, use);
+                if (!use) {
+                    // Its number is free again
+                    BuiltinGamepad.setPlayer(activity, pad, 0);
+                }
+                // Unticking or ticking one pad can change the console's row
+                pads(index);
+                onChange.run();
+            });
+            line.setOnKeyListener((v, code, event) -> {
+                if (code == KeyEvent.KEYCODE_BUTTON_X) {
+                    if (event.getAction() == KeyEvent.ACTION_UP) {
+                        buttons(pad, 0);
                     }
-                    @Override public void onInputDeviceAdded(int deviceId) { refill(); }
-                    @Override public void onInputDeviceRemoved(int deviceId) { refill(); }
-                    @Override public void onInputDeviceChanged(int deviceId) {}
-                };
-        input.registerInputDeviceListener(listener, null);
-
-        ScrollView scroll = new ScrollView(themed);
-        scroll.addView(column);
-        AlertDialog dialog = com.limelight.ui.Keys.on(new AlertDialog.Builder(themed)
-                .setView(scroll)
-                .setPositiveButton(android.R.string.ok, null)
-                .setNeutralButton(R.string.where_auto, null)
-                .setOnDismissListener(d -> {
-                    input.unregisterInputDeviceListener(listener);
-                    onChange.run();
-                })
-                .show());
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg);
+                    return true;
+                }
+                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    return false;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    step.accept(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                }
+                return true;
+            });
         }
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFFFFFFF);
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(0xFFBBBBBB);
-        // Stays open, to see the result
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            BuiltinGamepad.reset(activity);
-            fill(activity, themed, rows, onChange);
-        });
+
+        /** The buttons of one pad's kind, in the same panel. */
+        private void buttons(InputDevice pad, int focus) {
+            chosen = pad;
+            String type = Shortcuts.padType(pad);
+            column.removeAllViews();
+            TextView title = label(BuiltinGamepad.label(pad), 32, 0xFFFFFFFF, true);
+            title.setPadding(px(20), 0, px(20), px(8));
+            column.addView(title);
+
+            for (int i = 0; i < Shortcuts.ACTIONS.length; i++) {
+                int action = i;
+                Set<Integer> keys = Shortcuts.get(activity, type, Shortcuts.ACTIONS[i]);
+                if (keys.isEmpty() && i == 0) {
+                    keys = new TreeSet<>(java.util.Arrays.asList(KeyEvent.KEYCODE_BUTTON_L1,
+                            KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_START,
+                            KeyEvent.KEYCODE_BUTTON_SELECT));
+                }
+                String value = keys.isEmpty() ? activity.getString(R.string.shortcut_none)
+                        : Shortcuts.names(activity, keys);
+                LinearLayout line = action(activity.getString(ACTION_NAMES[i]));
+                TextView shown = label(value, 24, keys.isEmpty() ? 0xFF8A8A8A : 0xFFFFFFFF, false);
+                shown.setGravity(Gravity.END);
+                line.addView(shown, new LinearLayout.LayoutParams(0, -2, 1));
+                line.setOnClickListener(v -> capture(action, shown));
+            }
+            // Apart from the shortcuts: it is not one of them
+            separator();
+            TextView reset = link(R.string.shortcut_reset, () -> {
+                for (String action : Shortcuts.ACTIONS) {
+                    Shortcuts.set(activity, type, action, new TreeSet<>());
+                }
+                buttons(pad, 0);
+            });
+            LinearLayout.LayoutParams end = new LinearLayout.LayoutParams(-2, -2);
+            end.gravity = Gravity.END;
+            column.addView(reset, end);
+            foot(com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK);
+            // The title comes first
+            column.getChildAt(focus + 1).requestFocus();
+        }
+
+        private LinearLayout action(String name) {
+            LinearLayout line = line();
+            line.setPadding(px(20), px(18), px(20), px(18));
+            TextView text = label(name, 27, 0xFFFFFFFF, true);
+            text.setPadding(0, 0, px(20), 0);
+            line.addView(text);
+            line.setOnFocusChangeListener((v, focused) -> v.setBackground(box(focused ? 0xFF2F2F34 : 0, 30)));
+            return line;
+        }
+
+        private void capture(int action, TextView shown) {
+            capturing = action;
+            waiting = shown;
+            held.clear();
+            pressed.clear();
+            shown.setText(R.string.shortcut_press);
+            shown.setTextColor(0xFFFFB27A);
+            handler.removeCallbacks(giveUp);
+            handler.postDelayed(giveUp, PATIENCE);
+        }
+
+        private void stopCapture() {
+            int action = capturing;
+            capturing = -1;
+            handler.removeCallbacks(giveUp);
+            if (action >= 0 && chosen != null) {
+                buttons(chosen, action);
+            }
+        }
+
+        private boolean key(int code, KeyEvent event) {
+            if (capturing >= 0) {
+                // The volume keeps its own job
+                if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {
+                    return false;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (event.getRepeatCount() == 0) {
+                        held.add(code);
+                        pressed.add(code);
+                        Journal.add("Raccourci : touche " + KeyEvent.keyCodeToString(code));
+                        waiting.setText(Shortcuts.names(activity, pressed));
+                        handler.removeCallbacks(giveUp);
+                        handler.postDelayed(giveUp, PATIENCE);
+                    }
+                } else if (held.remove(code) && held.isEmpty()) {
+                    // A release whose press was seen here: the A that started this is not one
+                    Shortcuts.set(activity, Shortcuts.padType(chosen), Shortcuts.ACTIONS[capturing], pressed);
+                    stopCapture();
+                }
+                return true;
+            }
+            // B goes back to the list first, and only then closes
+            if (chosen != null && (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_B)) {
+                if (event.getAction() == KeyEvent.ACTION_UP) {
+                    int index = 0;
+                    java.util.List<InputDevice> all = BuiltinGamepad.shown();
+                    for (int i = 0; i < all.size(); i++) {
+                        if (all.get(i).getId() == chosen.getId()) {
+                            index = i;
+                        }
+                    }
+                    pads(Math.max(0, index));
+                }
+                return true;
+            }
+            return false;
+        }
     }
 
     /** The window inside the window: what happens on its own. */
@@ -165,100 +510,6 @@ public final class PadMenu {
             dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg);
         }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFFFFFFF);
-    }
-
-    private static void fill(Activity activity, Context themed, LinearLayout rows, Runnable onChange) {
-        rows.removeAllViews();
-        if (BuiltinGamepad.shown().isEmpty()) {
-            rows.addView(text(themed, activity.getString(R.string.pads_none), 15, 0xFFBBBBBB));
-        }
-        for (InputDevice pad : BuiltinGamepad.shown()) {
-            LinearLayout line = new LinearLayout(themed);
-            line.setGravity(Gravity.CENTER_VERTICAL);
-            line.setFocusable(true);
-            line.setClickable(true);
-            line.setBackgroundResource(R.drawable.mode_row);
-            line.setPadding(dp(themed, 14), dp(themed, 10), dp(themed, 8), dp(themed, 10));
-
-            ImageView icon = new ImageView(themed);
-            icon.setImageResource(R.drawable.ic_gamepad);
-            line.addView(icon, new LinearLayout.LayoutParams(dp(themed, 28), dp(themed, 28)));
-
-            LinearLayout names = new LinearLayout(themed);
-            names.setOrientation(LinearLayout.VERTICAL);
-            names.setPadding(dp(themed, 12), 0, dp(themed, 16), 0);
-            names.addView(text(themed, BuiltinGamepad.label(pad), 16, 0xFFFFFFFF));
-            TextView state = text(themed, "", 12, 0xFF8A8A8A);
-            names.addView(state);
-            line.addView(names, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
-            TextView left = text(themed, "◀", 16, 0xFFFFFFFF);
-            TextView number = text(themed, "", 15, 0xFFFFFFFF);
-            TextView right = text(themed, "▶", 16, 0xFFFFFFFF);
-            left.setPadding(dp(themed, 12), dp(themed, 8), dp(themed, 8), dp(themed, 8));
-            right.setPadding(dp(themed, 8), dp(themed, 8), dp(themed, 12), dp(themed, 8));
-            number.setGravity(Gravity.CENTER);
-            number.setMinWidth(dp(themed, 96));
-            line.addView(left);
-            line.addView(number);
-            line.addView(right);
-
-            Runnable refresh = () -> {
-                boolean used = !BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO);
-                state.setText(used ? R.string.pads_on : R.string.pads_off);
-                state.setTextColor(used ? 0xFF6FD08C : 0xFF8A8A8A);
-                icon.setAlpha(used ? 1f : 0.3f);
-                int player = BuiltinGamepad.player(activity, pad);
-                number.setText(!used ? "—" : player == 0 ? activity.getString(R.string.pads_player_auto)
-                        : activity.getString(R.string.pads_player, player));
-                // No player number to choose for a pad that does not play
-                for (TextView part : new TextView[]{left, number, right}) {
-                    part.setEnabled(used);
-                    part.setAlpha(used ? 1f : 0.25f);
-                }
-            };
-            java.util.function.IntConsumer step = by -> {
-                if (BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO)) {
-                    return;
-                }
-                BuiltinGamepad.setPlayer(activity, pad, (BuiltinGamepad.player(activity, pad) + by + 5) % 5);
-                // Another row may have lost this number
-                int index = rows.indexOfChild(line);
-                fill(activity, themed, rows, onChange);
-                rows.getChildAt(index).requestFocus();
-                onChange.run();
-            };
-            left.setOnClickListener(v -> step.accept(-1));
-            right.setOnClickListener(v -> step.accept(1));
-            line.setOnClickListener(v -> {
-                boolean use = BuiltinGamepad.shouldIgnore(pad, BuiltinGamepad.AUTO);
-                BuiltinGamepad.choose(activity, pad, use);
-                if (!use) {
-                    // Its number is free again
-                    BuiltinGamepad.setPlayer(activity, pad, 0);
-                }
-                refresh.run();
-                // Unticking or ticking one pad can change the console's row
-                int index = rows.indexOfChild(line);
-                fill(activity, themed, rows, onChange);
-                rows.getChildAt(index).requestFocus();
-                onChange.run();
-            });
-            line.setOnKeyListener((v, code, event) -> {
-                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    return false;
-                }
-                if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                    step.accept(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
-                }
-                return true;
-            });
-            refresh.run();
-            LinearLayout.LayoutParams spacing = new LinearLayout.LayoutParams(
-                    dp(themed, 440), LinearLayout.LayoutParams.WRAP_CONTENT);
-            spacing.topMargin = dp(themed, 6);
-            rows.addView(line, spacing);
-        }
     }
 
     private static TextView text(Context context, String value, int size, int color) {

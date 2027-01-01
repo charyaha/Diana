@@ -21,10 +21,10 @@
     <string name="shortcut_setting">Scorciatoie in gioco</string>
     <string name="shortcut_summary">I tuoi tasti, memorizzati per ogni tipo di controller</string>
     <string name="shortcut_title">Scorciatoie · %1$s</string>
-    <string name="shortcut_leave">«Cosa vuoi fare?»</string>
-    <string name="shortcut_menu">Apri il menu</string>
-    <string name="shortcut_disconnect">Disconnetti, il gioco resta aperto</string>
-    <string name="shortcut_quit">Esci dal gioco</string>
+    <string name="shortcut_leave">Menu del gioco</string>
+    <string name="shortcut_menu">Opzioni in gioco</string>
+    <string name="shortcut_disconnect">Disconnetti</string>
+    <string name="shortcut_quit">Chiudi il gioco</string>
     <string name="shortcut_usual">I quattro tasti soliti</string>
     <string name="shortcut_reset">Ripristina</string>
     <string name="shortcut_console">console</string>
@@ -36,4 +36,7 @@
     <string name="menu_disconnect_detail">Il gioco resta aperto sul PC</string>
     <string name="menu_quit_detail">Chiude il gioco sul PC. Ricordati di salvare.</string>
     <string name="menu_options_detail">Tastiera, statistiche, comandi</string>
+    <string name="shortcut_none">Nessuno</string>
+    <string name="pads_short">G%1$d</string>
+    <string name="pads_more">Riposo e disattivazione</string>
 </resources>

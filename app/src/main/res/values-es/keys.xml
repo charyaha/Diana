@@ -21,10 +21,10 @@
     <string name="shortcut_setting">Atajos durante el juego</string>
     <string name="shortcut_summary">Tus propios botones, guardados para cada tipo de mando</string>
     <string name="shortcut_title">Atajos · %1$s</string>
-    <string name="shortcut_leave">«¿Qué quieres hacer?»</string>
-    <string name="shortcut_menu">Abrir el menú</string>
-    <string name="shortcut_disconnect">Desconectar, el juego sigue abierto</string>
-    <string name="shortcut_quit">Salir del juego</string>
+    <string name="shortcut_leave">Menú del juego</string>
+    <string name="shortcut_menu">Opciones en el juego</string>
+    <string name="shortcut_disconnect">Desconectar</string>
+    <string name="shortcut_quit">Cerrar el juego</string>
     <string name="shortcut_usual">Los cuatro botones habituales</string>
     <string name="shortcut_reset">Restablecer</string>
     <string name="shortcut_console">consola</string>
@@ -36,4 +36,7 @@
     <string name="menu_disconnect_detail">El juego sigue abierto en el PC</string>
     <string name="menu_quit_detail">Cierra el juego en el PC. Acuérdate de guardar.</string>
     <string name="menu_options_detail">Teclado, estadísticas, controles</string>
+    <string name="shortcut_none">Ninguno</string>
+    <string name="pads_short">J%1$d</string>
+    <string name="pads_more">Reposo y corte</string>
 </resources>

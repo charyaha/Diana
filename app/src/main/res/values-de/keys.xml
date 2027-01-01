@@ -21,9 +21,9 @@
     <string name="shortcut_setting">Kurzbefehle im Spiel</string>
     <string name="shortcut_summary">Deine Tasten, je Art von Gamepad gespeichert</string>
     <string name="shortcut_title">Kurzbefehle · %1$s</string>
-    <string name="shortcut_leave">„Was möchtest du tun?“</string>
-    <string name="shortcut_menu">Menü öffnen</string>
-    <string name="shortcut_disconnect">Trennen, das Spiel bleibt offen</string>
+    <string name="shortcut_leave">Spielmenü</string>
+    <string name="shortcut_menu">Optionen im Spiel</string>
+    <string name="shortcut_disconnect">Trennen</string>
     <string name="shortcut_quit">Spiel beenden</string>
     <string name="shortcut_usual">Die üblichen vier Tasten</string>
     <string name="shortcut_reset">Zurücksetzen</string>
@@ -36,4 +36,7 @@
     <string name="menu_disconnect_detail">Das Spiel bleibt auf dem PC offen</string>
     <string name="menu_quit_detail">Beendet das Spiel auf dem PC. Vorher speichern.</string>
     <string name="menu_options_detail">Tastatur, Statistiken, Steuerung</string>
+    <string name="shortcut_none">Keine</string>
+    <string name="pads_short">S%1$d</string>
+    <string name="pads_more">Standby und Trennung</string>
 </resources>

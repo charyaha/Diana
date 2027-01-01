@@ -21,12 +21,12 @@
     <string name="shortcut_setting">Raccourcis en jeu</string>
     <string name="shortcut_summary">Tes propres touches, gardées pour chaque sorte de manette</string>
     <string name="shortcut_title">Raccourcis · %1$s</string>
-    <string name="shortcut_leave">« Que veux-tu faire ? »</string>
-    <string name="shortcut_menu">Ouvrir le menu</string>
-    <string name="shortcut_disconnect">Déconnecter, le jeu reste ouvert</string>
-    <string name="shortcut_quit">Quitter le jeu</string>
+    <string name="shortcut_leave">Menu du jeu</string>
+    <string name="shortcut_menu">Options en jeu</string>
+    <string name="shortcut_disconnect">Déconnecter</string>
+    <string name="shortcut_quit">Fermer le jeu</string>
     <string name="shortcut_usual">Les quatre touches habituelles</string>
-    <string name="shortcut_reset">Tout remettre</string>
+    <string name="shortcut_reset">Réinitialiser</string>
     <string name="shortcut_console">console</string>
     <string name="shortcut_other">autre manette</string>
     <string name="shortcut_press">Appuie sur tes touches, puis relâche.\nUne seule touche : maintiens-la une seconde en jeu.</string>
@@ -36,4 +36,7 @@
     <string name="menu_disconnect_detail">Le jeu reste ouvert sur le PC</string>
     <string name="menu_quit_detail">Ferme le jeu sur le PC. Pense à sauvegarder.</string>
     <string name="menu_options_detail">Clavier, statistiques, commandes</string>
+    <string name="shortcut_none">Aucune</string>
+    <string name="pads_short">J%1$d</string>
+    <string name="pads_more">Veille et coupure</string>
 </resources>
