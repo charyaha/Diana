@@ -216,6 +216,9 @@ public class ShortcutTrampoline extends AppCompatActivity {
 
                                         if (details.state == ComputerDetails.State.ONLINE && details.pairState == PairingManager.PairState.PAIRED) {
                                             launched = true;
+                                            // Now that the PC is known, its own screen settings
+                                            com.limelight.utils.StreamMode.setPc(ShortcutTrampoline.this, details.uuid);
+                                            prefConfig = PreferenceConfiguration.readPreferences(ShortcutTrampoline.this);
                                             com.limelight.utils.Journal.add("Raccourci : lancement");
                                             
                                             // Launch game if provided app ID, otherwise launch app view

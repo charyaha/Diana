@@ -46,4 +46,15 @@
     <string name="pc_folder_common">Gemeinsamer Ordner</string>
     <string name="pc_folder_pick">Ordner für %1$s wählen</string>
     <string name="pc_folder_done">Ordner gespeichert. Öffne die Spiele von %1$s, um ihn zu füllen.</string>
+    <string name="pc_settings">Einstellungen dieses PCs</string>
+    <string name="pc_audio">Ton</string>
+    <string name="pc_host_audio">Ton auch am PC abspielen</string>
+    <string name="pc_sops">Spieleinstellungen optimieren</string>
+    <string name="pc_vdisplay">Virtueller Bildschirm</string>
+    <string name="pc_display_mode">Anzeigemodus erzwingen</string>
+    <string name="pc_codec">Videocodec</string>
+    <string name="pc_yes">Ja</string>
+    <string name="pc_no">Nein</string>
+    <string name="title_advanced_options">Erweiterte Optionen</string>
+    <string name="summary_advanced_options">Touch, Tastatur und selten genutzte Einstellungen</string>
 </resources>

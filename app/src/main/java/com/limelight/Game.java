@@ -368,7 +368,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // We don't want a title bar
         requestWindowFeature(Window.FEATURE_NO_TITLE);
 
-        // Read the stream preferences
+        // Read the stream preferences, those of this PC
+        com.limelight.utils.StreamMode.setPc(this, getIntent().getStringExtra(EXTRA_PC_UUID));
         prefConfig = PreferenceConfiguration.readPreferences(this);
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 

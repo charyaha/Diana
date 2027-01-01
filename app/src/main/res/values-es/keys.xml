@@ -46,4 +46,15 @@
     <string name="pc_folder_common">Carpeta común</string>
     <string name="pc_folder_pick">Elige la carpeta de %1$s</string>
     <string name="pc_folder_done">Carpeta guardada. Abre los juegos de %1$s para llenarla.</string>
+    <string name="pc_settings">Ajustes de este PC</string>
+    <string name="pc_audio">Sonido</string>
+    <string name="pc_host_audio">Mantener el sonido en el PC</string>
+    <string name="pc_sops">Optimizar los ajustes del juego</string>
+    <string name="pc_vdisplay">Pantalla virtual</string>
+    <string name="pc_display_mode">Forzar el modo de pantalla</string>
+    <string name="pc_codec">Códec de vídeo</string>
+    <string name="pc_yes">Sí</string>
+    <string name="pc_no">No</string>
+    <string name="title_advanced_options">Opciones avanzadas</string>
+    <string name="summary_advanced_options">Táctil, teclado y ajustes poco usados</string>
 </resources>

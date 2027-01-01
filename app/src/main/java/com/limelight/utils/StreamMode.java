@@ -226,9 +226,38 @@ public final class StreamMode {
         return p.getInt(key + "@" + uuid, p.getInt(key, home ? 100000 : 0));
     }
 
+    /** Settings that depend on the PC: its sound, its screen. Kept as key@uuid. */
+    public static final java.util.List<String> PC_KEYS = java.util.Arrays.asList(
+            "list_audio_config", "checkbox_host_audio", "checkbox_enable_sops",
+            "checkbox_use_virtual_display", "checkbox_enforce_display_mode", "video_format");
+
+    /** The value of one PC, else the one every PC had before. */
+    public static Object pcSetting(Context context, String uuid, String key, Object def) {
+        java.util.Map<String, ?> all = prefs(context).getAll();
+        Object value = all.containsKey(key + "@" + uuid) ? all.get(key + "@" + uuid) : all.get(key);
+        return value == null ? def : value;
+    }
+
+    public static void setPcSetting(Context context, String uuid, String key, Object value) {
+        SharedPreferences.Editor edit = prefs(context).edit();
+        if (value instanceof Boolean) {
+            edit.putBoolean(key + "@" + uuid, (Boolean) value);
+        } else {
+            edit.putString(key + "@" + uuid, (String) value);
+        }
+        edit.apply();
+    }
+
     /** Values laid over the settings, for the side the device is on. */
     public static Map<String, Object> overlay(Context context) {
         Map<String, Object> patch = new LinkedHashMap<>();
+        java.util.Map<String, ?> all = prefs(context).getAll();
+        for (String key : PC_KEYS) {
+            Object value = all.get(own(context, key));
+            if (value != null) {
+                patch.put(key, value);
+            }
+        }
         if (isHomeSide(context)) {
             int rate = homeRate(context);
             if (rate == 0) {

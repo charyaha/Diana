@@ -46,4 +46,15 @@
     <string name="pc_folder_common">Dossier commun</string>
     <string name="pc_folder_pick">Choisis le dossier de %1$s</string>
     <string name="pc_folder_done">Dossier enregistré. Ouvre les jeux de %1$s pour le remplir.</string>
+    <string name="pc_settings">Réglages de ce PC</string>
+    <string name="pc_audio">Son</string>
+    <string name="pc_host_audio">Garder aussi le son sur le PC</string>
+    <string name="pc_sops">Optimiser les réglages du jeu</string>
+    <string name="pc_vdisplay">Écran virtuel</string>
+    <string name="pc_display_mode">Forcer le mode d’affichage</string>
+    <string name="pc_codec">Codec vidéo</string>
+    <string name="pc_yes">Oui</string>
+    <string name="pc_no">Non</string>
+    <string name="title_advanced_options">Options avancées</string>
+    <string name="summary_advanced_options">Tactile, clavier et réglages rarement utiles</string>
 </resources>

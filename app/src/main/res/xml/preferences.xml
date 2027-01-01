@@ -1050,6 +1050,11 @@
 
     </PreferenceCategory>
     <Preference
+        android:key="app_advanced"
+        android:title="@string/title_advanced_options"
+        android:summary="@string/summary_advanced_options"
+        app:iconSpaceReserved="false" />
+    <Preference
         android:key="app_update"
         android:title="@string/title_app_update"
         app:iconSpaceReserved="false" />

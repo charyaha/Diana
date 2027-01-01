@@ -72,7 +72,8 @@ import java.util.Map;
 
 public class StreamSettings extends AppCompatActivity {
     /** Opened from a PC's games rather than from the main screen. */
-    public static final String EXTRA_PC_SCREEN = "pc_screen";
+    // The second page: touch, keyboard and rarely touched options
+    public static final String EXTRA_ADVANCED = "advanced";
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
@@ -950,8 +951,16 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            AppSettings.filter(getPreferenceScreen(),
-                    requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
+            AppSettings.filter(getPreferenceScreen());
+
+            _pref = findPreference("app_advanced");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    startActivity(new Intent(requireActivity(), StreamSettings.class)
+                            .putExtra(EXTRA_ADVANCED, true));
+                    return true;
+                });
+            }
 
             _pref = findPreference("app_version");
             if (_pref != null) {
@@ -1162,7 +1171,7 @@ public class StreamSettings extends AppCompatActivity {
             }
 
             tabs = new SettingsTabs(getPreferenceScreen(),
-                    requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
+                    requireActivity().getIntent().getBooleanExtra(EXTRA_ADVANCED, false));
         }
 
         private void removeEntryFromListAndSetValue(String resolutionPrefString, String entryToRemove, String nextDefault) {

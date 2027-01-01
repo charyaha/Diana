@@ -60,7 +60,7 @@ Bluetooth gamepads stay on while the handheld sleeps. With Diana they **switch o
 
 - **VPN:** on when you leave home, off when you leave Diana. WireGuard is built in; Tailscale is possible (not proven yet).
 - **Wallpapers:** a wall of your own game covers, the Diana landscape, plain dark, or one of your pictures.
-- **Launcher:** one shortcut per game, created and deleted for you. Each PC can have its own folder (**⋯ → Shortcuts folder**). Your PC games sit with everything else, for instance in Beacon.
+- **Launcher:** one shortcut per game, created and deleted for you. Each PC can have its own folder (**⋯ → Settings of this PC → Shortcuts folder**). Your PC games sit with everything else, for instance in Beacon.
 
 ## 🎮 The recipe
 
@@ -76,7 +76,7 @@ Diana also works with Sunshine or Apollo, without Playnite.
 
 ### PCs (screenshot at the top)
 
-The chosen PC in large, with its status: online or off, at home or away. If a game was left open, its cover and a **Resume** button appear. The **⋯** menu holds the favourite PC, the VPN, the wallpaper and waking a sleeping PC.
+The chosen PC in large, with its status: online or off, at home or away. If a game was left open, its cover and a **Resume** button appear. The **⋯** menu holds the favourite PC, waking a sleeping PC and **Settings of this PC**: picture and bitrate, sound, virtual display, codec, VPN and shortcuts folder. The gear at the top holds what is the same for every PC.
 
 ### Adding a PC
 

@@ -314,8 +314,7 @@ public class AppView extends AppCompatActivity {
         UiHelper.notifyNewRootView(this);
 
         findViewById(R.id.settingsButton)
-            .setOnClickListener(view -> startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class)
-                    .putExtra(com.limelight.preferences.StreamSettings.EXTRA_PC_SCREEN, true)));
+            .setOnClickListener(view -> startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class)));
 
         // Setup the profiles button
         findViewById(R.id.profilesButton)

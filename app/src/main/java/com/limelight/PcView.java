@@ -447,11 +447,9 @@ public class PcView extends AppCompatActivity {
             options.add(option(details.uuid.equals(favorite()) ? R.string.favorite_remove : R.string.favorite_add,
                     () -> setFavorite(details.uuid.equals(favorite()) ? "" : details.uuid)));
         }
-        options.add(option(R.string.title_pc_vpn,
-                () -> com.limelight.utils.VpnMenu.show(this, details.uuid, details.name)));
-        if (details.serverCert != null) {
-            options.add(option(R.string.pc_folder, () -> chooseFolder(details.uuid, details.name)));
-        }
+        options.add(option(R.string.pc_settings, () -> com.limelight.utils.PcSettings.show(this,
+                details.uuid, details.name, details.serverCert == null ? null
+                        : () -> chooseFolder(details.uuid, details.name))));
         if (online) {
             options.add(option(R.string.pc_configure, () -> {
                 String url = computer.guessManagementUrl();

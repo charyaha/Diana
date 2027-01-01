@@ -23,22 +23,19 @@ public final class AppSettings {
             "app_away_res", "app_away_fps", "app_away_rate"));
 
     /**
-     * The main screen holds the application, a PC's screen holds what it streams with.
+     * Hides what is set from a PC's own menu: the settings are the same whatever the PC.
      * Hides rather than removes: the settings code still looks these entries up.
      */
-    public static boolean filter(PreferenceGroup group, boolean pcScreen) {
+    public static boolean filter(PreferenceGroup group) {
         boolean anyVisible = false;
         for (int i = 0; i < group.getPreferenceCount(); i++) {
             Preference pref = group.getPreference(i);
             if (pref instanceof PreferenceGroup) {
-                boolean visible = filter((PreferenceGroup) pref, pcScreen);
+                boolean visible = filter((PreferenceGroup) pref);
                 pref.setVisible(visible && pref.isVisible());
-            } else {
-                boolean application = KEYS.contains(pref.getKey()) && !"app_picture".equals(pref.getKey())
-                        && !"app_pc_vpn".equals(pref.getKey());
-                if (application == pcScreen) {
-                    pref.setVisible(false);
-                }
+            } else if ("app_picture".equals(pref.getKey()) || "app_pc_vpn".equals(pref.getKey())
+                    || com.limelight.utils.StreamMode.PC_KEYS.contains(pref.getKey())) {
+                pref.setVisible(false);
             }
             anyVisible |= pref.isVisible();
         }
