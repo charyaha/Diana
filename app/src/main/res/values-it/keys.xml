@@ -45,7 +45,7 @@
     <string name="pc_folder">Cartella dei collegamenti</string>
     <string name="pc_folder_common">Cartella comune</string>
     <string name="pc_folder_pick">Scegli la cartella di %1$s</string>
-    <string name="pc_folder_done">Cartella salvata. Apri i giochi di %1$s per riempirla.</string>
+    <string name="pc_folder_done">Cartella salvata.</string>
     <string name="pc_settings">Impostazioni di questo PC</string>
     <string name="pc_audio">Audio</string>
     <string name="pc_host_audio">Mantieni l’audio anche sul PC</string>

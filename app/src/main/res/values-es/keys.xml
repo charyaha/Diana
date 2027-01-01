@@ -45,7 +45,7 @@
     <string name="pc_folder">Carpeta de accesos directos</string>
     <string name="pc_folder_common">Carpeta común</string>
     <string name="pc_folder_pick">Elige la carpeta de %1$s</string>
-    <string name="pc_folder_done">Carpeta guardada. Abre los juegos de %1$s para llenarla.</string>
+    <string name="pc_folder_done">Carpeta guardada.</string>
     <string name="pc_settings">Ajustes de este PC</string>
     <string name="pc_audio">Sonido</string>
     <string name="pc_host_audio">Mantener el sonido en el PC</string>

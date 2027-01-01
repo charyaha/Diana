@@ -447,19 +447,9 @@ public class PcView extends AppCompatActivity {
             options.add(option(details.uuid.equals(favorite()) ? R.string.favorite_remove : R.string.favorite_add,
                     () -> setFavorite(details.uuid.equals(favorite()) ? "" : details.uuid)));
         }
-        options.add(option(R.string.pc_settings, () -> com.limelight.utils.PcSettings.show(this,
-                details.uuid, details.name, details.serverCert == null ? null
-                        : () -> chooseFolder(details.uuid, details.name))));
-        if (online) {
-            options.add(option(R.string.pc_configure, () -> {
-                String url = computer.guessManagementUrl();
-                if (url == null) {
-                    Toast.makeText(this, R.string.pcview_error_no_management_url, Toast.LENGTH_LONG).show();
-                } else {
-                    HelpLauncher.launchUrl(this, url);
-                }
-            }));
-        }
+        // Also behind the gear of its games, but those cannot open from outside without it
+        options.add(option(R.string.title_pc_vpn,
+                () -> com.limelight.utils.VpnMenu.show(this, details.uuid, details.name)));
         options.add(option(R.string.pcview_menu_details, () -> Dialog.displayDialog(this,
                 getString(R.string.title_details), details.toString(), false)));
         options.add(option(R.string.pcview_menu_delete_pc, () -> delete(details)));
@@ -468,38 +458,6 @@ public class PcView extends AppCompatActivity {
                 : R.string.pcview_menu_header_unknown;
         com.limelight.ui.GameDialog.showPc(this, details.name, getString(state),
                 online ? 0xFF4ADE80 : 0xFF9B93AC, options);
-    }
-
-    private static final int FOLDER_REQUEST = 7421;
-    // Kept if Android rebuilds this screen while its folder picker is open
-    private static String folderUuid, folderName;
-
-    /** Where this PC's launcher files go: its own folder, or the common one of the settings. */
-    private void chooseFolder(String uuid, String name) {
-        folderUuid = uuid;
-        folderName = name;
-        String own = com.limelight.utils.LauncherFileSync.ownFolder(this, uuid);
-        if (own == null) {
-            pickFolder();
-            return;
-        }
-        String path = android.provider.DocumentsContract.getTreeDocumentId(android.net.Uri.parse(own));
-        com.limelight.ui.Keys.on(new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.pc_folder) + " · " + name)
-                .setMessage(path.substring(path.indexOf(':') + 1))
-                .setPositiveButton(R.string.auto_export_change, (d, w) -> pickFolder())
-                .setNegativeButton(R.string.pc_folder_common, (d, w) ->
-                        com.limelight.utils.LauncherFileSync.setOwnFolder(this, uuid, null))
-                .show());
-    }
-
-    private void pickFolder() {
-        try {
-            Toast.makeText(this, getString(R.string.pc_folder_pick, folderName), Toast.LENGTH_LONG).show();
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), FOLDER_REQUEST);
-        } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(this, R.string.auto_export_failed, Toast.LENGTH_LONG).show();
-        }
     }
 
     private com.limelight.ui.GameDialog.Option option(int label, Runnable action) {
@@ -1038,15 +996,6 @@ public class PcView extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == FOLDER_REQUEST) {
-            if (resultCode == RESULT_OK && data != null && data.getData() != null && folderUuid != null) {
-                getContentResolver().takePersistableUriPermission(data.getData(),
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                com.limelight.utils.LauncherFileSync.setOwnFolder(this, folderUuid, data.getData().toString());
-                Toast.makeText(this, getString(R.string.pc_folder_done, folderName), Toast.LENGTH_LONG).show();
-            }
-            return;
-        }
         if (requestCode == com.limelight.utils.VpnMenu.FILE_REQUEST && resultCode == RESULT_OK
                 && data != null && data.getData() != null) {
             // The permission is asked right there, not a second time on coming back

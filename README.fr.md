@@ -60,7 +60,7 @@ Les manettes Bluetooth restent allumées quand la console dort. Avec Diana, elle
 
 - **VPN :** allumé quand vous quittez la maison, coupé quand vous quittez Diana. WireGuard est intégré ; Tailscale est possible (pas encore éprouvé).
 - **Fonds d'écran :** un mur avec les jaquettes de vos jeux, le paysage Diana, un fond sombre, ou une de vos images.
-- **Lanceur :** un raccourci par jeu, créé et supprimé tout seul. Chaque PC peut avoir son dossier (**⋯ → Réglages de ce PC → Dossier des raccourcis**). Vos jeux PC sont rangés avec le reste, par exemple dans Beacon.
+- **Lanceur :** un raccourci par jeu, créé et supprimé tout seul. Chaque PC peut avoir son dossier (**engrenage de ses jeux → Dossier des raccourcis**). Vos jeux PC sont rangés avec le reste, par exemple dans Beacon.
 
 ## 🎮 La recette
 
@@ -76,7 +76,7 @@ Diana marche aussi avec Sunshine ou Apollo, sans Playnite.
 
 ### Mes PC (capture en haut de page)
 
-Le PC choisi en grand, avec son état : en ligne ou éteint, à la maison ou à distance. Si un jeu est resté ouvert, sa jaquette et le bouton **Reprendre** apparaissent. Le menu **⋯** donne le PC favori, l'allumage d'un PC en veille et les **Réglages de ce PC** : image et débit, son, écran virtuel, codec, VPN et dossier des raccourcis. L'engrenage en haut contient ce qui vaut pour tous les PC.
+Le PC choisi en grand, avec son état : en ligne ou éteint, à la maison ou à distance. Si un jeu est resté ouvert, sa jaquette et le bouton **Reprendre** apparaissent. Le menu **⋯** donne le PC favori, le VPN, les détails, la suppression et l'allumage d'un PC en veille. L'engrenage de cet écran contient les réglages de l'application ; l'engrenage de l'écran des **jeux** contient les réglages de streaming de ce PC : image et débit, son, écran virtuel, codec, VPN et dossier des raccourcis.
 
 ### Ajouter un PC
 

@@ -45,7 +45,7 @@
     <string name="pc_folder">Dossier des raccourcis</string>
     <string name="pc_folder_common">Dossier commun</string>
     <string name="pc_folder_pick">Choisis le dossier de %1$s</string>
-    <string name="pc_folder_done">Dossier enregistré. Ouvre les jeux de %1$s pour le remplir.</string>
+    <string name="pc_folder_done">Dossier enregistré.</string>
     <string name="pc_settings">Réglages de ce PC</string>
     <string name="pc_audio">Son</string>
     <string name="pc_host_audio">Garder aussi le son sur le PC</string>

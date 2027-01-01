@@ -55,7 +55,7 @@
     <string name="pc_folder">Shortcuts folder</string>
     <string name="pc_folder_common">Use the common folder</string>
     <string name="pc_folder_pick">Choose the folder for %1$s</string>
-    <string name="pc_folder_done">Folder saved. Open the games of %1$s to fill it.</string>
+    <string name="pc_folder_done">Folder saved.</string>
     <string name="pc_settings">Settings of this PC</string>
     <string name="pc_audio">Sound</string>
     <string name="pc_host_audio">Also play the sound on the PC</string>

@@ -314,7 +314,7 @@ public class AppView extends AppCompatActivity {
         UiHelper.notifyNewRootView(this);
 
         findViewById(R.id.settingsButton)
-            .setOnClickListener(view -> startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class)));
+            .setOnClickListener(view -> com.limelight.utils.PcSettings.show(this, uuidString, computerName, this::writeLauncherFiles));
 
         // Setup the profiles button
         findViewById(R.id.profilesButton)
@@ -604,6 +604,16 @@ public class AppView extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (com.limelight.utils.PcSettings.folderPicked(this, requestCode, resultCode, data)) {
+            writeLauncherFiles();
+            return;
+        }
+        if (requestCode == com.limelight.utils.VpnMenu.FILE_REQUEST) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                com.limelight.utils.VpnMenu.imported(this, data.getData());
+            }
+            return;
+        }
 
         if (requestCode == ShortcutHelper.REQUEST_CODE_EXPORT_ART_FILE) {
             if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
@@ -719,6 +729,18 @@ public class AppView extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    /** The folder changed: the files are written from the list already read. */
+    private void writeLauncherFiles() {
+        if (computer == null || lastRawApplist == null) {
+            return;
+        }
+        try {
+            syncLauncherFiles(NvHTTP.getAppListByReader(new StringReader(lastRawApplist)));
+        } catch (XmlPullParserException | IOException e) {
+            LimeLog.warning("Launcher files not written: " + e);
+        }
     }
 
     // Hidden apps get no launcher file
@@ -885,6 +907,8 @@ public class AppView extends AppCompatActivity {
         super.onWindowFocusChanged(focused);
         if (focused) {
             com.limelight.utils.UiHelper.hideStatusBar(this);
+            // The settings of the PC are changed in a window over this screen
+            prefConfig = PreferenceConfiguration.readPreferences(this);
         }
     }
 }
