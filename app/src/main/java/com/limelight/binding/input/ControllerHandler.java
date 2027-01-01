@@ -3043,7 +3043,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         // Start+Back+LB+RB is the quit combo
         if (context.inputMap == (ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG |
-                                 ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
+                                 ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)
+                && !(activityContext instanceof com.limelight.Game
+                && ((com.limelight.Game) activityContext).hasOwnLeaveShortcut())) {
             // Wait for the combo to lift and then finish the activity
             context.pendingExit = true;
         }

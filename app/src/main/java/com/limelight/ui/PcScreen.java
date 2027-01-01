@@ -75,6 +75,11 @@ public final class PcScreen extends FrameLayout {
     private boolean focused;
 
     /** A button that knows which PC it acts on, for the options menu. */
+    /** The PC a button or a card stands for, -1 for anything else. */
+    public static int positionOf(android.view.View view) {
+        return view instanceof Choice ? ((Choice) view).position : -1;
+    }
+
     private static class Choice extends TextView {
         int position;
 
@@ -431,7 +436,10 @@ public final class PcScreen extends FrameLayout {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             choice.setDefaultFocusHighlightEnabled(false);
         }
-        activity.registerForContextMenu(choice);
+        choice.setOnLongClickListener(v -> {
+            activity.openContextMenu(v);
+            return true;
+        });
         choice.setOnKeyListener((v, code, event) -> {
             if (code != KeyEvent.KEYCODE_BUTTON_X && code != KeyEvent.KEYCODE_BUTTON_Y) {
                 return false;

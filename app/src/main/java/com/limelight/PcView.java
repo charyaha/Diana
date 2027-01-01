@@ -47,11 +47,7 @@ import android.os.IBinder;
 import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
-import android.view.ContextMenu;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
-import android.view.ContextMenu.ContextMenuInfo;
 import android.view.View.OnClickListener;
 import android.widget.AdapterView;
 import android.widget.EditText;
@@ -129,22 +125,6 @@ public class PcView extends AppCompatActivity {
 
             }
 
-    private final static int PAIR_ID = 2;
-    private final static int UNPAIR_ID = 3;
-    private final static int WOL_ID = 4;
-    private final static int DELETE_ID = 5;
-    private final static int RESUME_ID = 6;
-    private final static int QUIT_ID = 7;
-    private final static int VIEW_DETAILS_ID = 8;
-    private final static int FULL_APP_LIST_ID = 9;
-    private final static int TEST_NETWORK_ID = 10;
-    private final static int GAMESTREAM_EOL_ID = 11;
-    private final static int FAVORITE_ID = 30;
-    private final static int WALLPAPER_ID = 31;
-    private final static int VPN_ID = 32;
-    private final static int PICTURE_REQUEST = 4302;
-    private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
-    private final static int PAIR_ID_OTP = 21;
 
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
@@ -409,84 +389,86 @@ public class PcView extends AppCompatActivity {
         Dialog.closeDialogs();
     }
 
+    /** The options of one PC, from its three dots, a long press or the options button. */
     @Override
-    public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
-        stopComputerUpdates(false);
-
-        // Call superclass
-        super.onCreateContextMenu(menu, v, menuInfo);
-
-        AdapterContextMenuInfo info = (AdapterContextMenuInfo) menuInfo;
-        ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(info.position);
-
-        // Add a header with PC status details
-        menu.clearHeader();
-        String headerTitle = computer.details.name + " - ";
-        switch (computer.details.state)
-        {
-            case ONLINE:
-                headerTitle += getResources().getString(R.string.pcview_menu_header_online);
-                break;
-            case OFFLINE:
-                menu.setHeaderIcon(R.drawable.ic_pc_offline);
-                headerTitle += getResources().getString(R.string.pcview_menu_header_offline);
-                break;
-            case UNKNOWN:
-                headerTitle += getResources().getString(R.string.pcview_menu_header_unknown);
-                break;
+    public void openContextMenu(View view) {
+        int position = com.limelight.ui.PcScreen.positionOf(view);
+        if (position < 0 || position >= pcGridAdapter.getCount()) {
+            return;
         }
+        pcMenu((ComputerObject) pcGridAdapter.getItem(position));
+    }
 
-        // The system's menu has no room for the buttons but under its title
-        android.widget.LinearLayout header = new android.widget.LinearLayout(this);
-        header.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int side = Math.round(20 * getResources().getDisplayMetrics().density);
-        header.setPadding(side, side * 3 / 4, side, side / 4);
-        android.widget.TextView name = new android.widget.TextView(this);
-        name.setText(headerTitle);
-        name.setTextSize(18);
-        name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        header.addView(name);
-        header.addView(com.limelight.ui.Keys.bar(this, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK));
-        menu.setHeaderView(header);
+    private void pcMenu(ComputerObject computer) {
+        ComputerDetails details = computer.details;
+        java.util.List<com.limelight.ui.GameDialog.Option> options = new java.util.ArrayList<>();
+        boolean online = details.state == ComputerDetails.State.ONLINE;
+        boolean paired = details.pairState == PairState.PAIRED;
+        if (!online) {
+            options.add(option(R.string.pc_turn_on, () -> doWakeOnLan(details)));
+        } else if (!paired) {
+            options.add(option(R.string.pcview_menu_pair_pc, () -> doPair(details, null, null)));
+            options.add(option(R.string.pcview_menu_pair_pc_otp, () -> doOTPPair(details)));
+        } else if (details.runningGameId != 0) {
+            options.add(option(R.string.game_resume, () -> resumeGame(computer)));
+            options.add(option(R.string.game_close, () -> quitGame(computer)));
+        }
+        if (details.serverCert != null) {
+            // An empty value means: no favorite, and do not pick one again
+            options.add(option(details.uuid.equals(favorite()) ? R.string.favorite_remove : R.string.favorite_add,
+                    () -> setFavorite(details.uuid.equals(favorite()) ? "" : details.uuid)));
+        }
+        options.add(option(R.string.title_pc_vpn,
+                () -> com.limelight.utils.VpnMenu.show(this, details.uuid, details.name)));
+        if (online) {
+            options.add(option(R.string.pc_configure, () -> {
+                String url = computer.guessManagementUrl();
+                if (url == null) {
+                    Toast.makeText(this, R.string.pcview_error_no_management_url, Toast.LENGTH_LONG).show();
+                } else {
+                    HelpLauncher.launchUrl(this, url);
+                }
+            }));
+        }
+        options.add(option(R.string.pcview_menu_details, () -> Dialog.displayDialog(this,
+                getString(R.string.title_details), details.toString(), false)));
+        options.add(option(R.string.pcview_menu_delete_pc, () -> delete(details)));
+        int state = online ? R.string.pcview_menu_header_online
+                : details.state == ComputerDetails.State.OFFLINE ? R.string.pcview_menu_header_offline
+                : R.string.pcview_menu_header_unknown;
+        com.limelight.ui.GameDialog.showPc(this, details.name, getString(state),
+                online ? 0xFF4ADE80 : 0xFF9B93AC, options);
+    }
 
-        // Inflate the context menu
-        if (computer.details.state == ComputerDetails.State.OFFLINE ||
-            computer.details.state == ComputerDetails.State.UNKNOWN) {
-            menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
+    private com.limelight.ui.GameDialog.Option option(int label, Runnable action) {
+        return new com.limelight.ui.GameDialog.Option(getString(label), action);
+    }
+
+    private void quitGame(ComputerObject computer) {
+        if (managerBinder == null) {
+            Toast.makeText(this, R.string.error_manager_not_running, Toast.LENGTH_LONG).show();
+            return;
         }
-        else if (computer.details.pairState != PairState.PAIRED) {
-            menu.add(Menu.NONE, PAIR_ID_OTP, 1, getResources().getString(R.string.pcview_menu_pair_pc_otp));
-            menu.add(Menu.NONE, PAIR_ID, 2, getResources().getString(R.string.pcview_menu_pair_pc));
-           menu.add(Menu.NONE, OPEN_MANAGEMENT_PAGE_ID, 3, getResources().getString(R.string.pcview_menu_open_management_page));
+        // Display a confirmation dialog first
+        UiHelper.displayQuitConfirmationDialog(this, () -> ServerHelper.doQuit(PcView.this, computer.details,
+                new NvApp("app", null, 0, false), managerBinder, null), null);
+    }
+
+    private void delete(ComputerDetails details) {
+        if (ActivityManager.isUserAMonkey()) {
+            LimeLog.info("Ignoring delete PC request from monkey");
+            return;
         }
-        else {
-            if (computer.details.runningGameId != 0) {
-                menu.add(Menu.NONE, RESUME_ID, 1, getResources().getString(R.string.applist_menu_resume));
-                menu.add(Menu.NONE, QUIT_ID, 2, getResources().getString(R.string.applist_menu_quit));
+        UiHelper.displayDeletePcConfirmationDialog(this, details, () -> {
+            if (managerBinder == null) {
+                Toast.makeText(PcView.this, R.string.error_manager_not_running, Toast.LENGTH_LONG).show();
+                return;
             }
-            menu.add(Menu.NONE, OPEN_MANAGEMENT_PAGE_ID, 3, getResources().getString(R.string.pcview_menu_open_management_page));
-
-            menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
-        }
-
-        if (computer.details.serverCert != null) {
-            menu.add(Menu.NONE, FAVORITE_ID, 0, getResources().getString(
-                    computer.details.uuid.equals(favorite()) ? R.string.favorite_remove : R.string.favorite_add));
-        }
-        menu.add(Menu.NONE, VPN_ID, 4, getResources().getString(R.string.title_pc_vpn));
-        menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
-        menu.add(Menu.NONE, DELETE_ID, 6, getResources().getString(R.string.pcview_menu_delete_pc));
-        menu.add(Menu.NONE, VIEW_DETAILS_ID, 7,  getResources().getString(R.string.pcview_menu_details));
-        menu.add(Menu.NONE, WALLPAPER_ID, 8, getResources().getString(R.string.wallpaper_change));
+            removeComputer(details);
+        }, null);
     }
 
-    @Override
-    public void onContextMenuClosed(Menu menu) {
-        // For some reason, this gets called again _after_ onPause() is called on this activity.
-        // startComputerUpdates() manages this and won't actual start polling until the activity
-        // returns to the foreground.
-        startComputerUpdates();
-    }
+
 
     private void doPair(final ComputerDetails computer, String otp, String passphrase) {
         if (computer.state == ComputerDetails.State.OFFLINE || computer.activeAddress == null) {
@@ -781,105 +763,6 @@ public class PcView extends AppCompatActivity {
         }
     }
 
-    @Override
-    public boolean onContextItemSelected(MenuItem item) {
-        AdapterContextMenuInfo info = (AdapterContextMenuInfo) item.getMenuInfo();
-        final ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(info.position);
-        switch (item.getItemId()) {
-            case VPN_ID:
-                com.limelight.utils.VpnMenu.show(this, computer.details.uuid, computer.details.name);
-                return true;
-
-            case WALLPAPER_ID:
-                chooseWallpaper();
-                return true;
-
-            case FAVORITE_ID:
-                // An empty value means: no favorite, and do not pick one again
-                setFavorite(computer.details.uuid.equals(favorite()) ? "" : computer.details.uuid);
-                return true;
-
-            case PAIR_ID:
-                doPair(computer.details, null, null);
-                return true;
-
-            case PAIR_ID_OTP:
-                doOTPPair(computer.details);
-                return true;
-
-            case UNPAIR_ID:
-                doUnpair(computer.details);
-                return true;
-
-            case WOL_ID:
-                doWakeOnLan(computer.details);
-                return true;
-
-            case DELETE_ID:
-                if (ActivityManager.isUserAMonkey()) {
-                    LimeLog.info("Ignoring delete PC request from monkey");
-                    return true;
-                }
-                UiHelper.displayDeletePcConfirmationDialog(this, computer.details, new Runnable() {
-                    @Override
-                    public void run() {
-                        if (managerBinder == null) {
-                            Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
-                            return;
-                        }
-                        removeComputer(computer.details);
-                    }
-                }, null);
-                return true;
-
-            case FULL_APP_LIST_ID:
-                doAppList(computer.details, false, true);
-                return true;
-
-            case RESUME_ID:
-                resumeGame(computer);
-                return true;
-
-            case QUIT_ID:
-                if (managerBinder == null) {
-                    Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
-                    return true;
-                }
-
-                // Display a confirmation dialog first
-                UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
-                    @Override
-                    public void run() {
-                        ServerHelper.doQuit(PcView.this, computer.details,
-                                new NvApp("app", null, 0, false), managerBinder, null);
-                    }
-                }, null);
-                return true;
-
-            case VIEW_DETAILS_ID:
-                Dialog.displayDialog(PcView.this, getResources().getString(R.string.title_details), computer.details.toString(), false);
-                return true;
-
-            case TEST_NETWORK_ID:
-                ServerHelper.doNetworkTest(PcView.this);
-                return true;
-
-            case GAMESTREAM_EOL_ID:
-                HelpLauncher.launchGameStreamEolFaq(PcView.this);
-                return true;
-
-            case OPEN_MANAGEMENT_PAGE_ID:
-                String managementUrl = computer.guessManagementUrl();
-                if (managementUrl == null) {
-                    Toast.makeText(PcView.this, getResources().getString(R.string.pcview_error_no_management_url), Toast.LENGTH_LONG).show();
-                } else {
-                    HelpLauncher.launchUrl(PcView.this, managementUrl);
-                }
-
-            default:
-                return super.onContextItemSelected(item);
-        }
-    }
 
     private void removeComputer(ComputerDetails details) {
         managerBinder.removeComputer(details);
@@ -1090,43 +973,6 @@ public class PcView extends AppCompatActivity {
         }
     }
 
-    private void chooseWallpaper() {
-        String[] values = {com.limelight.ui.DianaSky.AUTO, com.limelight.ui.DianaSky.LANDSCAPE,
-                com.limelight.ui.DianaSky.PLAIN, com.limelight.ui.DianaSky.PICTURE};
-        String[] names = {getString(R.string.wallpaper_games), getString(R.string.wallpaper_diana),
-                getString(R.string.wallpaper_plain), getString(R.string.wallpaper_picture)};
-        int current = java.util.Arrays.asList(values).indexOf(androidx.preference.PreferenceManager
-                .getDefaultSharedPreferences(this)
-                .getString(com.limelight.ui.DianaSky.PREF, com.limelight.ui.DianaSky.AUTO));
-        com.limelight.ui.Keys.on(new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.wallpaper_change)
-                .setSingleChoiceItems(names, current, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (com.limelight.ui.DianaSky.PICTURE.equals(values[which])) {
-                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                .addCategory(Intent.CATEGORY_OPENABLE)
-                                .setType("image/*");
-                        try {
-                            startActivityForResult(pick, PICTURE_REQUEST);
-                        } catch (android.content.ActivityNotFoundException e) {
-                            Toast.makeText(this, R.string.wallpaper_failed, Toast.LENGTH_LONG).show();
-                        }
-                    } else {
-                        setWallpaper(values[which]);
-                    }
-                })
-                .show());
-    }
-
-    private void setWallpaper(String value) {
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-                .edit().putString(com.limelight.ui.DianaSky.PREF, value).apply();
-        com.limelight.ui.DianaSky sky = findViewById(R.id.sky);
-        if (sky != null) {
-            sky.build();
-        }
-    }
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -1140,33 +986,6 @@ public class PcView extends AppCompatActivity {
             }
             return;
         }
-        if (requestCode != PICTURE_REQUEST || resultCode != RESULT_OK || data == null || data.getData() == null) {
-            return;
-        }
-        android.net.Uri source = data.getData();
-        new Thread(() -> {
-            boolean copied = false;
-            try (java.io.InputStream in = getContentResolver().openInputStream(source);
-                 java.io.OutputStream out = new java.io.FileOutputStream(
-                         com.limelight.ui.DianaSky.picture(this))) {
-                byte[] part = new byte[65536];
-                int read;
-                while ((read = in.read(part)) > 0) {
-                    out.write(part, 0, read);
-                }
-                copied = true;
-            } catch (java.io.IOException | RuntimeException e) {
-                LimeLog.warning("Fond d'écran illisible : " + e);
-            }
-            boolean done = copied;
-            runOnUiThread(() -> {
-                if (done) {
-                    setWallpaper(com.limelight.ui.DianaSky.PICTURE);
-                } else {
-                    Toast.makeText(this, R.string.wallpaper_failed, Toast.LENGTH_LONG).show();
-                }
-            });
-        }).start();
     }
 
     private void openComputer(ComputerObject computer, View from) {

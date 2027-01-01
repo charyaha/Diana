@@ -190,7 +190,14 @@ public final class LaunchScreen {
         leave.addView(text(activity.getString(R.string.keys_leave), 24, 0xFFC9C2D6, false));
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
         gap.leftMargin = px(16);
-        leave.addView(com.limelight.ui.Keys.bar(activity, com.limelight.ui.Keys.LEAVE), gap);
+        java.util.Set<Integer> own = Shortcuts.get(activity, Shortcuts.padType(android.view.InputDevice.getDevice(
+                com.limelight.binding.input.BuiltinGamepad.lead)), Shortcuts.LEAVE);
+        if (own.isEmpty()) {
+            leave.addView(com.limelight.ui.Keys.bar(activity, com.limelight.ui.Keys.LEAVE), gap);
+        } else {
+            ((TextView) leave.getChildAt(0)).setText(activity.getString(R.string.keys_leave_own,
+                    Shortcuts.names(activity, own)));
+        }
         FrameLayout.LayoutParams other = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         other.setMargins(0, 0, px(48), px(24));
         root.addView(leave, other);

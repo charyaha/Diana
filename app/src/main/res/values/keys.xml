@@ -21,7 +21,24 @@
         <item>ps</item>
         <item>switch</item>
     </string-array>
-    <string name="keys_leave">Quit the game: press together</string>
+    <string name="keys_leave">Game menu: press together</string>
     <string name="setup_keys_title">Which buttons should be shown?</string>
     <string name="setup_keys_text">Only the drawings change. You can change this later in the settings.</string>
+    <string name="tab_ingame">In game</string>
+    <string name="tab_touch_keys">Touch and keyboard</string>
+    <string name="pc_turn_on">Turn the PC on</string>
+    <string name="pc_configure">Configure the server</string>
+    <string name="shortcut_setting">Shortcuts during a game</string>
+    <string name="shortcut_summary">Your own buttons, remembered for each kind of gamepad</string>
+    <string name="shortcut_title">Shortcuts · %1$s</string>
+    <string name="shortcut_leave">“What do you want to do?”</string>
+    <string name="shortcut_menu">Open the menu</string>
+    <string name="shortcut_disconnect">Disconnect, the game stays open</string>
+    <string name="shortcut_quit">Quit the game</string>
+    <string name="shortcut_usual">Usual four buttons</string>
+    <string name="shortcut_reset">Reset all</string>
+    <string name="shortcut_console">console</string>
+    <string name="shortcut_other">other gamepad</string>
+    <string name="shortcut_press">Press your buttons, then let go.\nOne button alone: hold it one second during the game.</string>
+    <string name="keys_leave_own">Game menu: %1$s</string>
 </resources>

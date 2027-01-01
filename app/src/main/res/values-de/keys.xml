@@ -11,7 +11,24 @@
     <string name="game_play">Spielen</string>
     <string name="game_resume">Spiel fortsetzen</string>
     <string name="game_close">Spiel beenden</string>
-    <string name="keys_leave">Spiel verlassen: gleichzeitig drücken</string>
+    <string name="keys_leave">Spielmenü: gleichzeitig drücken</string>
     <string name="setup_keys_title">Welche Tasten anzeigen?</string>
     <string name="setup_keys_text">Nur die Zeichnung ändert sich. Später in den Einstellungen änderbar.</string>
+    <string name="tab_ingame">Im Spiel</string>
+    <string name="tab_touch_keys">Touch und Tastatur</string>
+    <string name="pc_turn_on">PC einschalten</string>
+    <string name="pc_configure">Server einrichten</string>
+    <string name="shortcut_setting">Kurzbefehle im Spiel</string>
+    <string name="shortcut_summary">Deine Tasten, je Art von Gamepad gespeichert</string>
+    <string name="shortcut_title">Kurzbefehle · %1$s</string>
+    <string name="shortcut_leave">„Was möchtest du tun?“</string>
+    <string name="shortcut_menu">Menü öffnen</string>
+    <string name="shortcut_disconnect">Trennen, das Spiel bleibt offen</string>
+    <string name="shortcut_quit">Spiel beenden</string>
+    <string name="shortcut_usual">Die üblichen vier Tasten</string>
+    <string name="shortcut_reset">Zurücksetzen</string>
+    <string name="shortcut_console">Konsole</string>
+    <string name="shortcut_other">anderes Gamepad</string>
+    <string name="shortcut_press">Drücke deine Tasten und lass los.\nEine einzelne Taste: im Spiel eine Sekunde halten.</string>
+    <string name="keys_leave_own">Spielmenü: %1$s</string>
 </resources>

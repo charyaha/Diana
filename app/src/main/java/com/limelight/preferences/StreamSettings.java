@@ -352,6 +352,7 @@ public class StreamSettings extends AppCompatActivity {
             return page;
         }
 
+        private static final int WALLPAPER_PICTURE = 4302;
         private SettingsTabs tabs;
 
         // Kept by the screen: the list is rebuilt after some changes
@@ -909,6 +910,29 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("app_shortcuts");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.ui.ShortcutsDialog.show(requireActivity());
+                    return true;
+                });
+            }
+
+            _pref = findPreference("app_wallpaper");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.ui.Wallpaper.choose(requireActivity(), () -> {
+                        try {
+                            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                    .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), WALLPAPER_PICTURE);
+                        } catch (android.content.ActivityNotFoundException e) {
+                            Toast.makeText(requireActivity(), R.string.wallpaper_failed, Toast.LENGTH_LONG).show();
+                        }
+                    });
+                    return true;
+                });
+            }
+
             _pref = findPreference("app_update");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
@@ -1363,6 +1387,12 @@ public class StreamSettings extends AppCompatActivity {
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
+            if (requestCode == WALLPAPER_PICTURE) {
+                if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                    com.limelight.ui.Wallpaper.imported(requireActivity(), data.getData());
+                }
+                return;
+            }
             if (requestCode == REQUEST_VPN_FILE) {
                 if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
                     importVpn(data.getData());

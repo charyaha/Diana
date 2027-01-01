@@ -52,10 +52,17 @@ public final class GameDialog {
 
     public static Dialog show(Activity activity, String pcUuid, String name, int appId,
                               boolean running, List<Option> options) {
-        return new GameDialog(activity).build(pcUuid, name, appId, running, options);
+        return new GameDialog(activity).build(pcUuid, name, appId,
+                running ? activity.getString(R.string.row_running) : null, 0xFF4ADE80, options);
     }
 
-    private Dialog build(String pcUuid, String name, int appId, boolean running, List<Option> options) {
+    /** The same window for a PC: no cover, its state under the name. */
+    public static Dialog showPc(Activity activity, String name, String state, int colour, List<Option> options) {
+        return new GameDialog(activity).build(null, name, 0, state, colour, options);
+    }
+
+    private Dialog build(String pcUuid, String name, int appId, String badgeText, int badgeColour,
+                         List<Option> options) {
         Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
@@ -64,33 +71,36 @@ public final class GameDialog {
         panel.setPadding(px(44), px(36), px(44), px(28));
         panel.setBackground(box(0xFF17141F, 44));
 
+        boolean game = pcUuid != null;
         FrameLayout cover = new FrameLayout(activity);
         cover.setBackground(box(0xFF2C2838, 22));
         cover.setClipToOutline(true);
-        File file = CacheHelper.openPath(false, activity.getCacheDir(), "boxart", pcUuid, appId + ".png");
-        Bitmap art = file.exists() ? BitmapFactory.decodeFile(file.getAbsolutePath()) : null;
+        File file = game ? CacheHelper.openPath(false, activity.getCacheDir(), "boxart", pcUuid, appId + ".png") : null;
+        Bitmap art = file != null && file.exists() ? BitmapFactory.decodeFile(file.getAbsolutePath()) : null;
         if (art != null) {
             ImageView image = new ImageView(activity);
             image.setImageBitmap(art);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             cover.addView(image, -1, -1);
         }
-        panel.addView(cover, new LinearLayout.LayoutParams(px(270), px(405)));
+        if (game) {
+            panel.addView(cover, new LinearLayout.LayoutParams(px(270), px(405)));
+        }
 
         LinearLayout side = new LinearLayout(activity);
         side.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
-        beside.leftMargin = px(48);
+        beside.leftMargin = game ? px(48) : 0;
         panel.addView(side, beside);
 
         TextView title = text(name, 46, Color.WHITE);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         side.addView(title, at(-1, -2, 0));
-        if (running) {
-            TextView badge = text(activity.getString(R.string.row_running), 24, 0xFF06210F);
+        if (badgeText != null) {
+            TextView badge = text(badgeText, 24, 0xFF06210F);
             badge.setAllCaps(true);
-            badge.setBackground(box(0xFF4ADE80, 30));
+            badge.setBackground(box(badgeColour, 30));
             badge.setPadding(px(24), px(8), px(24), px(8));
             side.addView(badge, at(-2, -2, 10));
         }
@@ -115,7 +125,7 @@ public final class GameDialog {
             first.setFocusableInTouchMode(true);
         }
         dialog.show();
-        window.setLayout(px(1120), WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setLayout(px(game ? 1120 : 780), WindowManager.LayoutParams.WRAP_CONTENT);
         if (first != null) {
             first.requestFocus();
         }
@@ -135,7 +145,7 @@ public final class GameDialog {
                 new int[][]{{android.R.attr.state_focused}, {android.R.attr.state_pressed}, {}},
                 new int[]{0xFF0B0A10, 0xFF0B0A10, Color.WHITE}));
         view.setFocusable(true);
-        view.setMinHeight(px(80));
+        view.setMinHeight(px(76));
         view.setPadding(px(40), px(8), px(40), px(8));
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             view.setDefaultFocusHighlightEnabled(false);

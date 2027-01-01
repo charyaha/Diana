@@ -20,10 +20,10 @@ import java.util.HashSet;
 
 /** Tabs above the settings: only the options of the chosen one are listed. */
 final class SettingsTabs {
-    private static final int GENERAL = 0, IMAGE = 1, SOUND = 2, PADS = 3, TOUCH = 4, DISPLAY = 5,
+    private static final int GENERAL = 0, IMAGE = 1, SOUND = 2, PADS = 3, TOUCH = 5, IN_GAME_TAB = 4,
             ADVANCED = 6, VPN = 7, HELP = 8;
     private static final int[] TITLES = {R.string.tab_general, R.string.tab_image, R.string.tab_sound,
-            R.string.tab_pads, R.string.tab_touch, R.string.tab_display, R.string.tab_advanced,
+            R.string.tab_pads, R.string.tab_ingame, R.string.tab_touch_keys, R.string.tab_advanced,
             R.string.tab_vpn, R.string.tab_help};
     // Video options few people touch
     private static final Set<String> EXPERT = new HashSet<>(Arrays.asList(
@@ -80,9 +80,23 @@ final class SettingsTabs {
         }
     }
 
+    // What a player meets while a game runs or once it is left
+    private static final Set<String> IN_GAME = new HashSet<>(Arrays.asList(
+            "auto_close_minutes", "checkbox_enable_quit_dialog", "checkbox_enable_floating_button",
+            "checkbox_enable_post_stream_toast"));
+    // The on-screen keyboard goes with the other ways of typing and touching
+    private static final Set<String> KEYBOARD = new HashSet<>(Arrays.asList(
+            "seekbar_keyboard_axi_opacity", "onscreen_keyboard_autofit", "seekbar_onscreen_keyboard_height",
+            "seekbar_onscreen_keyboard_width", "list_onscreen_keyboard_align_mode",
+            "checkbox_enable_sticky_modifier_key_virtual_keyboard", "option_reset_osc",
+            "option_reset_osc_preference", "import_keyboard_file", "export_keyboard_file",
+            "import_special_button_file", "option_help_custom_keys"));
+    private static final Set<String> SUPPORT = new HashSet<>(Arrays.asList(
+            "app_update", "app_journal", "app_version", "pref_debug_info", "share_performance_logs",
+            "option_view_shared_pref_logs", "option_software_release", "option_follow_update"));
+
     private static int tabOf(String key, String category, boolean pcScreen) {
-        if ("app_update".equals(key) || "app_journal".equals(key) || "app_version".equals(key)
-                || "pref_debug_info".equals(key)) {
+        if (SUPPORT.contains(key)) {
             return HELP;
         }
         if ("app_pc_vpn".equals(key) || "category_app_vpn".equals(category)) {
@@ -91,13 +105,15 @@ final class SettingsTabs {
         if ("category_gamepad_settings".equals(category)) {
             return PADS;
         }
-        // Asked for first on a PC's settings
-        if ("auto_close_minutes".equals(key)) {
-            return GENERAL;
+        if (KEYBOARD.contains(key)) {
+            return TOUCH;
         }
         // The application's own screen has few options: the rest goes together
         if (!pcScreen) {
             return GENERAL;
+        }
+        if (IN_GAME.contains(key) || "category_perf_monitor_settings".equals(category)) {
+            return IN_GAME_TAB;
         }
         if ("category_mode".equals(category)) {
             return IMAGE;
@@ -112,9 +128,6 @@ final class SettingsTabs {
                 || "category_special_key_layout".equals(category)
                 || "category_virtual_trackpad_settings".equals(category)) {
             return TOUCH;
-        }
-        if ("category_ui_settings".equals(category) || "category_perf_monitor_settings".equals(category)) {
-            return DISPLAY;
         }
         return ADVANCED;
     }

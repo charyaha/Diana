@@ -1433,6 +1433,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
+        if (hasFocus) {
+            shortcuts.forget();
+        }
         super.onWindowFocusChanged(hasFocus);
 
         // We can't guarantee the state of modifiers keys which may have
@@ -2090,6 +2093,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
         }
+        if (shortcuts.down(event)) {
+            return true;
+        }
 
         int deviceId = event.getDeviceId();
         if (prefConfig.ignoreSynthEvents && deviceId <= 0) {
@@ -2180,6 +2186,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
+        }
+        if (shortcuts.up(event)) {
+            return true;
         }
 
         int deviceId = event.getDeviceId();
@@ -4328,6 +4337,32 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private AlertDialog leaveDialog;
+
+    // The player's own buttons for leaving, the menu, disconnecting and quitting
+    private final com.limelight.utils.Shortcuts.Watch shortcuts =
+            new com.limelight.utils.Shortcuts.Watch(this, this::shortcut);
+
+    private void shortcut(String action, int deviceId) {
+        GameInputDevice pad = null;
+        switch (action) {
+            case com.limelight.utils.Shortcuts.LEAVE:
+                askLeave(pad);
+                break;
+            case com.limelight.utils.Shortcuts.MENU:
+                showGameMenu(pad);
+                break;
+            case com.limelight.utils.Shortcuts.DISCONNECT:
+                disconnect();
+                break;
+            default:
+                quit();
+        }
+    }
+
+    /** The usual four buttons stand down once others were chosen. */
+    public boolean hasOwnLeaveShortcut() {
+        return shortcuts.ownLeave();
+    }
 
     /** Controller quit combo: close the game on the PC, or only leave it running. */
     public void askLeave(GameInputDevice device) {

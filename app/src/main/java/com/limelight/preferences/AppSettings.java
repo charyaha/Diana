@@ -15,7 +15,7 @@ public final class AppSettings {
     public static final Set<String> KEYS = new HashSet<>(Arrays.asList(
             AutoConnect.KEY_APP_TUNNELS, AutoConnect.KEY_VPN_AUTO, "auto_export_folder", "builtin_gamepad",
             "checkbox_usb_driver", "checkbox_usb_bind_all",
-            "key_glyphs", "list_languages", "checkbox_small_icon_mode", "checkbox_disable_warnings",
+            "key_glyphs", "app_shortcuts", "app_wallpaper", "list_languages", "checkbox_disable_warnings",
             "import_keyboard_file", "export_keyboard_file", "option_reset_osc",
             "option_reset_osc_preference", "import_special_button_file", "option_help_custom_keys",
             "share_performance_logs", "option_view_shared_pref_logs",
