@@ -91,6 +91,10 @@ final class SettingsTabs {
         if ("category_gamepad_settings".equals(category)) {
             return PADS;
         }
+        // Asked for first on a PC's settings
+        if ("auto_close_minutes".equals(key)) {
+            return GENERAL;
+        }
         // The application's own screen has few options: the rest goes together
         if (!pcScreen) {
             return GENERAL;

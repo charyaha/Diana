@@ -272,6 +272,14 @@
         android:title="@string/category_gamepad_settings"
         app:initialExpandedChildrenCount="1"
         app:iconSpaceReserved="false">
+        <ListPreference
+            android:defaultValue="xbox"
+            android:entries="@array/keys_style_names"
+            android:entryValues="@array/keys_style_values"
+            android:key="key_glyphs"
+            android:summary="@string/keys_style_summary"
+            android:title="@string/keys_style"
+            app:iconSpaceReserved="false" />
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="5"
             android:key="seekbar_deadzone"
@@ -569,14 +577,6 @@
         android:title="@string/category_ui_settings"
         app:initialExpandedChildrenCount="3"
         app:iconSpaceReserved="false">
-        <ListPreference
-            android:defaultValue="xbox"
-            android:entries="@array/keys_style_names"
-            android:entryValues="@array/keys_style_values"
-            android:key="key_glyphs"
-            android:summary="@string/keys_style_summary"
-            android:title="@string/keys_style"
-            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="5"
             android:entries="@array/autoclose_names"
