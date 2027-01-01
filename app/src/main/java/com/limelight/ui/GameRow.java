@@ -54,6 +54,7 @@ public final class GameRow extends LinearLayout {
     private final Activity activity;
     private final AppGridAdapter adapter;
     private final Listener listener;
+    private final java.util.function.Consumer<AppView.AppObject> options;
     private final String pcUuid;
     private final ImageView backdrop;
     private final float unit;
@@ -102,11 +103,13 @@ public final class GameRow extends LinearLayout {
     }
 
     public GameRow(Activity activity, AppGridAdapter adapter, String pcUuid, String pcName,
-                   ImageView backdrop, Listener listener) {
+                   ImageView backdrop, Listener listener,
+                   java.util.function.Consumer<AppView.AppObject> options) {
         super(activity);
         this.activity = activity;
         this.adapter = adapter;
         this.listener = listener;
+        this.options = options;
         this.pcUuid = pcUuid;
         this.backdrop = backdrop;
 
@@ -273,11 +276,14 @@ public final class GameRow extends LinearLayout {
                 return false;
             }
             if (event.getAction() == KeyEvent.ACTION_UP) {
-                activity.openContextMenu(card);
+                options.accept(card.app);
             }
             return true;
         });
-        activity.registerForContextMenu(card);
+        card.setOnLongClickListener(v -> {
+            options.accept(card.app);
+            return true;
+        });
         return card;
     }
 

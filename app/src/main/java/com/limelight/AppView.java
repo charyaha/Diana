@@ -36,21 +36,15 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.view.ContextMenu;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
-import android.view.ContextMenu.ContextMenuInfo;
 import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.AdapterView.AdapterContextMenuInfo;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -75,16 +69,6 @@ public class AppView extends AppCompatActivity {
 
     private PreferenceConfiguration prefConfig;
 
-    private final static int START_OR_RESUME_ID = 1;
-    private final static int QUIT_ID = 2;
-    private final static int START_WITH_QUIT = 4;
-    private final static int VIEW_DETAILS_ID = 5;
-    private final static int CREATE_SHORTCUT_ID = 6;
-    private final static int EXPORT_LAUNCHER_FILE_ID = 7;
-    private final static int HIDE_APP_ID = 8;
-    private final static int MOVE_APP_ID = 40;
-    private final static int START_WITH_VDISPLAY = 20;
-    private final static int START_WITH_QUIT_VDISPLAY = 21;
 
     public final static String HIDDEN_APPS_PREF_FILENAME = "HiddenApps";
 
@@ -320,6 +304,8 @@ public class AppView extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_app_view);
+        com.limelight.ui.Keys.corner(this, false, com.limelight.ui.Keys.PLAY, com.limelight.ui.Keys.OPTIONS,
+                com.limelight.ui.Keys.BACK, com.limelight.ui.Keys.TABS);
 
         // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -619,188 +605,66 @@ public class AppView extends AppCompatActivity {
         }
     }
 
-    @Override
-    public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
-        super.onCreateContextMenu(menu, v, menuInfo);
-
-        AdapterContextMenuInfo info = (AdapterContextMenuInfo) menuInfo;
-        AppObject selectedApp = (AppObject) appGridAdapter.getItem(info.position);
-
-        menu.setHeaderTitle(selectedApp.app.getAppName());
-
-        // One way to start: the virtual display setting decides which screen, as for a plain tap
-        if (lastRunningAppId != 0) {
-            if (lastRunningAppId == selectedApp.app.getAppId()) {
-                menu.add(Menu.NONE, START_OR_RESUME_ID, 1, getResources().getString(R.string.applist_menu_resume));
-                menu.add(Menu.NONE, QUIT_ID, 2, getResources().getString(R.string.applist_menu_quit));
-            } else {
-                menu.add(Menu.NONE, prefConfig.useVirtualDisplay ? START_WITH_QUIT_VDISPLAY : START_WITH_QUIT,
-                        1, getResources().getString(R.string.applist_menu_quit_and_start));
-            }
+    /** The options of one game. */
+    private void options(AppObject app) {
+        java.util.List<com.limelight.ui.GameDialog.Option> options = new java.util.ArrayList<>();
+        boolean running = lastRunningAppId != 0 && lastRunningAppId == app.app.getAppId();
+        // Another game running: starting asks first, as for a plain press
+        options.add(new com.limelight.ui.GameDialog.Option(
+                getString(running ? R.string.game_resume : R.string.game_play), () -> launch(app, null)));
+        if (running) {
+            options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.game_close), () -> quit(app)));
         }
-
         boolean other = com.limelight.utils.AppKind.isOther(this, computer.uuid,
-                selectedApp.app.getAppUUID(), selectedApp.app.getAppName());
-        menu.add(Menu.NONE, MOVE_APP_ID, 3, getResources().getString(
-                other ? R.string.move_to_games : R.string.move_to_others));
-
+                app.app.getAppUUID(), app.app.getAppName());
+        options.add(new com.limelight.ui.GameDialog.Option(
+                getString(other ? R.string.move_to_games : R.string.move_to_others),
+                () -> moveEntries(java.util.Collections.singletonList(app.app), !other)));
         // Kept only to bring back what was hidden before
-        if (selectedApp.isHidden) {
-            MenuItem hideAppItem = menu.add(Menu.NONE, HIDE_APP_ID, 3, getResources().getString(R.string.applist_menu_hide_app));
-            hideAppItem.setCheckable(true);
-            hideAppItem.setChecked(selectedApp.isHidden);
-        }
-
-        menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Only add an option to create shortcut if box art is loaded
-            // and when we're in grid-mode (not list-mode).
-            ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
-            if (appImageView != null) {
-                // We have a grid ImageView, so we must be in grid-mode
-                BitmapDrawable drawable = (BitmapDrawable)appImageView.getDrawable();
-                if (drawable != null && drawable.getBitmap() != null) {
-                    // We have a bitmap loaded too
-                    menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 5, getResources().getString(R.string.applist_menu_scut));
-                }
-            }
-        }
-
-        if (!other) {
-            menu.add(Menu.NONE, EXPORT_LAUNCHER_FILE_ID, 6, getResources().getString(R.string.applist_menu_export_launcher));
-        }
-    }
-
-    @Override
-    public void onContextMenuClosed(Menu menu) {
-    }
-
-    @Override
-    public boolean onContextItemSelected(MenuItem item) {
-        AdapterContextMenuInfo info = (AdapterContextMenuInfo) item.getMenuInfo();
-        final AppObject app = (AppObject) appGridAdapter.getItem(info.position);
-        int itemId = item.getItemId();
-        switch (itemId) {
-            case START_WITH_QUIT:
-            case START_WITH_QUIT_VDISPLAY: {
-                boolean withVDiaplay = itemId == START_WITH_QUIT_VDISPLAY;
-                if (withVDiaplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
-                    UiHelper.displayVdisplayConfirmationDialog(
-                        AppView.this,
-                        computer,
-                        () -> UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
-                            @Override
-                            public void run() {
-                                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true);
-                            }
-                        }, null),
-                        null
-                    );
-                } else {
-                    // Display a confirmation dialog first
-                    UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
-                        @Override
-                        public void run() {
-                            ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, withVDiaplay);
-                        }
-                    }, null);
-                }
-                return true;
-            }
-
-            case START_OR_RESUME_ID:
-            case START_WITH_VDISPLAY: {
-                boolean withVDiaplay = itemId == START_WITH_VDISPLAY;
-                if (withVDiaplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
-                    UiHelper.displayVdisplayConfirmationDialog(
-                            AppView.this,
-                            computer,
-                            () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
-                            null
-                    );
-                } else {
-                    // Resume is the same as start for us
-                    ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, withVDiaplay);
-                }
-                return true;
-            }
-
-            case QUIT_ID: {
-                // Display a confirmation dialog first
-                UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
-                    @Override
-                    public void run() {
-                        suspendGridUpdates = true;
-                        ServerHelper.doQuit(AppView.this, computer,
-                                app.app, managerBinder, new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        // Trigger a poll immediately
-                                        suspendGridUpdates = false;
-                                        if (poller != null) {
-                                            poller.pollNow();
-                                        }
-                                    }
-                                });
-                    }
-                }, null);
-                return true;
-            }
-
-            case VIEW_DETAILS_ID: {
-                Dialog.displayDialog(AppView.this, getResources().getString(R.string.title_details), app.app.toString(), false);
-                return true;
-            }
-
-            case HIDE_APP_ID: {
-                if (item.isChecked()) {
-                    // Transitioning hidden to shown
-                    hiddenAppIds.remove(app.app.getAppId());
-                } else {
-                    // Transitioning shown to hidden
-                    hiddenAppIds.add(app.app.getAppId());
-                }
+        if (app.isHidden) {
+            options.add(new com.limelight.ui.GameDialog.Option(
+                    "\u2713 " + getString(R.string.applist_menu_hide_app), () -> {
+                hiddenAppIds.remove(app.app.getAppId());
                 updateHiddenApps(false);
-                return true;
-            }
+            }));
+        }
+        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.applist_menu_details),
+                () -> Dialog.displayDialog(AppView.this, getResources().getString(R.string.title_details),
+                        app.app.toString(), false)));
+        if (!other) {
+            options.add(new com.limelight.ui.GameDialog.Option(
+                    getString(R.string.applist_menu_export_launcher), () -> export(app)));
+        }
+        com.limelight.ui.GameDialog.show(this, uuidString, app.app.getAppName(), app.app.getAppId(),
+                running, options);
+    }
 
-            case MOVE_APP_ID: {
-                boolean other = com.limelight.utils.AppKind.isOther(this, computer.uuid,
-                        app.app.getAppUUID(), app.app.getAppName());
-                moveEntries(java.util.Collections.singletonList(app.app), !other);
-                return true;
-            }
-
-            case CREATE_SHORTCUT_ID: {
-                ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
-                Bitmap appBits = ((BitmapDrawable) appImageView.getDrawable()).getBitmap();
-                if (!shortcutHelper.createPinnedGameShortcut(computer, app.app, appBits)) {
-                    Toast.makeText(AppView.this, getResources().getString(R.string.unable_to_pin_shortcut), Toast.LENGTH_LONG).show();
+    private void quit(AppObject app) {
+        // Display a confirmation dialog first
+        UiHelper.displayQuitConfirmationDialog(this, () -> {
+            suspendGridUpdates = true;
+            ServerHelper.doQuit(AppView.this, computer, app.app, managerBinder, () -> {
+                // Trigger a poll immediately
+                suspendGridUpdates = false;
+                if (poller != null) {
+                    poller.pollNow();
                 }
-                return true;
-            }
+            });
+        }, null);
+    }
 
-            case EXPORT_LAUNCHER_FILE_ID: {
-                if (app.app.getAppUUID() == null || (app.app.getAppUUID() != null && app.app.getAppUUID().isEmpty())) {
-                    UiHelper.displayConfirmationDialog(
-                            AppView.this,
-                            getResources().getString(R.string.title_export_sunshine_launcher_file),
-                            getResources().getString(R.string.message_export_sunshine_launcher_file),
-                            getResources().getString(R.string.proceed),
-                            getResources().getString(R.string.cancel),
-                            () -> shortcutHelper.exportLauncherFile(computer, app.app),
-                            null
-                    );
-                } else {
-                    shortcutHelper.exportLauncherFile(computer, app.app);
-                }
-                return true;
-            }
-
-            default: {
-                return super.onContextItemSelected(item);
-            }
+    private void export(AppObject app) {
+        if (app.app.getAppUUID() == null || app.app.getAppUUID().isEmpty()) {
+            UiHelper.displayConfirmationDialog(
+                    AppView.this,
+                    getResources().getString(R.string.title_export_sunshine_launcher_file),
+                    getResources().getString(R.string.message_export_sunshine_launcher_file),
+                    getResources().getString(R.string.proceed),
+                    getResources().getString(R.string.cancel),
+                    () -> shortcutHelper.exportLauncherFile(computer, app.app),
+                    null);
+        } else {
+            shortcutHelper.exportLauncherFile(computer, app.app);
         }
     }
 
@@ -939,7 +803,7 @@ public class AppView extends AppCompatActivity {
         }
         container.removeAllViews();
         container.addView(new com.limelight.ui.GameRow(this, appGridAdapter, uuidString, computerName,
-                findViewById(R.id.backdrop), this::launch));
+                findViewById(R.id.backdrop), this::launch, this::options));
         // The PC's name is under the games now
         findViewById(R.id.appListText).setAlpha(0f);
     }

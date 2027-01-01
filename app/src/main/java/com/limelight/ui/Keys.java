@@ -1,0 +1,173 @@
+package com.limelight.ui;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.preference.PreferenceManager;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import com.limelight.R;
+
+/**
+ * The discreet reminder of what the buttons do. Only the drawings change with the chosen style:
+ * the buttons are told apart by their place on the gamepad, not by what is printed on them.
+ */
+public final class Keys extends View {
+    public static final String PREF = "key_glyphs";
+    /** Bottom button, left button, right button, the two shoulders. */
+    private static final int BOTTOM = 0, LEFT = 1, RIGHT = 2, SHOULDERS = 3;
+    private static final String TAG = "keys";
+
+    public static final int[] SELECT = {BOTTOM, R.string.keys_select};
+    public static final int[] PLAY = {BOTTOM, R.string.keys_play};
+    public static final int[] OPTIONS = {LEFT, R.string.keys_options};
+    public static final int[] BACK = {RIGHT, R.string.keys_back};
+    public static final int[] CANCEL = {RIGHT, R.string.keys_cancel};
+    public static final int[] TABS = {SHOULDERS, R.string.keys_tabs};
+
+    private final int[][] items;
+    private final float unit;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private Keys(Context context, int[][] items) {
+        super(context);
+        this.items = items;
+        android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        unit = Math.min(metrics.widthPixels / 1920f, metrics.heightPixels / 1080f);
+        setTag(TAG);
+    }
+
+    public static Keys bar(Context context, int[]... items) {
+        return new Keys(context, items);
+    }
+
+    /** At the bottom left of a screen; the content makes room for it when asked to. */
+    public static void corner(Activity activity, boolean makeRoom, int[]... items) {
+        add(activity.findViewById(android.R.id.content), makeRoom, items);
+    }
+
+    /** At the bottom left of a window already shown. */
+    public static <T extends Dialog> T on(T dialog) {
+        if (dialog != null && dialog.getWindow() != null) {
+            // A full screen window has its own empty bottom: making room would leave a bare strip
+            boolean full = dialog.getWindow().getAttributes().height == ViewGroup.LayoutParams.MATCH_PARENT;
+            add(dialog.getWindow().getDecorView().findViewById(android.R.id.content), !full,
+                    new int[][]{SELECT, BACK});
+        }
+        return dialog;
+    }
+
+    private static void add(View content, boolean makeRoom, int[][] items) {
+        if (!(content instanceof FrameLayout) || content.findViewWithTag(TAG) != null) {
+            return;
+        }
+        FrameLayout frame = (FrameLayout) content;
+        Keys keys = new Keys(frame.getContext(), items);
+        if (makeRoom && frame.getChildCount() > 0) {
+            View under = frame.getChildAt(0);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) under.getLayoutParams();
+            params.bottomMargin += keys.high() + keys.px(16);
+            under.setLayoutParams(params);
+        }
+        FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
+        place.leftMargin = keys.px(48);
+        place.bottomMargin = keys.px(12);
+        frame.addView(keys, place);
+    }
+
+    private int px(float value) {
+        return Math.round(value * unit);
+    }
+
+    private int high() {
+        return px(48);
+    }
+
+    private String style() {
+        return PreferenceManager.getDefaultSharedPreferences(getContext()).getString(PREF, "xbox");
+    }
+
+    /** What is printed in a button, null for the PlayStation shapes. */
+    static String letter(String style, int key) {
+        if (key == SHOULDERS) {
+            return "switch".equals(style) ? "L R" : "L1 R1";
+        }
+        if ("ps".equals(style)) {
+            return null;
+        }
+        return ("switch".equals(style) ? new String[]{"B", "Y", "A"} : new String[]{"A", "X", "B"})[key];
+    }
+
+    private float glyphWidth(int key) {
+        if (key != SHOULDERS) {
+            return 40 * unit;
+        }
+        paint.setTextSize(20 * unit);
+        paint.setTypeface(Typeface.DEFAULT_BOLD);
+        return paint.measureText(letter(style(), key)) + 24 * unit;
+    }
+
+    private float words(int id) {
+        paint.setTextSize(24 * unit);
+        paint.setTypeface(Typeface.DEFAULT);
+        return paint.measureText(getContext().getString(id));
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        float width = 0;
+        for (int[] item : items) {
+            width += glyphWidth(item[0]) + 10 * unit + words(item[1]) + 34 * unit;
+        }
+        setMeasuredDimension(resolveSize((int) Math.ceil(width), widthSpec), high());
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        String style = style();
+        float x = 0;
+        float middle = getHeight() / 2f;
+        for (int[] item : items) {
+            float wide = glyphWidth(item[0]);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0x33FFFFFF);
+            canvas.drawRoundRect(x, middle - 20 * unit, x + wide, middle + 20 * unit,
+                    20 * unit, 20 * unit, paint);
+            paint.setColor(0xFFE8E4EF);
+            String letter = letter(style, item[0]);
+            float centre = x + wide / 2;
+            if (letter != null) {
+                paint.setTextSize((item[0] == SHOULDERS ? 20 : 24) * unit);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);
+                paint.setTextAlign(Paint.Align.CENTER);
+                canvas.drawText(letter, centre, middle - (paint.ascent() + paint.descent()) / 2, paint);
+                paint.setTextAlign(Paint.Align.LEFT);
+            } else {
+                float half = 8 * unit;
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(3 * unit);
+                if (item[0] == BOTTOM) {
+                    canvas.drawLine(centre - half, middle - half, centre + half, middle + half, paint);
+                    canvas.drawLine(centre - half, middle + half, centre + half, middle - half, paint);
+                } else if (item[0] == LEFT) {
+                    canvas.drawRect(centre - half, middle - half, centre + half, middle + half, paint);
+                } else {
+                    canvas.drawCircle(centre, middle, 9 * unit, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+            }
+            x += wide + 10 * unit;
+            paint.setColor(0xFFA9A1B8);
+            float text = words(item[1]);
+            canvas.drawText(getContext().getString(item[1]), x,
+                    middle - (paint.ascent() + paint.descent()) / 2, paint);
+            x += text + 34 * unit;
+        }
+    }
+}

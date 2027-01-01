@@ -119,6 +119,8 @@ public class StreamSettings extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_stream_settings);
+        com.limelight.ui.Keys.corner(this, true, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK,
+                com.limelight.ui.Keys.TABS);
 
 //        UiHelper.notifyNewRootView(this);
     }
@@ -837,12 +839,12 @@ public class StreamSettings extends AppCompatActivity {
                     if (prefs.getString(LauncherFileSync.PREF_FOLDER, null) == null) {
                         pickExportFolder();
                     } else {
-                        new AlertDialog.Builder(preference.getContext())
+                        com.limelight.ui.Keys.on(new AlertDialog.Builder(preference.getContext())
                                 .setTitle(R.string.title_auto_export_folder)
                                 .setPositiveButton(R.string.auto_export_change, (d, w) -> pickExportFolder())
                                 .setNegativeButton(R.string.auto_export_disable, (d, w) ->
                                         prefs.edit().remove(LauncherFileSync.PREF_FOLDER).apply())
-                                .show();
+                                .show());
                     }
                     return true;
                 });
@@ -1197,7 +1199,7 @@ public class StreamSettings extends AppCompatActivity {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(preference.getContext());
             String current = store != null ? store.getString(BuiltinGamepad.PREF, BuiltinGamepad.AUTO)
                     : prefs.getString(BuiltinGamepad.PREF, BuiltinGamepad.AUTO);
-            new AlertDialog.Builder(preference.getContext())
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(preference.getContext())
                     .setTitle(R.string.title_builtin_gamepad)
                     .setSingleChoiceItems(labels.toArray(new String[0]), values.indexOf(current), (d, which) -> {
                         if (store != null) {
@@ -1207,7 +1209,7 @@ public class StreamSettings extends AppCompatActivity {
                         }
                         d.dismiss();
                     })
-                    .show();
+                    .show());
         }
 
         private static final int REQUEST_VPN_FILE = 4202;
@@ -1231,7 +1233,7 @@ public class StreamSettings extends AppCompatActivity {
             }
             java.util.List<String> lines = new java.util.ArrayList<>(names);
             lines.add(getString(R.string.vpn_add));
-            new AlertDialog.Builder(context)
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(context)
                     .setTitle(R.string.title_app_vpn_tunnels)
                     .setItems(lines.toArray(new String[0]), (d, which) -> {
                         if (which == names.size()) {
@@ -1239,16 +1241,16 @@ public class StreamSettings extends AppCompatActivity {
                             return;
                         }
                         String name = names.get(which);
-                        new AlertDialog.Builder(context)
+                        com.limelight.ui.Keys.on(new AlertDialog.Builder(context)
                                 .setTitle(name)
                                 .setPositiveButton(R.string.vpn_delete, (d2, w) -> {
                                     Vpn.delete(context, name);
                                     showVpnNames();
                                 })
                                 .setNegativeButton(android.R.string.cancel, null)
-                                .show();
+                                .show());
                     })
-                    .show();
+                    .show());
         }
 
         private void pickPcVpn(Preference entry) {
@@ -1258,7 +1260,7 @@ public class StreamSettings extends AppCompatActivity {
             lines.addAll(Vpn.names(context));
             String current = com.limelight.utils.StreamMode.vpnName(context);
             int checked = current == null ? 0 : lines.indexOf(current);
-            new AlertDialog.Builder(context)
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(context)
                     .setTitle(R.string.title_pc_vpn)
                     .setSingleChoiceItems(lines.toArray(new String[0]), checked, (d, which) -> {
                         com.limelight.utils.StreamMode.setVpnName(context, which == 0 ? "" : lines.get(which));
@@ -1270,7 +1272,7 @@ public class StreamSettings extends AppCompatActivity {
                             startActivityForResult(consent, REQUEST_VPN_CONSENT);
                         }
                     })
-                    .show();
+                    .show());
         }
 
         private void showPcVpn(Preference entry) {
@@ -1279,7 +1281,7 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         private void pickVpnProtocol() {
-            new AlertDialog.Builder(requireContext())
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.vpn_protocol)
                     .setItems(new String[]{"WireGuard", Vpn.TAILSCALE}, (d, which) -> {
                         if (which == 0) {
@@ -1288,7 +1290,7 @@ public class StreamSettings extends AppCompatActivity {
                             addTailscale();
                         }
                     })
-                    .show();
+                    .show());
         }
 
         /** Nothing to import: the Tailscale application is already set up on the console and the PC. */
@@ -1296,12 +1298,12 @@ public class StreamSettings extends AppCompatActivity {
             try {
                 Vpn.addTailscale(requireContext());
                 showVpnNames();
-                new AlertDialog.Builder(requireContext())
+                com.limelight.ui.Keys.on(new AlertDialog.Builder(requireContext())
                         .setTitle(Vpn.TAILSCALE)
                         .setMessage(Vpn.tailscaleInstalled(requireContext())
                                 ? R.string.tailscale_added : R.string.tailscale_missing)
                         .setPositiveButton(android.R.string.ok, null)
-                        .show();
+                        .show());
             } catch (java.io.IOException e) {
                 Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -1310,7 +1312,7 @@ public class StreamSettings extends AppCompatActivity {
         private void nameVpn() {
             android.widget.EditText input = new android.widget.EditText(requireContext());
             input.setSingleLine();
-            new AlertDialog.Builder(requireContext())
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.vpn_name)
                     .setView(input)
                     .setPositiveButton(R.string.vpn_choose_file, (d, w) -> {
@@ -1324,7 +1326,7 @@ public class StreamSettings extends AppCompatActivity {
                         startActivityForResult(intent, REQUEST_VPN_FILE);
                     })
                     .setNegativeButton(android.R.string.cancel, null)
-                    .show();
+                    .show());
         }
 
         private void importVpn(Uri uri) {
@@ -1342,7 +1344,7 @@ public class StreamSettings extends AppCompatActivity {
 
         private void showJournal(Context context) {
             String log = com.limelight.utils.Journal.read(20000);
-            new AlertDialog.Builder(context)
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(context)
                     .setTitle("Journal")
                     .setMessage(log)
                     .setPositiveButton(R.string.journal_share, (d, w) -> startActivity(Intent.createChooser(
@@ -1352,7 +1354,7 @@ public class StreamSettings extends AppCompatActivity {
                             ((android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE))
                                     .setPrimaryClip(android.content.ClipData.newPlainText("Journal", log)))
                     .setNegativeButton(R.string.journal_clear, (d, w) -> com.limelight.utils.Journal.clear())
-                    .show();
+                    .show());
         }
 
         private void pickExportFolder() {
@@ -1435,6 +1437,13 @@ public class StreamSettings extends AppCompatActivity {
                 dialogFragment.setTargetFragment(this, 0);
                 dialogFragment.show(getFragmentManager(), null);
             } else super.onDisplayPreferenceDialog(preference);
+            // The lists open their own window: the buttons go into it once it is up
+            getFragmentManager().executePendingTransactions();
+            for (androidx.fragment.app.Fragment shown : getFragmentManager().getFragments()) {
+                if (shown instanceof DialogFragment) {
+                    com.limelight.ui.Keys.on(((DialogFragment) shown).getDialog());
+                }
+            }
         }
 
         private File getJsonContent(Context context,File file){

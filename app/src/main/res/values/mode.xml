@@ -63,7 +63,7 @@
     <string name="wallpaper_plain">Plain dark</string>
     <string name="wallpaper_picture">One of my pictures…</string>
     <string name="wallpaper_failed">This picture could not be read</string>
-    <string name="pads_help">A: enable or disable    ◀ ▶: player number</string>
+    <string name="pads_help">◀ ▶: player number</string>
     <string name="pads_settings_title">For AYN: Gamepad settings</string>
     <string name="pads_cut_tv">For AYN: Turn off the console’s gamepad when the TV is plugged in (HDMI)</string>
     <string name="pads_cut_pad">For AYN: Also turn it off as soon as a gamepad is connected, without TV</string>

@@ -194,7 +194,7 @@ public class SeekBarPreference extends Preference
     public void showDialog() {
         AlertDialog dialog = getDialog();
         updateSeekbar();
-        dialog.show();
+        dialog.show(); com.limelight.ui.Keys.on(dialog);
     }
 
     @Override

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys_select">Elegir</string>
+    <string name="keys_play">Jugar</string>
+    <string name="keys_options">Opciones</string>
+    <string name="keys_back">Atrás</string>
+    <string name="keys_cancel">Cancelar</string>
+    <string name="keys_tabs">Pestañas</string>
+    <string name="keys_style">Botones mostrados</string>
+    <string name="keys_style_summary">Solo cambia el dibujo, los botones hacen lo mismo.</string>
+    <string name="game_play">Jugar</string>
+    <string name="game_resume">Reanudar el juego</string>
+    <string name="game_close">Cerrar el juego</string>
+</resources>

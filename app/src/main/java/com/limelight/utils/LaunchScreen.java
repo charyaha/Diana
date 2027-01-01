@@ -181,6 +181,9 @@ public final class LaunchScreen {
         column.addView(players, below(10));
 
 
+        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+        corner.setMargins(px(48), 0, 0, px(24));
+        root.addView(com.limelight.ui.Keys.bar(activity, com.limelight.ui.Keys.CANCEL), corner);
         dialog.setContentView(root, new ViewGroup.LayoutParams(-1, -1));
         dialog.setCancelable(true);
         dialog.setCanceledOnTouchOutside(false);

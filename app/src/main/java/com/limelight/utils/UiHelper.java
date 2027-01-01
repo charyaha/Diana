@@ -273,7 +273,7 @@ public class UiHelper {
             builder.setNegativeButton(btnNoText, dialogClickListener);
         }
         AlertDialog dialog = builder.create();
-        dialog.show();
+        dialog.show(); com.limelight.ui.Keys.on(dialog);
         ((TextView)dialog.findViewById(android.R.id.message)).setMovementMethod(LinkMovementMethod.getInstance());
     }
 

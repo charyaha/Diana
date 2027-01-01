@@ -131,7 +131,7 @@
     <string name="wallpaper_plain">Scuro uniforme</string>
     <string name="wallpaper_picture">Una delle mie immagini…</string>
     <string name="wallpaper_failed">Impossibile leggere questa immagine</string>
-    <string name="pads_help">A: attiva o disattiva    ◀ ▶: numero giocatore</string>
+    <string name="pads_help">◀ ▶: numero giocatore</string>
     <string name="pads_settings_title">Per AYN: Impostazioni dei controller</string>
     <string name="pads_cut_tv">Per AYN: Disattiva il controller della console quando il televisore è collegato (HDMI)</string>
     <string name="pads_cut_pad">Per AYN: Disattivalo anche appena si collega un controller, senza televisore</string>

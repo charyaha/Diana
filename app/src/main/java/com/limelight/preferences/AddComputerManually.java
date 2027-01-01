@@ -323,6 +323,7 @@ public class AddComputerManually extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_add_computer_manually);
+        com.limelight.ui.Keys.corner(this, true, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK);
 
         UiHelper.notifyNewRootView(this);
 
@@ -388,7 +389,7 @@ public class AddComputerManually extends AppCompatActivity {
             builder.setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss());
 
             AlertDialog dialog = builder.create();
-            dialog.show();
+            dialog.show(); com.limelight.ui.Keys.on(dialog);
         }
     }
 

@@ -148,6 +148,7 @@ public class PcView extends AppCompatActivity {
 
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
+        com.limelight.ui.Keys.corner(this, false, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.OPTIONS);
 
         UiHelper.notifyNewRootView(this);
 
@@ -435,7 +436,18 @@ public class PcView extends AppCompatActivity {
                 break;
         }
 
-        menu.setHeaderTitle(headerTitle);
+        // The system's menu has no room for the buttons but under its title
+        android.widget.LinearLayout header = new android.widget.LinearLayout(this);
+        header.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int side = Math.round(20 * getResources().getDisplayMetrics().density);
+        header.setPadding(side, side * 3 / 4, side, side / 4);
+        android.widget.TextView name = new android.widget.TextView(this);
+        name.setText(headerTitle);
+        name.setTextSize(18);
+        name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        header.addView(name);
+        header.addView(com.limelight.ui.Keys.bar(this, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK));
+        menu.setHeaderView(header);
 
         // Inflate the context menu
         if (computer.details.state == ComputerDetails.State.OFFLINE ||
@@ -617,7 +629,7 @@ public class PcView extends AppCompatActivity {
 
         dialogBuilder.setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss());
         AlertDialog dialog = dialogBuilder.create();
-        dialog.show();
+        dialog.show(); com.limelight.ui.Keys.on(dialog);
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String pin = otpInput.getText().toString();
@@ -1016,6 +1028,7 @@ public class PcView extends AppCompatActivity {
         }
         setup = new com.limelight.ui.SetupWizard(this, first);
         setup.show();
+        com.limelight.ui.Keys.on(setup);
     }
 
     /** With no paired PC, the assistant comes up on its own. */
@@ -1085,7 +1098,7 @@ public class PcView extends AppCompatActivity {
         int current = java.util.Arrays.asList(values).indexOf(androidx.preference.PreferenceManager
                 .getDefaultSharedPreferences(this)
                 .getString(com.limelight.ui.DianaSky.PREF, com.limelight.ui.DianaSky.AUTO));
-        new android.app.AlertDialog.Builder(this)
+        com.limelight.ui.Keys.on(new android.app.AlertDialog.Builder(this)
                 .setTitle(R.string.wallpaper_change)
                 .setSingleChoiceItems(names, current, (dialog, which) -> {
                     dialog.dismiss();
@@ -1102,7 +1115,7 @@ public class PcView extends AppCompatActivity {
                         setWallpaper(values[which]);
                     }
                 })
-                .show();
+                .show());
     }
 
     private void setWallpaper(String value) {

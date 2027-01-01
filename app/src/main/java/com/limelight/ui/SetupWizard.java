@@ -399,7 +399,7 @@ public final class SetupWizard extends Dialog {
         EditText input = new EditText(activity);
         input.setSingleLine();
         input.setHint(hint);
-        new AlertDialog.Builder(activity)
+        com.limelight.ui.Keys.on(new AlertDialog.Builder(activity)
                 .setTitle(heading)
                 .setView(input)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -411,7 +411,7 @@ public final class SetupWizard extends Dialog {
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show());
     }
 
     private void askAddress() {

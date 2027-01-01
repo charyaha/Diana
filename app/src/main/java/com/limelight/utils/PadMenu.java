@@ -76,7 +76,7 @@ public final class PadMenu {
 
         ScrollView scroll = new ScrollView(themed);
         scroll.addView(column);
-        AlertDialog dialog = new AlertDialog.Builder(themed)
+        AlertDialog dialog = com.limelight.ui.Keys.on(new AlertDialog.Builder(themed)
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)
                 .setNeutralButton(R.string.where_auto, null)
@@ -84,7 +84,7 @@ public final class PadMenu {
                     input.unregisterInputDeviceListener(listener);
                     onChange.run();
                 })
-                .show();
+                .show());
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg);
         }
@@ -157,10 +157,10 @@ public final class PadMenu {
 
         ScrollView scroll = new ScrollView(themed);
         scroll.addView(column);
-        AlertDialog dialog = new AlertDialog.Builder(themed)
+        AlertDialog dialog = com.limelight.ui.Keys.on(new AlertDialog.Builder(themed)
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)
-                .show();
+                .show());
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg);
         }

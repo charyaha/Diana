@@ -131,7 +131,7 @@
     <string name="wallpaper_plain">Oscuro liso</string>
     <string name="wallpaper_picture">Una de mis imágenes…</string>
     <string name="wallpaper_failed">No se pudo leer esta imagen</string>
-    <string name="pads_help">A: activar o desactivar    ◀ ▶: número de jugador</string>
+    <string name="pads_help">◀ ▶: número de jugador</string>
     <string name="pads_settings_title">Para AYN: Ajustes de los mandos</string>
     <string name="pads_cut_tv">Para AYN: Desactivar el mando de la consola cuando el televisor está conectado (HDMI)</string>
     <string name="pads_cut_pad">Para AYN: Desactivarlo también en cuanto se conecte un mando, sin televisor</string>

@@ -131,7 +131,7 @@
     <string name="wallpaper_plain">Einfarbig dunkel</string>
     <string name="wallpaper_picture">Eines meiner Bilder…</string>
     <string name="wallpaper_failed">Dieses Bild konnte nicht gelesen werden</string>
-    <string name="pads_help">A: aktivieren oder deaktivieren    ◀ ▶: Spielernummer</string>
+    <string name="pads_help">◀ ▶: Spielernummer</string>
     <string name="pads_settings_title">Für AYN: Controller-Einstellungen</string>
     <string name="pads_cut_tv">Für AYN: Controller der Konsole abschalten, wenn der Fernseher angeschlossen ist (HDMI)</string>
     <string name="pads_cut_pad">Für AYN: Auch abschalten, sobald ein Controller verbunden ist, ohne Fernseher</string>

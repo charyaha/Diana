@@ -410,14 +410,14 @@ public final class StreamMode {
 
         column.addView(margin);
 
-        AlertDialog dialog = new AlertDialog.Builder(themed)
+        AlertDialog dialog = com.limelight.ui.Keys.on(new AlertDialog.Builder(themed)
                 .setView(column)
                 .setPositiveButton(android.R.string.ok, (d, which) -> {
                     chosenShare.accept(30 + shareBar.getProgress() * 5);
                     chosen.accept(bar.getProgress() * RATE_STEP);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show());
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg);
         }
@@ -463,10 +463,10 @@ public final class StreamMode {
 
         ScrollView scroll = new ScrollView(themed);
         scroll.addView(column);
-        AlertDialog dialog = new AlertDialog.Builder(themed)
+        AlertDialog dialog = com.limelight.ui.Keys.on(new AlertDialog.Builder(themed)
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)
-                .show();
+                .show());
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg);
         }

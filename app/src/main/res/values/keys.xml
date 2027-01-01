@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys_select">Select</string>
+    <string name="keys_play">Play</string>
+    <string name="keys_options">Options</string>
+    <string name="keys_back">Back</string>
+    <string name="keys_cancel">Cancel</string>
+    <string name="keys_tabs">Tabs</string>
+    <string name="keys_style">Buttons shown</string>
+    <string name="keys_style_summary">Only the drawings change, the buttons do the same thing.</string>
+    <string name="game_play">Play</string>
+    <string name="game_resume">Resume game</string>
+    <string name="game_close">Close game</string>
+    <string-array name="keys_style_names" translatable="false">
+        <item>Xbox</item>
+        <item>PS5</item>
+        <item>Switch</item>
+    </string-array>
+    <string-array name="keys_style_values" translatable="false">
+        <item>xbox</item>
+        <item>ps</item>
+        <item>switch</item>
+    </string-array>
+</resources>

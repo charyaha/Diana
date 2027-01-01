@@ -86,6 +86,8 @@ public final class RunningDialog {
         row.addView(close, weighted(3, 26));
         panel.addView(row, sized(-1, px(96), 44));
 
+        panel.addView(Keys.bar(activity, Keys.SELECT, Keys.BACK), sized(-2, -2, 24));
+
         dialog.setContentView(panel);
         Window window = dialog.getWindow();
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

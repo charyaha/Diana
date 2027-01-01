@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keys_select">Choisir</string>
+    <string name="keys_play">Jouer</string>
+    <string name="keys_options">Options</string>
+    <string name="keys_back">Retour</string>
+    <string name="keys_cancel">Annuler</string>
+    <string name="keys_tabs">Onglets</string>
+    <string name="keys_style">Touches affichées</string>
+    <string name="keys_style_summary">Seul le dessin change, les boutons font la même chose.</string>
+    <string name="game_play">Jouer</string>
+    <string name="game_resume">Reprendre le jeu</string>
+    <string name="game_close">Fermer le jeu</string>
+</resources>

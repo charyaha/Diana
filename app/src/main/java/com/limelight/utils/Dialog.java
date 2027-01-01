@@ -106,7 +106,7 @@ public class Dialog implements Runnable {
 
         synchronized (rundownDialogs) {
             rundownDialogs.add(this);
-            alert.show();
+            alert.show(); com.limelight.ui.Keys.on(alert);
         }
     }
 

@@ -63,13 +63,13 @@ public final class VpnMenu {
         if (!set.isEmpty()) {
             dialog.setNeutralButton(R.string.vpn_delete, (d, w) -> delete(activity, uuid, set));
         }
-        dialog.show();
+        com.limelight.ui.Keys.on(dialog.show());
     }
 
     private static void add(Activity activity, String uuid) {
         String[] kinds = {activity.getString(R.string.vpn_add_wireguard),
                 activity.getString(R.string.vpn_add_tailscale)};
-        new AlertDialog.Builder(activity)
+        com.limelight.ui.Keys.on(new AlertDialog.Builder(activity)
                 .setTitle(R.string.pcvpn_add)
                 .setItems(kinds, (d, which) -> {
                     if (which == 0) {
@@ -81,7 +81,7 @@ public final class VpnMenu {
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show());
     }
 
     private static void askAddress(Activity activity, String uuid) {
@@ -89,14 +89,14 @@ public final class VpnMenu {
         field.setSingleLine(true);
         field.setHint("100.64.0.1");
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        new AlertDialog.Builder(activity)
+        com.limelight.ui.Keys.on(new AlertDialog.Builder(activity)
                 .setTitle(R.string.setup_tailscale_title)
                 .setMessage(R.string.setup_tailscale_where)
                 .setView(field)
                 .setPositiveButton(android.R.string.ok,
                         (d, w) -> useTailscale(activity, uuid, field.getText().toString().trim()))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show());
     }
 
     /** Keeps the address with the PC, without trying it: at home Tailscale is off. */
@@ -124,18 +124,18 @@ public final class VpnMenu {
     }
 
     private static void message(Activity activity, String text) {
-        new AlertDialog.Builder(activity)
+        com.limelight.ui.Keys.on(new AlertDialog.Builder(activity)
                 .setTitle(Vpn.TAILSCALE)
                 .setMessage(text)
                 .setPositiveButton(android.R.string.ok, null)
-                .show();
+                .show());
     }
 
     private static void delete(Activity activity, String uuid, List<String> set) {
-        new AlertDialog.Builder(activity)
+        com.limelight.ui.Keys.on(new AlertDialog.Builder(activity)
                 .setTitle(R.string.vpn_delete)
                 .setItems(set.toArray(new String[0]), (d, which) ->
-                        new AlertDialog.Builder(activity)
+                        com.limelight.ui.Keys.on(new AlertDialog.Builder(activity)
                                 .setMessage(activity.getString(R.string.vpn_remove, set.get(which)))
                                 .setPositiveButton(R.string.vpn_delete, (d2, w) -> {
                                     if (Vpn.TAILSCALE.equals(set.get(which))) {
@@ -146,8 +146,8 @@ public final class VpnMenu {
                                     }
                                 })
                                 .setNegativeButton(android.R.string.cancel, null)
-                                .show())
-                .show();
+                                .show()))
+                .show());
     }
 
     public static void pickFile(Activity activity, String uuid) {
