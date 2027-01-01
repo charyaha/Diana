@@ -7,7 +7,7 @@
     <string name="setup_welcome_title">PC-Spiele auf die Konsole streamen</string>
     <string name="setup_welcome_text">Das Spiel läuft auf dem PC; Diana zeigt das Bild und überträgt die Controller.</string>
     <string name="setup_card_pc">Computer</string>
-    <string name="setup_card_pc_text">Sunshine, Apollo oder Vibepollo muss installiert sein (kostenlos). PC an oder im Ruhezustand.</string>
+    <string name="setup_card_pc_text">Vibepollo, Apollo oder Sunshine muss installiert sein (kostenlos). PC an oder im Ruhezustand.</string>
     <string name="setup_card_local">Lokales Netzwerk</string>
     <string name="setup_card_local_text">Konsole und PC im selben Netzwerk. Der PC wird automatisch gefunden.</string>
     <string name="setup_card_away_text">Per VPN: WireGuard oder Tailscale. Optional.</string>
@@ -20,14 +20,14 @@
     <string name="setup_already">bereits gekoppelt</string>
     <string name="setup_adding">Adresse wird gesucht…</string>
     <string name="setup_missing_title">PC nicht in der Liste?</string>
-    <string name="setup_missing_text">• Prüfen, ob Sunshine oder Apollo läuft\n• Netzwerk prüfen (WLAN oder Kabel)\n• Server in der Windows-Firewall zulassen\n\nOder die Adresse eingeben.</string>
+    <string name="setup_missing_text">• Prüfen, ob Vibepollo oder Apollo läuft\n• Netzwerk prüfen (WLAN oder Kabel)\n• Server in der Windows-Firewall zulassen\n\nOder die Adresse eingeben.</string>
     <string name="setup_type_address">Adresse eingeben</string>
     <string name="setup_bad_address">Ungültige Adresse</string>
     <string name="setup_not_found">Unter dieser Adresse antwortet kein PC</string>
     <string name="setup_off">Dieser PC antwortet nicht: einschalten und erneut versuchen</string>
     <string name="setup_pairing_text">Nur einmal pro Computer nötig.</string>
     <string name="setup_waiting">Warten auf den PC…</string>
-    <string name="setup_pair_1">Auf dem PC Sunshine / Apollo öffnen</string>
+    <string name="setup_pair_1">Auf dem PC Vibepollo / Apollo öffnen</string>
     <string name="setup_pair_2">Den Reiter „PIN“ öffnen</string>
     <string name="setup_pair_2_text">Server-Anmeldung, falls gefragt.</string>
     <string name="setup_pair_3">Code eingeben und bestätigen</string>

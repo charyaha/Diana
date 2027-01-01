@@ -54,7 +54,7 @@
     <string name="pair_pc_ingame">Computer is currently in a game. You must close the game before pairing.</string>
     <string name="pair_pairing_title">Pairing</string>
     <string name="pair_pairing_msg">Please enter the following PIN on the target PC:</string>
-    <string name="pair_pairing_help">If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.</string>
+    <string name="pair_pairing_help">If your host PC is running Vibepollo / Apollo, navigate to the Vibepollo / Apollo web UI to enter the PIN.</string>
     <string name="pair_otp_pairing_msg">Pairing, please wait…</string>
     <string name="pair_otp_pairing_help">OTP pairing is only available with Apollo, enter the PIN you just provided on the web UI manually if you\'re using other host software.</string>
     <string name="pair_incorrect_pin">Incorrect PIN or Passphrase</string>
@@ -115,8 +115,7 @@
 
     <!-- General strings -->
     <string name="ip_hint">IP address of host PC</string>
-    <string name="searching_pc">Searching for host PCs on your local network…\n\n
-        Ensure Apollo is running on your host PC.</string>
+    <string name="searching_pc">Looking for PCs on your network…\n\nCheck that Vibepollo or Apollo is running on the PC.</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="lost_connection">Lost connection to PC</string>
@@ -781,7 +780,7 @@
     <string name="category_app_shortcuts">Launcher shortcuts</string>
     <string name="title_app_vpn_tunnels">VPN list</string>
     <string name="connecting_to_pc">Connecting to your PC… (tap to manage it)</string>
-    <string name="summary_auto_export_folder">Keeps one .art file per game in this folder: new ones are added, files of removed games are deleted. A PC can have its own folder, in its ⋯ menu.</string>
+    <string name="summary_auto_export_folder">Keeps one .art file per game in this folder: new ones are added, files of removed games are deleted. A PC can have its own folder, in the gear of its games.</string>
     <string name="auto_export_done">%1$d shortcut(s) updated</string>
     <string name="auto_bitrate_result">Automatic bitrate: %1$.1f Mbps (link: %2$.1f Mbps, cover: %3$d KB)</string>
     <string name="journal_share">Share</string>

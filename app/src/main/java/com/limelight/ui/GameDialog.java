@@ -69,16 +69,6 @@ public final class GameDialog {
     }
 
     private String under;
-    private int start;
-
-    /** A list of a PC's settings, opening on the line just changed. */
-    public static Dialog showSettings(Activity activity, String name, String under, int start,
-                                      List<Option> options) {
-        GameDialog dialog = new GameDialog(activity);
-        dialog.under = under;
-        dialog.start = start;
-        return dialog.build(null, name, 0, null, 0, options);
-    }
 
     /** The choices while a game runs, the first one going back to it. */
     public static Dialog showLeave(Activity activity, String pcUuid, String name, int appId,
@@ -137,10 +127,10 @@ public final class GameDialog {
             side.addView(badge, at(-2, -2, 10));
         }
         TextView first = null;
-        for (int i = 0; i < options.size(); i++) {
-            TextView button = button(options.get(i), dialog);
-            side.addView(button, at(-1, -2, i == 0 ? 24 : 12));
-            if (i == 0 || i == start) {
+        for (Option option : options) {
+            TextView button = button(option, dialog);
+            side.addView(button, at(-1, -2, first == null ? 24 : 12));
+            if (first == null) {
                 first = button;
             }
         }

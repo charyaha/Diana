@@ -25,6 +25,11 @@ final class SettingsTabs {
     private static final int[] TITLES = {R.string.tab_general, R.string.tab_image, R.string.tab_sound,
             R.string.tab_pads, R.string.tab_ingame, R.string.tab_touch_keys, R.string.tab_advanced,
             R.string.tab_vpn, R.string.tab_help};
+    // Video options few people touch
+    private static final Set<String> EXPERT = new HashSet<>(Arrays.asList(
+            "render_mode_list", "parallax_depth", "convergence_ratio", "balance_shift",
+            "pref_low_latency_frame_balance", "checkbox_ultra_low_latency", "checkbox_forceTightThresholds"));
+
     private static final class Entry {
         final Preference preference;
         final PreferenceGroup category;
@@ -42,7 +47,7 @@ final class SettingsTabs {
     private final List<TextView> buttons = new ArrayList<>();
 
     /** To call once everything that must stay hidden is hidden: those never come back. */
-    SettingsTabs(PreferenceGroup screen, boolean advanced) {
+    SettingsTabs(PreferenceGroup screen, boolean pcScreen) {
         for (int i = 0; i < screen.getPreferenceCount(); i++) {
             Preference item = screen.getPreference(i);
             if (item instanceof PreferenceGroup) {
@@ -52,18 +57,10 @@ final class SettingsTabs {
                     continue;
                 }
                 for (int j = 0; j < category.getPreferenceCount(); j++) {
-                    add(category.getPreference(j), category, advanced);
+                    add(category.getPreference(j), category, pcScreen);
                 }
             } else {
-                add(item, null, advanced);
-            }
-        }
-        // A category left with nothing on this screen has no title to show
-        for (int i = 0; i < screen.getPreferenceCount(); i++) {
-            Preference item = screen.getPreference(i);
-            if (item instanceof PreferenceGroup
-                    && entries.stream().noneMatch(entry -> entry.category == item)) {
-                item.setVisible(false);
+                add(item, null, pcScreen);
             }
         }
         for (int tab = GENERAL; tab <= HELP; tab++) {
@@ -76,24 +73,18 @@ final class SettingsTabs {
         }
     }
 
-    private void add(Preference preference, PreferenceGroup category, boolean advanced) {
-        if (!preference.isVisible()) {
-            return;
-        }
-        int tab = tabOf(preference.getKey(), category == null ? null : category.getKey());
-        // Touch, keyboard and the rarely touched options have their own page
-        if (advanced == (tab == TOUCH || tab == ADVANCED)) {
-            entries.add(new Entry(preference, category, tab));
-        } else {
-            preference.setVisible(false);
+    private void add(Preference preference, PreferenceGroup category, boolean pcScreen) {
+        if (preference.isVisible()) {
+            entries.add(new Entry(preference, category, tabOf(preference.getKey(),
+                    category == null ? null : category.getKey(), pcScreen)));
         }
     }
 
     // What a player meets while a game runs or once it is left
     private static final Set<String> IN_GAME = new HashSet<>(Arrays.asList(
-            "checkbox_enable_floating_button", "checkbox_enable_post_stream_toast",
-            "checkbox_full_screen", "checkbox_show_overlay_zoom_toggle_button",
-            "checkbox_remember_zoom_pan", "checkbox_enable_pip", "checkbox_enable_audiofx"));
+            "checkbox_enable_floating_button",
+            "checkbox_enable_post_stream_toast"));
+    // The on-screen keyboard goes with the other ways of typing and touching
     private static final Set<String> KEYBOARD = new HashSet<>(Arrays.asList(
             "seekbar_keyboard_axi_opacity", "onscreen_keyboard_autofit", "seekbar_onscreen_keyboard_height",
             "seekbar_onscreen_keyboard_width", "list_onscreen_keyboard_align_mode",
@@ -104,28 +95,41 @@ final class SettingsTabs {
             "app_update", "app_journal", "app_version", "pref_debug_info", "share_performance_logs",
             "option_view_shared_pref_logs", "option_software_release", "option_follow_update"));
 
-    private static int tabOf(String key, String category) {
+    private static int tabOf(String key, String category, boolean pcScreen) {
         if (SUPPORT.contains(key)) {
             return HELP;
+        }
+        if ("app_pc_vpn".equals(key) || "category_app_vpn".equals(category)) {
+            return VPN;
         }
         if ("category_gamepad_settings".equals(category)) {
             return PADS;
         }
-        if (KEYBOARD.contains(key) || "category_input_settings".equals(category)
-                || "category_onscreen_controls".equals(category)
-                || "category_special_key_layout".equals(category)
-                || "category_virtual_trackpad_settings".equals(category)) {
+        if (KEYBOARD.contains(key)) {
             return TOUCH;
+        }
+        // The application's own screen has few options: the rest goes together
+        if (!pcScreen) {
+            return GENERAL;
         }
         if (IN_GAME.contains(key) || "category_perf_monitor_settings".equals(category)) {
             return IN_GAME_TAB;
         }
-        if ("category_video_settings".equals(category) || "category_advanced_settings".equals(category)
-                || "category_audio".equals(category) || "category_host".equals(category)
-                || "category_clipboard".equals(category) || "category_mode".equals(category)) {
-            return ADVANCED;
+        if ("category_mode".equals(category)) {
+            return IMAGE;
         }
-        return GENERAL;
+        if ("category_video_settings".equals(category)) {
+            return EXPERT.contains(key) ? ADVANCED : IMAGE;
+        }
+        if ("category_audio".equals(category) || "category_host".equals(category)) {
+            return SOUND;
+        }
+        if ("category_input_settings".equals(category) || "category_onscreen_controls".equals(category)
+                || "category_special_key_layout".equals(category)
+                || "category_virtual_trackpad_settings".equals(category)) {
+            return TOUCH;
+        }
+        return ADVANCED;
     }
 
     int count() {

@@ -314,7 +314,9 @@ public class AppView extends AppCompatActivity {
         UiHelper.notifyNewRootView(this);
 
         findViewById(R.id.settingsButton)
-            .setOnClickListener(view -> com.limelight.utils.PcSettings.show(this, uuidString, computerName, this::writeLauncherFiles));
+            .setOnClickListener(view -> startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class)
+                    .putExtra(com.limelight.preferences.StreamSettings.EXTRA_PC_SCREEN, true)
+                    .putExtra("pc_name", computerName)));
 
         // Setup the profiles button
         findViewById(R.id.profilesButton)
@@ -416,6 +418,7 @@ public class AppView extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        writeLauncherFiles();
         com.limelight.utils.Journal.offer(this);
         ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE))
                 .registerInputDeviceListener(padListener, null);
@@ -604,16 +607,6 @@ public class AppView extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (com.limelight.utils.PcSettings.folderPicked(this, requestCode, resultCode, data)) {
-            writeLauncherFiles();
-            return;
-        }
-        if (requestCode == com.limelight.utils.VpnMenu.FILE_REQUEST) {
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                com.limelight.utils.VpnMenu.imported(this, data.getData());
-            }
-            return;
-        }
 
         if (requestCode == ShortcutHelper.REQUEST_CODE_EXPORT_ART_FILE) {
             if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
@@ -731,7 +724,7 @@ public class AppView extends AppCompatActivity {
         });
     }
 
-    /** The folder changed: the files are written from the list already read. */
+    /** The folder may have changed: the files are written from the list already read. */
     private void writeLauncherFiles() {
         if (computer == null || lastRawApplist == null) {
             return;

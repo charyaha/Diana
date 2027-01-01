@@ -12,6 +12,10 @@
             android:key="app_picture"
             android:title="@string/title_picture"
             app:iconSpaceReserved="false" />
+        <Preference
+            android:key="app_pc_folder"
+            android:title="@string/pc_folder"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
 
@@ -273,7 +277,7 @@
         app:initialExpandedChildrenCount="1"
         app:iconSpaceReserved="false">
         <ListPreference
-            android:defaultValue="xbox"
+            android:defaultValue="auto"
             android:entries="@array/keys_style_names"
             android:entryValues="@array/keys_style_values"
             android:key="key_glyphs"
@@ -1049,11 +1053,6 @@
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
-    <Preference
-        android:key="app_advanced"
-        android:title="@string/title_advanced_options"
-        android:summary="@string/summary_advanced_options"
-        app:iconSpaceReserved="false" />
     <Preference
         android:key="app_update"
         android:title="@string/title_app_update"

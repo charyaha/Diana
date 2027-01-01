@@ -7,7 +7,7 @@
     <string name="setup_welcome_title">Streaming des jeux PC sur la console</string>
     <string name="setup_welcome_text">Le jeu s’exécute sur le PC ; Diana affiche l’image et transmet les manettes.</string>
     <string name="setup_card_pc">Ordinateur</string>
-    <string name="setup_card_pc_text">Sunshine, Apollo ou Vibepollo doit être installé (gratuit). PC allumé ou en veille.</string>
+    <string name="setup_card_pc_text">Vibepollo, Apollo ou Sunshine doit être installé (gratuit). PC allumé ou en veille.</string>
     <string name="setup_card_local">Réseau local</string>
     <string name="setup_card_local_text">Console et PC sur le même réseau. Détection automatique du PC.</string>
     <string name="setup_card_away_text">Par VPN : WireGuard ou Tailscale. Facultatif.</string>
@@ -20,14 +20,14 @@
     <string name="setup_already">déjà appairé</string>
     <string name="setup_adding">Recherche de cette adresse…</string>
     <string name="setup_missing_title">PC absent de la liste ?</string>
-    <string name="setup_missing_text">• Vérifier que Sunshine ou Apollo est lancé\n• Vérifier le réseau (Wi-Fi ou câble)\n• Autoriser le serveur dans le pare-feu Windows\n\nOu saisir son adresse.</string>
+    <string name="setup_missing_text">• Vérifier que Vibepollo ou Apollo est lancé\n• Vérifier le réseau (Wi-Fi ou câble)\n• Autoriser le serveur dans le pare-feu Windows\n\nOu saisir son adresse.</string>
     <string name="setup_type_address">Saisir l’adresse</string>
     <string name="setup_bad_address">Adresse non valide</string>
     <string name="setup_not_found">Aucun PC ne répond à cette adresse</string>
     <string name="setup_off">Ce PC ne répond pas : l’allumer puis réessayer</string>
     <string name="setup_pairing_text">À faire une seule fois par ordinateur.</string>
     <string name="setup_waiting">En attente du PC…</string>
-    <string name="setup_pair_1">Sur le PC, ouvrir Sunshine / Apollo</string>
+    <string name="setup_pair_1">Sur le PC, ouvrir Vibepollo / Apollo</string>
     <string name="setup_pair_2">Ouvrir l’onglet « PIN »</string>
     <string name="setup_pair_2_text">Identifiants du serveur si demandés.</string>
     <string name="setup_pair_3">Saisir le code et valider</string>

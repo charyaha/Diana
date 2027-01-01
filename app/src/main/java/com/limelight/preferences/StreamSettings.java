@@ -72,8 +72,7 @@ import java.util.Map;
 
 public class StreamSettings extends AppCompatActivity {
     /** Opened from a PC's games rather than from the main screen. */
-    // The second page: touch, keyboard and rarely touched options
-    public static final String EXTRA_ADVANCED = "advanced";
+    public static final String EXTRA_PC_SCREEN = "pc_screen";
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
@@ -125,6 +124,14 @@ public class StreamSettings extends AppCompatActivity {
                 com.limelight.ui.Keys.TABS);
 
 //        UiHelper.notifyNewRootView(this);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (com.limelight.utils.PcSettings.folderPicked(this, requestCode, resultCode, data)) {
+            reloadSettings();
+        }
     }
 
     @Override
@@ -951,16 +958,25 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            AppSettings.filter(getPreferenceScreen());
-
-            _pref = findPreference("app_advanced");
-            if (_pref != null) {
-                _pref.setOnPreferenceClickListener(preference -> {
-                    startActivity(new Intent(requireActivity(), StreamSettings.class)
-                            .putExtra(EXTRA_ADVANCED, true));
-                    return true;
-                });
+            if (requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false)) {
+                String uuid = PreferenceManager.getDefaultSharedPreferences(requireActivity())
+                        .getString("current_pc", "");
+                com.limelight.utils.PcSettings.bind(this, uuid);
+                _pref = findPreference("app_pc_folder");
+                if (_pref != null) {
+                    String name = requireActivity().getIntent().getStringExtra("pc_name");
+                    _pref.setSummary(com.limelight.utils.PcSettings.folderSummary(requireActivity(), uuid));
+                    _pref.setOnPreferenceClickListener(preference -> {
+                        com.limelight.utils.PcSettings.chooseFolder(requireActivity(), uuid,
+                                name == null ? "PC" : name, () -> preference.setSummary(
+                                        com.limelight.utils.PcSettings.folderSummary(requireActivity(), uuid)));
+                        return true;
+                    });
+                }
             }
+
+            AppSettings.filter(getPreferenceScreen(),
+                    requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
 
             _pref = findPreference("app_version");
             if (_pref != null) {
@@ -1171,7 +1187,7 @@ public class StreamSettings extends AppCompatActivity {
             }
 
             tabs = new SettingsTabs(getPreferenceScreen(),
-                    requireActivity().getIntent().getBooleanExtra(EXTRA_ADVANCED, false));
+                    requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
         }
 
         private void removeEntryFromListAndSetValue(String resolutionPrefString, String entryToRemove, String nextDefault) {

@@ -447,6 +447,7 @@ public class PcView extends AppCompatActivity {
             options.add(option(details.uuid.equals(favorite()) ? R.string.favorite_remove : R.string.favorite_add,
                     () -> setFavorite(details.uuid.equals(favorite()) ? "" : details.uuid)));
         }
+        options.add(option(R.string.pc_rename, () -> rename(details)));
         // Also behind the gear of its games, but those cannot open from outside without it
         options.add(option(R.string.title_pc_vpn,
                 () -> com.limelight.utils.VpnMenu.show(this, details.uuid, details.name)));
@@ -458,6 +459,34 @@ public class PcView extends AppCompatActivity {
                 : R.string.pcview_menu_header_unknown;
         com.limelight.ui.GameDialog.showPc(this, details.name, getString(state),
                 online ? 0xFF4ADE80 : 0xFF9B93AC, options);
+    }
+
+    private void rename(ComputerDetails details) {
+        EditText name = new EditText(this);
+        name.setSingleLine(true);
+        name.setText(details.name);
+        name.setSelectAllOnFocus(true);
+        name.setHint(R.string.pc_rename_hint);
+        {
+            int side = Math.round(20 * getResources().getDisplayMetrics().density);
+            android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+            box.setPadding(side, side / 2, side, 0);
+            box.addView(name);
+            com.limelight.ui.Keys.on(new AlertDialog.Builder(this)
+                    .setTitle(R.string.pc_rename)
+                    .setView(box)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        String typed = name.getText().toString().trim();
+                        com.limelight.utils.PcNames.set(this, details.uuid, typed);
+                        // Emptied: its own name comes back with the next answer of the PC
+                        if (!typed.isEmpty()) {
+                            details.name = typed;
+                            pcGridAdapter.notifyDataSetChanged();
+                        }
+                    })
+                    .show());
+        }
     }
 
     private com.limelight.ui.GameDialog.Option option(int label, Runnable action) {
@@ -871,6 +900,7 @@ public class PcView extends AppCompatActivity {
     }
 
     private void updateComputer(ComputerDetails details) {
+        details.name = com.limelight.utils.PcNames.of(this, details.uuid, details.name);
         ComputerObject existingEntry = null;
 
         for (int i = 0; i < pcGridAdapter.getCount(); i++) {

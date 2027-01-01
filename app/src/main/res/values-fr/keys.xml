@@ -57,4 +57,7 @@
     <string name="pc_no">Non</string>
     <string name="title_advanced_options">Options avancées</string>
     <string name="summary_advanced_options">Tactile, clavier et réglages rarement utiles</string>
+    <string name="pc_rename">Renommer</string>
+    <string name="pc_rename_hint">Vide : le nom du PC</string>
+    <string name="keys_auto">Automatique</string>
 </resources>

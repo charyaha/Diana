@@ -7,7 +7,7 @@
     <string name="setup_welcome_title">Juegos del PC en la consola</string>
     <string name="setup_welcome_text">El juego se ejecuta en el PC; Diana muestra la imagen y envía los mandos.</string>
     <string name="setup_card_pc">Ordenador</string>
-    <string name="setup_card_pc_text">Debe tener Sunshine, Apollo o Vibepollo (gratis). PC encendido o en reposo.</string>
+    <string name="setup_card_pc_text">Debe tener Vibepollo, Apollo o Sunshine (gratis). PC encendido o en reposo.</string>
     <string name="setup_card_local">Red local</string>
     <string name="setup_card_local_text">Consola y PC en la misma red. El PC se detecta automáticamente.</string>
     <string name="setup_card_away_text">Mediante VPN: WireGuard o Tailscale. Opcional.</string>
@@ -20,14 +20,14 @@
     <string name="setup_already">ya vinculado</string>
     <string name="setup_adding">Buscando esta dirección…</string>
     <string name="setup_missing_title">¿El PC no aparece?</string>
-    <string name="setup_missing_text">• Comprobar que Sunshine o Apollo está en marcha\n• Comprobar la red (Wi-Fi o cable)\n• Permitir el servidor en el cortafuegos de Windows\n\nO escribir su dirección.</string>
+    <string name="setup_missing_text">• Comprobar que Vibepollo o Apollo está en marcha\n• Comprobar la red (Wi-Fi o cable)\n• Permitir el servidor en el cortafuegos de Windows\n\nO escribir su dirección.</string>
     <string name="setup_type_address">Escribir la dirección</string>
     <string name="setup_bad_address">Dirección no válida</string>
     <string name="setup_not_found">Ningún PC responde en esta dirección</string>
     <string name="setup_off">Este PC no responde: enciéndelo y reinténtalo</string>
     <string name="setup_pairing_text">Solo una vez por ordenador.</string>
     <string name="setup_waiting">Esperando al PC…</string>
-    <string name="setup_pair_1">En el PC, abrir Sunshine / Apollo</string>
+    <string name="setup_pair_1">En el PC, abrir Vibepollo / Apollo</string>
     <string name="setup_pair_2">Abrir la pestaña «PIN»</string>
     <string name="setup_pair_2_text">Credenciales del servidor si las pide.</string>
     <string name="setup_pair_3">Escribir el código y confirmar</string>

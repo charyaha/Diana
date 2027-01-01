@@ -19,6 +19,7 @@ public class ArtemisApplication extends Application {
     public void onCreate() {
         super.onCreate();
         com.limelight.utils.Journal.start(this);
+        com.limelight.ui.Keys.followGamepad(this);
         forgetUnlockCode();
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityStarted(Activity activity) {

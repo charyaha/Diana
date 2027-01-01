@@ -12,11 +12,13 @@
     <string name="game_resume">Resume game</string>
     <string name="game_close">Close game</string>
     <string-array name="keys_style_names" translatable="false">
+        <item>@string/keys_auto</item>
         <item>Xbox</item>
         <item>PS5</item>
         <item>Switch</item>
     </string-array>
     <string-array name="keys_style_values" translatable="false">
+        <item>auto</item>
         <item>xbox</item>
         <item>ps</item>
         <item>switch</item>
@@ -67,4 +69,7 @@
     <string name="pc_no">No</string>
     <string name="title_advanced_options">Advanced options</string>
     <string name="summary_advanced_options">Touch, keyboard and rarely used settings</string>
+    <string name="pc_rename">Rename</string>
+    <string name="pc_rename_hint">Empty: the name of the PC</string>
+    <string name="keys_auto">Automatic</string>
 </resources>

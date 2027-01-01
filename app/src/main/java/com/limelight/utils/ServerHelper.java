@@ -44,7 +44,7 @@ public class ServerHelper {
 
     public static Intent createPcShortcutIntent(Activity parent, ComputerDetails computer) {
         Intent i = new Intent(parent, ShortcutTrampoline.class);
-        i.putExtra(AppView.NAME_EXTRA, computer.name);
+        i.putExtra(AppView.NAME_EXTRA, PcNames.of(parent, computer.uuid, computer.name));
         i.putExtra(AppView.UUID_EXTRA, computer.uuid);
         i.setAction(Intent.ACTION_DEFAULT);
         return i;
@@ -52,7 +52,7 @@ public class ServerHelper {
 
     public static Intent createAppShortcutIntent(Activity parent, ComputerDetails computer, NvApp app) {
         Intent i = new Intent(parent, ShortcutTrampoline.class);
-        i.putExtra(AppView.NAME_EXTRA, computer.name);
+        i.putExtra(AppView.NAME_EXTRA, PcNames.of(parent, computer.uuid, computer.name));
         i.putExtra(AppView.UUID_EXTRA, computer.uuid);
         i.putExtra(Game.EXTRA_APP_NAME, app.getAppName());
         i.putExtra(Game.EXTRA_APP_UUID, app.getAppUUID());
@@ -112,7 +112,7 @@ public class ServerHelper {
         gameIntent.putExtra(Game.EXTRA_APP_HDR, app.isHdrSupported());
         gameIntent.putExtra(Game.EXTRA_UNIQUEID, managerBinder.getUniqueId());
         gameIntent.putExtra(Game.EXTRA_PC_UUID, computer.uuid);
-        gameIntent.putExtra(Game.EXTRA_PC_NAME, computer.name);
+        gameIntent.putExtra(Game.EXTRA_PC_NAME, PcNames.of(parent, computer.uuid, computer.name));
         gameIntent.putExtra(Game.EXTRA_VDISPLAY, withVDisplay);
         gameIntent.putExtra(Game.EXTRA_AUTO_BITRATE, AutoConnect.autoBitrate());
         gameIntent.putExtra(Game.EXTRA_SERVER_COMMANDS, (ArrayList<String>) computer.serverCommands);

@@ -82,7 +82,7 @@ public final class Shortcuts {
 
     /** The name of a button, as drawn on this kind of gamepad. */
     public static String name(Context context, int code) {
-        String style = PreferenceManager.getDefaultSharedPreferences(context).getString(Keys.PREF, "xbox");
+        String style = Keys.current(context);
         boolean sony = "ps".equals(style);
         boolean nintendo = "switch".equals(style);
         switch (code) {

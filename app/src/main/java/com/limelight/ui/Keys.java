@@ -93,12 +93,12 @@ public final class Keys extends View {
         if (makeRoom && frame.getChildCount() > 0) {
             View under = frame.getChildAt(0);
             ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) under.getLayoutParams();
-            params.bottomMargin += keys.high() + keys.px(16);
+            params.bottomMargin += keys.high() + keys.px(40);
             under.setLayoutParams(params);
         }
         FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
         place.leftMargin = keys.px(48);
-        place.bottomMargin = keys.px(12);
+        place.bottomMargin = keys.px(28);
         frame.addView(keys, place);
     }
 
@@ -111,8 +111,60 @@ public final class Keys extends View {
     }
 
     private String style() {
-        return forced != null ? forced
-                : PreferenceManager.getDefaultSharedPreferences(getContext()).getString(PREF, "xbox");
+        return forced != null ? forced : current(getContext());
+    }
+
+    /** The drawings to use: the ones of the gamepad in the hands, unless one was picked. */
+    public static String current(Context context) {
+        String chosen = PreferenceManager.getDefaultSharedPreferences(context).getString(PREF, "auto");
+        if (!"auto".equals(chosen)) {
+            return chosen;
+        }
+        // A PlayStation or Nintendo pad connected wins over the built-in controls
+        for (android.view.InputDevice pad : com.limelight.binding.input.BuiltinGamepad.connected()) {
+            if (pad.getVendorId() == 0x054c) {
+                return "ps";
+            }
+            if (pad.getVendorId() == 0x057e) {
+                return "switch";
+            }
+        }
+        return "xbox";
+    }
+
+    /** Once: the style picked by the former setup question gives way to the automatic one. */
+    public static void followGamepad(Context context) {
+        android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!prefs.getBoolean("key_glyphs_follow", false)) {
+            prefs.edit().remove(PREF).putBoolean("key_glyphs_follow", true).apply();
+        }
+    }
+
+    private final android.hardware.input.InputManager.InputDeviceListener pads =
+            new android.hardware.input.InputManager.InputDeviceListener() {
+                @Override public void onInputDeviceAdded(int id) { redraw(); }
+                @Override public void onInputDeviceRemoved(int id) { redraw(); }
+                @Override public void onInputDeviceChanged(int id) { redraw(); }
+            };
+
+    private void redraw() {
+        requestLayout();
+        invalidate();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        ((android.hardware.input.InputManager) getContext().getSystemService(Context.INPUT_SERVICE))
+                .registerInputDeviceListener(pads, null);
+        redraw();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        ((android.hardware.input.InputManager) getContext().getSystemService(Context.INPUT_SERVICE))
+                .unregisterInputDeviceListener(pads);
+        super.onDetachedFromWindow();
     }
 
     /** What is printed in a button, null for the PlayStation shapes. */
@@ -156,7 +208,7 @@ public final class Keys extends View {
         float width = 0;
         for (int[] item : items) {
             width += glyphWidth(item[0]) + (item[1] == 0 ? 30 * unit
-                    : 10 * unit + words(item[1]) + 34 * unit);
+                    : 14 * unit + words(item[1]) + 54 * unit);
         }
         setMeasuredDimension(resolveSize((int) Math.ceil(width), widthSpec), high());
     }
@@ -205,12 +257,12 @@ public final class Keys extends View {
                 x += wide + 30 * unit;
                 continue;
             }
-            x += wide + 10 * unit;
+            x += wide + 14 * unit;
             paint.setColor(0xFFA9A1B8);
             float text = words(item[1]);
             canvas.drawText(getContext().getString(item[1]), x,
                     middle - (paint.ascent() + paint.descent()) / 2, paint);
-            x += text + 34 * unit;
+            x += text + 54 * unit;
         }
     }
 }

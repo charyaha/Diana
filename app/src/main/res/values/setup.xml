@@ -7,7 +7,7 @@
     <string name="setup_welcome_title">Stream your PC games to the console</string>
     <string name="setup_welcome_text">The game runs on the PC; Diana shows the picture and sends the gamepads.</string>
     <string name="setup_card_pc">Computer</string>
-    <string name="setup_card_pc_text">Sunshine, Apollo or Vibepollo must be installed (free). PC on or asleep.</string>
+    <string name="setup_card_pc_text">Vibepollo, Apollo or Sunshine must be installed (free). PC on or asleep.</string>
     <string name="setup_card_local">Local network</string>
     <string name="setup_card_local_text">Console and PC on the same network. The PC is found automatically.</string>
     <string name="setup_card_away_text">Through a VPN: WireGuard or Tailscale. Optional.</string>
@@ -20,14 +20,14 @@
     <string name="setup_already">already paired</string>
     <string name="setup_adding">Looking for this address…</string>
     <string name="setup_missing_title">PC not in the list?</string>
-    <string name="setup_missing_text">• Check that Sunshine or Apollo is running\n• Check the network (Wi-Fi or cable)\n• Allow the server in the Windows firewall\n\nOr type its address.</string>
+    <string name="setup_missing_text">• Check that Vibepollo or Apollo is running\n• Check the network (Wi-Fi or cable)\n• Allow the server in the Windows firewall\n\nOr type its address.</string>
     <string name="setup_type_address">Type the address</string>
     <string name="setup_bad_address">Invalid address</string>
     <string name="setup_not_found">No PC answers at this address</string>
     <string name="setup_off">This PC is not answering: switch it on, then try again</string>
     <string name="setup_pairing_text">Only once per computer.</string>
     <string name="setup_waiting">Waiting for the PC…</string>
-    <string name="setup_pair_1">On the PC, open Sunshine / Apollo</string>
+    <string name="setup_pair_1">On the PC, open Vibepollo / Apollo</string>
     <string name="setup_pair_2">Open the “PIN” tab</string>
     <string name="setup_pair_2_text">Server sign-in if asked.</string>
     <string name="setup_pair_3">Type the code and confirm</string>
