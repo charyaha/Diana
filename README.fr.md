@@ -76,7 +76,7 @@ Diana marche aussi avec Sunshine ou Apollo, sans Playnite.
 
 ### Mes PC (capture en haut de page)
 
-Le PC choisi en grand, avec son état : en ligne ou éteint, à la maison ou à distance. Si un jeu est resté ouvert, sa jaquette et le bouton **Reprendre** apparaissent. Le menu **⋯** donne le PC favori, le VPN, les détails, la suppression et l'allumage d'un PC en veille. L'engrenage de cet écran contient les réglages de l'application ; l'engrenage de l'écran des **jeux** contient les réglages de streaming de ce PC : image et débit, son, écran virtuel, codec, VPN et dossier des raccourcis.
+Le PC choisi en grand, avec son état : en ligne ou éteint, à la maison ou à distance. Si un jeu est resté ouvert, sa jaquette et le bouton **Reprendre** apparaissent. Le menu **⋯** donne le PC favori, le **renommage**, le VPN, les détails, la suppression et l'allumage d'un PC en veille. L'engrenage de cet écran contient les réglages de l'application ; l'engrenage de l'écran des **jeux** ouvre tous les réglages de streaming, par onglets (image, son, manettes, en jeu, tactile et clavier, avancé). Le son, l'écran virtuel, le mode d'affichage, le codec, le VPN et le dossier des raccourcis sont propres à chaque PC.
 
 ### Ajouter un PC
 
@@ -86,7 +86,7 @@ L'assistant avance étape par étape : choisir l'ordinateur, saisir le code sur 
 
 ### Mes jeux
 
-Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ouvre les options, **LB / RB** (L1 / R1) passe des jeux aux autres applications. Les touches affichées suivent la manette : Xbox, PlayStation ou Switch. Tout arrive dans les jeux : un appui long range une entrée dans « Autre » (sans raccourci pour le lanceur), ou la ramène.
+Les jaquettes sur une rangée, le jeu en cours en premier. **A** lance, **X** ouvre les options, **LB / RB** (L1 / R1) passe des jeux aux autres applications. Les touches affichées suivent automatiquement la manette : Xbox, PlayStation ou Switch. Tout arrive dans les jeux : un appui long range une entrée dans « Autre » (sans raccourci pour le lanceur), ou la ramène.
 
 ![Mes jeux](docs/captures/3-jeux.png)
 
@@ -114,6 +114,12 @@ Le même groupe est en haut de toutes les pages : manettes, Bluetooth, réseau, 
 
 ![Manettes](docs/captures/7-manettes.png)
 
+## 🌍 Langues (22)
+
+🇫🇷 Français · 🇬🇧 English · 🇪🇸 Español · 🇩🇪 Deutsch · 🇮🇹 Italiano · 🇵🇹 Português (Brasil) · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇳🇴 Norsk · 🇨🇿 Čeština · 🇭🇺 Magyar · 🇷🇴 Română · 🇬🇷 Ελληνικά · 🇷🇺 Русский · 🇺🇦 Українська · 🇮🇱 עברית · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇨🇳 简体中文 · 🇹🇼 繁體中文 · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia
+
+La langue se choisit dans les réglages (ou suit celle de l'appareil). En dehors du français et de l'anglais, les traductions n'ont pas été relues par des natifs : les corrections sont bienvenues. Dans certaines langues, quelques réglages hérités d'Artemis restent en anglais.
+
 ## En jeu
 
 **L1 + R1 + Start + Select** ouvre le menu : continuer à jouer, déconnecter (le jeu reste ouvert), fermer le jeu, options. Vous pouvez définir vos propres raccourcis pour chaque type de manette.
@@ -126,7 +132,6 @@ Au démarrage suivant, Diana propose de partager un journal. **Rien ne part tout
 
 - Les fonctions AYN n'ont aucun effet sur les autres appareils.
 - Les nouvelles versions publiées ici sont proposées dans l'application.
-- Français, anglais, espagnol, allemand, italien.
 - Projet personnel, sans assistance ni garantie.
 
 ## Licence

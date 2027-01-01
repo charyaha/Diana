@@ -40,9 +40,7 @@
     <string name="applist_menu_hide_app">Skrýt aplikaci</string>
     <string name="title_add_pc">Přidat PC ručně</string>
     <string name="title_audio_config_list">Konfigurace prostorového zvuku</string>
-    <string name="searching_pc">Hledání PC, na kterých běží GameStream...
-\n
-\nUjistěte se, že je GameStream povolen v záložce SHIELD v nastavení GeForce Experience.</string>
+    <string name="searching_pc">Hledání PC ve vaší síti…\n\nZkontrolujte, že na PC běží Vibepollo nebo Apollo.</string>
     <string name="applist_menu_quit">Ukončit</string>
     <string name="applist_menu_quit_and_start">Ukončit současnou hru a spustit</string>
     <string name="applist_menu_cancel">Zrušit</string>
@@ -248,4 +246,5 @@
     <string name="pacing_latency">Preferovat nejnižší zpoždění</string>
     <string name="title_enable_commit_text">Povolit vstup commit-textu (swipe/hlas)</string>
     <string name="summary_enable_commit_text">Předává vícestránkový text z softwarových klávesnic (psaní gesty, návrhy, diktování). Může narušit hry, které vyžadují jednotlivé stisky kláves.</string>
+    <string name="pair_pairing_help">Pokud na PC běží Vibepollo / Apollo, otevřete webové rozhraní Vibepollo / Apollo a zadejte PIN.</string>
 </resources>

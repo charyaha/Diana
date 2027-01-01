@@ -54,7 +54,7 @@
 	<string name="pair_pc_ingame">電腦目前正在執行遊戲，必須先關閉遊戲才能配對。</string>
 	<string name="pair_pairing_title">正在配對</string>
 	<string name="pair_pairing_msg">請在目標電腦上輸入以下 PIN：</string>
-	<string name="pair_pairing_help">如果您的主機電腦正在執行 Sunshine，請進入 Sunshine 的網頁介面輸入 PIN。</string>
+	<string name="pair_pairing_help">如果主機電腦正在執行 Vibepollo / Apollo，請開啟 Vibepollo / Apollo 的網頁介面輸入 PIN。</string>
 	<string name="pair_otp_pairing_msg">正在進行配對，請稍候…</string>
 	<string name="pair_otp_pairing_help">OTP 配對僅適用於 Apollo，如果您使用其他主機軟體，請在網頁介面手動輸入剛剛提供的 PIN。</string>
 	<string name="pair_incorrect_pin">PIN 或密碼短語錯誤</string>
@@ -115,8 +115,7 @@
 
 	<!-- General strings -->
 	<string name="ip_hint">主機電腦的 IP 位址</string>
-	<string name="searching_pc">正在搜尋您區域網路中的主機電腦…\n\n
-		請確認 Apollo 已在主機電腦上執行。</string>
+	<string name="searching_pc">正在搜尋網路中的電腦…\n\n請確認電腦上的 Vibepollo 或 Apollo 正在執行。</string>
 	<string name="yes">是</string>
 	<string name="no">否</string>
 	<string name="lost_connection">與電腦的連線中斷</string>

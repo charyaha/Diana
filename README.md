@@ -76,7 +76,7 @@ Diana also works with Sunshine or Apollo, without Playnite.
 
 ### PCs (screenshot at the top)
 
-The chosen PC in large, with its status: online or off, at home or away. If a game was left open, its cover and a **Resume** button appear. The **⋯** menu holds the favourite PC, the VPN, the details, deleting and waking a sleeping PC. The gear on this screen holds the app settings; the gear on the **games** screen holds that PC's streaming settings: picture and bitrate, sound, virtual display, codec, VPN and shortcuts folder.
+The chosen PC in large, with its status: online or off, at home or away. If a game was left open, its cover and a **Resume** button appear. The **⋯** menu holds the favourite PC, **renaming**, the VPN, the details, deleting and waking a sleeping PC. The gear on this screen holds the app settings; the gear on the **games** screen opens all the streaming settings, in tabs (picture, sound, gamepads, in game, touch and keyboard, advanced). Sound, virtual display, display mode, codec, VPN and shortcuts folder are specific to each PC.
 
 ### Adding a PC
 
@@ -86,7 +86,7 @@ The assistant goes step by step: pick the computer, type the code on the PC, cho
 
 ### Games
 
-Covers on one row, the running game first. **A** starts, **X** opens the options, **LB / RB** (L1 / R1) switches between games and other apps. The buttons shown on screen follow the gamepad: Xbox, PlayStation or Switch. Everything starts in Games: a long press moves an entry to Other (no launcher shortcut), or back.
+Covers on one row, the running game first. **A** starts, **X** opens the options, **LB / RB** (L1 / R1) switches between games and other apps. The buttons shown on screen automatically follow the gamepad: Xbox, PlayStation or Switch. Everything starts in Games: a long press moves an entry to Other (no launcher shortcut), or back.
 
 ![Games](docs/captures/en/3-jeux.png)
 
@@ -114,6 +114,12 @@ The same group sits at the top of every page: gamepads, Bluetooth, network, batt
 
 ![Gamepads](docs/captures/en/7-manettes.png)
 
+## 🌍 Languages (22)
+
+🇬🇧 English · 🇫🇷 Français · 🇪🇸 Español · 🇩🇪 Deutsch · 🇮🇹 Italiano · 🇵🇹 Português (Brasil) · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇳🇴 Norsk · 🇨🇿 Čeština · 🇭🇺 Magyar · 🇷🇴 Română · 🇬🇷 Ελληνικά · 🇷🇺 Русский · 🇺🇦 Українська · 🇮🇱 עברית · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇨🇳 简体中文 · 🇹🇼 繁體中文 · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia
+
+Pick the language in the settings (or follow the device). Apart from English and French, the translations have not been proofread by native speakers: corrections are welcome. In some languages, a few settings inherited from Artemis are still in English.
+
 ## In game
 
 **L1 + R1 + Start + Select** opens the menu: continue playing, disconnect (the game stays open), close the game, options. You can set your own shortcuts for each type of gamepad.
@@ -126,7 +132,6 @@ At the next start, Diana offers to share a log file. **Nothing is sent on its ow
 
 - The AYN features do nothing on other devices.
 - New versions published here are offered in the app.
-- English, French, Spanish, German, Italian.
 - Personal project, no support or warranty.
 
 ## Licence

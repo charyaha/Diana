@@ -48,9 +48,7 @@
     <string name="conn_terminated_msg">De verbinding is beëindigd</string>
     <!-- General strings -->
     <string name="ip_hint">IP adres van GeForce PC</string>
-    <string name="searching_pc">Zoeken naar PCs met GeForce Experience actief…
-\n
-\n Controleer dat GameStream is ingeschakeld in de GeForce Experience SHIELD instellingen.</string>
+    <string name="searching_pc">Zoeken naar pc\'s in je netwerk…\n\nControleer of Vibepollo of Apollo op de pc draait.</string>
     <string name="yes">Ja</string>
     <string name="no">Nee</string>
     <string name="lost_connection">Verbinding met PC verloren</string>
@@ -224,4 +222,5 @@
     <string name="videoformat_hevcalways">Gebruik HEVC altijd (mogelijkheid tot crashes)</string>
     <string name="title_enable_commit_text">Commit-tekstinvoer inschakelen (veeg/stem)</string>
     <string name="summary_enable_commit_text">Stuurt meerteksts invoer van softwaretoetsenborden (veegtypen, voorspellingen, spraakdicteren) door naar de pc. Kan problemen geven bij games die per-toetsinvoer vereisen.</string>
+    <string name="pair_pairing_help">Als op je pc Vibepollo / Apollo draait, open dan de webinterface van Vibepollo / Apollo om de PIN in te voeren.</string>
 </resources>

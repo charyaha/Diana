@@ -122,12 +122,15 @@ public final class PcScreen extends FrameLayout {
         addView(hero, place);
 
         status = text(new TextView(activity), 27, 0xFF86EFAC, false);
+        status.setGravity(android.view.Gravity.LEFT); // Hébreu : reste aligné avec le bouton
         hero.addView(status);
         name = text(new TextView(activity), 96, Color.WHITE, true);
+        name.setGravity(android.view.Gravity.LEFT); // Hébreu : reste aligné avec le bouton
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         hero.addView(name);
         game = text(new TextView(activity), 29, 0xFFE2DCEE, false);
+        game.setGravity(android.view.Gravity.LEFT); // Hébreu : reste aligné avec le bouton
         hero.addView(game);
 
         LinearLayout buttons = new LinearLayout(activity);
