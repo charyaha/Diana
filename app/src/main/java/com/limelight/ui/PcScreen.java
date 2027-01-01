@@ -161,7 +161,7 @@ public final class PcScreen extends FrameLayout {
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         cover.addView(art, new LayoutParams(-1, -1));
         LayoutParams side = new LayoutParams(px(340), px(510), Gravity.END | Gravity.TOP);
-        side.setMargins(0, px(125), px(120), 0);
+        side.setMargins(0, px(155), px(120), 0);
         addView(cover, side);
 
         LinearLayout tray = new LinearLayout(activity);
@@ -333,12 +333,13 @@ public final class PcScreen extends FrameLayout {
 
         int position = adapterPosition(details.uuid);
         main.position = games.position = more.position = position;
-        games.setVisibility(GONE);
+        // Set once: hiding it even for an instant would throw the gamepad's choice to the other button
+        boolean second = running != null || !online && details.serverCert != null;
+        games.setVisibility(second ? View.VISIBLE : View.GONE);
         if (running != null) {
             main.setText(R.string.pc_resume);
             main.setOnClickListener(v -> actions.resume(computer));
             games.setText(R.string.pc_games);
-            games.setVisibility(VISIBLE);
         } else if (online) {
             main.setText(paired ? R.string.pc_games : R.string.pc_pair);
             main.setOnClickListener(v -> actions.open(computer, v));
@@ -347,7 +348,6 @@ public final class PcScreen extends FrameLayout {
             main.setOnClickListener(v -> actions.wake(computer));
             if (details.serverCert != null) {
                 games.setText(R.string.pc_games);
-                games.setVisibility(VISIBLE);
             }
         }
         if (!focused && !isInTouchMode()) {

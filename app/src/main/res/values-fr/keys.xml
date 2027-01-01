@@ -29,7 +29,7 @@
     <string name="shortcut_reset">Réinitialiser</string>
     <string name="shortcut_console">console</string>
     <string name="shortcut_other">autre manette</string>
-    <string name="shortcut_press">Appuie sur tes touches, puis relâche.\nUne seule touche : maintiens-la une seconde en jeu.</string>
+    <string name="shortcut_press">Appuie sur tes touches, puis relâche.\nUne seule touche : Retour et les touches libres s’ouvrent d’un appui, les touches du jeu en les tenant une seconde.</string>
     <string name="keys_leave_own">Menu du jeu : %1$s</string>
     <string name="menu_continue">Continuer à jouer</string>
     <string name="menu_continue_detail">Revenir au jeu</string>

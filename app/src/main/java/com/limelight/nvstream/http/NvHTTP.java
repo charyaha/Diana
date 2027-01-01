@@ -405,6 +405,8 @@ public class NvHTTP {
         return new ComputerDetails.AddressTuple(address, port);
     }
 
+    private static volatile String lastGame;
+
     public ComputerDetails getComputerDetails(String serverInfo) throws IOException, XmlPullParserException {
         ComputerDetails details = new ComputerDetails();
 
@@ -445,6 +447,12 @@ public class NvHTTP {
 
         details.pairState = getPairState(serverInfo);
         details.runningGameId = getCurrentGame(serverInfo);
+        // Noted on each change only: tells what the PC itself says is running
+        String game = "jeu en cours " + details.runningGameId + ", état " + getXmlString(serverInfo, "state", false);
+        if (!game.equals(lastGame)) {
+            lastGame = game;
+            com.limelight.utils.Journal.add("PC : " + game);
+        }
         details.runningGameUUID = getCurrentGameUUID(serverInfo);
 
         // The MJOLNIR codename was used by GFE but never by any third-party server
@@ -935,6 +943,14 @@ public class NvHTTP {
 
     public boolean closing() {
         return closing(serverCert);
+    }
+
+    /** Changes the bitrate of the running stream (Apollo, Vibepollo). False when the PC did not apply it. */
+    public boolean setBitrate(int kbps) throws IOException, XmlPullParserException {
+        String reply = openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true),
+                "bitrate", "bitrate=" + kbps);
+        String applied = getXmlString(reply, "bitrate", false);
+        return applied != null && applied.matches("[1-9]\\d*");
     }
 
     public boolean quitApp() throws IOException, XmlPullParserException {

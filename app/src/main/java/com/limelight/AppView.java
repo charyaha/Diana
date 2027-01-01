@@ -322,13 +322,7 @@ public class AppView extends AppCompatActivity {
         findViewById(R.id.profilesButton)
             .setOnClickListener(v -> com.limelight.utils.PadMenu.show(this, this::showMode));
 
-        findViewById(R.id.backButton).setOnClickListener(view -> {
-            // The list is wanted: the favorite must not open again on the way
-            PcView.favoriteOpened = true;
-            startActivity(new Intent(this, PcView.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-            finish();
-        });
+        findViewById(R.id.backButton).setOnClickListener(view -> showPcs());
         findViewById(R.id.bluetoothButton).setOnClickListener(view -> {
             try {
                 startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
@@ -445,6 +439,7 @@ public class AppView extends AppCompatActivity {
         if ((event.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {
             com.limelight.binding.input.BuiltinGamepad.lead = event.getDeviceId();
         }
+        com.limelight.ui.Keys.follow(this, event);
         int code = event.getKeyCode();
         if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_R1) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -684,6 +679,20 @@ public class AppView extends AppCompatActivity {
         } else {
             shortcutHelper.exportLauncherFile(computer, app.app);
         }
+    }
+
+    // B goes back to the PCs, not out of the app
+    @Override
+    public void onBackPressed() {
+        showPcs();
+    }
+
+    private void showPcs() {
+        // The list is wanted: the favorite must not open again on the way
+        PcView.favoriteOpened = true;
+        startActivity(new Intent(this, PcView.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        finish();
     }
 
     private void updateUiWithServerinfo(final ComputerDetails details) {

@@ -40,6 +40,8 @@ public final class StatusView extends View {
             return;
         }
         setFocusable(true);
+        // The same white round as its neighbours once chosen
+        setBackgroundResource(com.limelight.R.drawable.pill_flat);
         setOnClickListener(v -> {
             try {
                 context.startActivity(new Intent(cable ? Settings.ACTION_WIRELESS_SETTINGS

@@ -8,11 +8,13 @@ android {
     namespace 'com.limelight'
 
     defaultConfig {
+        // English and French only: the other translations stay in the sources but are not built
+        resourceConfigurations += ["en", "fr"]
         minSdk 24
         targetSdk 34
 
-        versionName "1.0.0-beta"
-        versionCode = 231
+        versionName "1.0.74"
+        versionCode = 247
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'

@@ -1794,6 +1794,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     protected void onStop() {
         super.onStop();
+        if (leaveDialog != null) {
+            leaveDialog.dismiss();
+        }
+        com.limelight.ui.Keys.holding(null);
 
         if (spinner != null) {
             spinner.dismiss();
@@ -2082,9 +2086,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyDown(KeyEvent event) {
+        // The video takes the buttons before the window does: the open menu must get them here too
+        if (menuOpen()) {
+            return toMenu(event);
+        }
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
+        }
+        if (event.getDevice() != null) {
+            com.limelight.ui.Keys.holding(event.getDevice());
         }
         if (shortcuts.down(event)) {
             return true;
@@ -2176,6 +2187,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyUp(KeyEvent event) {
+        // The video takes the buttons before the window does: the open menu must get them here too
+        if (menuOpen()) {
+            return toMenu(event);
+        }
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -3849,6 +3864,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     public void setHdrMode(boolean enabled, byte[] hdrMetadata) {
         LimeLog.info("Display HDR mode: " + (enabled ? "enabled" : "disabled"));
+        hdrActive = enabled;
         decoderRenderer.setHdrMode(enabled, hdrMetadata);
     }
 
@@ -4058,8 +4074,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
+        if (menuOpen()) {
+            leaveDialog.dismiss();
+            return;
+        }
         if(prefConfig.enableBackMenu){
-            showGameMenu(null);
+            askLeave(null);
             return;
         }
         super.onBackPressed();
@@ -4329,6 +4349,52 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private android.app.Dialog leaveDialog;
+    private boolean grabbedBeforeMenu;
+
+    /** The in-game menu opens or closes inside this screen: what a separate window did by itself. */
+    public void menuShown(boolean shown) {
+        shortcuts.forget();
+        modifierFlags = 0;
+        if (shown) {
+            grabbedBeforeMenu = grabbedInput;
+            if (grabbedInput) {
+                setInputGrabState(false);
+            }
+        } else if (grabbedBeforeMenu && !isFinishing()) {
+            setInputGrabState(true);
+        }
+    }
+
+    private boolean menuOpen() {
+        return leaveDialog instanceof com.limelight.ui.GameDock
+                && ((com.limelight.ui.GameDock) leaveDialog).inGame();
+    }
+
+    private boolean toMenu(KeyEvent event) {
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            return false;
+        }
+        leaveDialog.dispatchKeyEvent(event);
+        return true;
+    }
+
+    // While the menu is open every button is its own: none may reach the PC
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return menuOpen() && toMenu(event) || super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        if (menuOpen()) {
+            leaveDialog.dispatchGenericMotionEvent(event);
+            return true;
+        }
+        return super.dispatchGenericMotionEvent(event);
+    }
+    private volatile boolean hdrActive;
+    private int liveBitrate;
 
     // The player's own buttons for leaving, the menu, disconnecting and quitting
     private final com.limelight.utils.Shortcuts.Watch shortcuts =
@@ -4363,23 +4429,119 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         android.app.Activity window = isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null
                 ? ExternalDisplayControlActivity.instance : this;
-        java.util.List<com.limelight.ui.GameDialog.Option> options = new java.util.ArrayList<>();
-        // The safe choice comes first and has the selection
-        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.menu_continue),
-                getString(R.string.menu_continue_detail), () -> { }));
-        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.leave_keep_running),
-                getString(R.string.menu_disconnect_detail), this::disconnect));
-        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.game_close),
-                getString(R.string.menu_quit_detail), () -> {
-            quitOnStop = true;
-            finish();
-        }));
-        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.leave_options),
-                getString(R.string.menu_options_detail), () -> showGameMenu(device)));
-        String under = com.limelight.utils.StreamMode.summary(this);
-        leaveDialog = com.limelight.ui.GameDialog.showLeave(window,
-                getIntent().getStringExtra(EXTRA_PC_UUID), appName != null ? appName : "",
-                appId, pcName != null ? pcName + "  \u00b7  " + under : under, options);
+        leaveDialog = com.limelight.ui.GameDock.show(window, this, device);
+    }
+
+    /** The real codec, depth and HDR of the stream, for the in-game menu. */
+    public String streamFormat() {
+        int format = decoderRenderer.getActiveVideoFormat();
+        String codec = (format & MoonBridge.VIDEO_FORMAT_MASK_AV1) != 0 ? "AV1"
+                : (format & MoonBridge.VIDEO_FORMAT_MASK_H265) != 0 ? "HEVC" : "H.264";
+        return codec + "  ·  " + ((format & MoonBridge.VIDEO_FORMAT_MASK_10BIT) != 0 ? "10 bits" : "8 bits")
+                + (hdrActive ? "  ·  HDR" : "");
+    }
+
+    public float[] liveStats() {
+        return decoderRenderer.liveStats();
+    }
+
+    public int latency() {
+        return (int) (MoonBridge.getEstimatedRttInfo() >> 32);
+    }
+
+    public String resolutionText() {
+        return prefConfig.width + " × " + prefConfig.height;
+    }
+
+    public int bitrate() {
+        if (liveBitrate > 0) {
+            return liveBitrate;
+        }
+        int chosen = getIntent().getIntExtra(EXTRA_AUTO_BITRATE, 0);
+        return chosen > 0 ? chosen : prefConfig.bitrate;
+    }
+
+    /** The bitrate measured at launch, 0 when it was chosen by hand. */
+    public int autoBitrate() {
+        return getIntent().getIntExtra(EXTRA_AUTO_BITRATE, 0);
+    }
+
+    /** The PC is asked off the main thread; done receives whether it applied it. */
+    public void changeBitrate(int kbps, java.util.function.Consumer<Boolean> done) {
+        new Thread(() -> {
+            boolean applied = conn != null && conn.changeBitrate(kbps);
+            com.limelight.utils.Journal.add("Débit en direct : " + kbps + " kbit/s "
+                    + (applied ? "appliqué" : "refusé"));
+            runOnUiThread(() -> {
+                if (applied) {
+                    liveBitrate = kbps;
+                }
+                done.accept(applied);
+            });
+        }).start();
+    }
+
+    public boolean statsShown() {
+        return prefConfig.enablePerfOverlay;
+    }
+
+    public void toggleStats() {
+        if (!prefConfig.enablePerfOverlay) {
+            // From the menu: the short line, in the top left corner
+            prefConfig.enablePerfOverlayLite = true;
+            performanceOverlayBig.setVisibility(View.GONE);
+        }
+        toggleHUD();
+    }
+
+    public boolean toggleMouse(GameInputDevice device) {
+        return controllerHandler.toggleMouse(device);
+    }
+
+    public boolean isMouse(GameInputDevice device) {
+        return controllerHandler.isMouse(device);
+    }
+
+    /** After the gamepad list was used during a game. */
+    public void padsChanged() {
+        controllerHandler.onInputDeviceAdded(-1);
+    }
+
+    public void closeGame() {
+        quitOnStop = true;
+        finish();
+    }
+
+    /** Keeps what is on screen in Pictures/Diana. */
+    public void takePicture() {
+        SurfaceView view = streamContainer.getSurfaceView();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || view.getWidth() == 0) {
+            Toast.makeText(this, R.string.dock_no_picture, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(prefConfig.width, prefConfig.height,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        android.view.PixelCopy.request(view, picture, result -> {
+            boolean saved = false;
+            if (result == android.view.PixelCopy.SUCCESS) {
+                android.content.ContentValues values = new android.content.ContentValues();
+                values.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME,
+                        "Diana-" + System.currentTimeMillis() + ".png");
+                values.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Diana");
+                try {
+                    android.net.Uri to = getContentResolver().insert(
+                            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(to)) {
+                        saved = picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+                    }
+                } catch (Exception e) {
+                    com.limelight.utils.Journal.add("Capture : " + e.getMessage());
+                }
+            }
+            Toast.makeText(this, saved ? R.string.dock_saved_picture : R.string.dock_no_picture,
+                    Toast.LENGTH_SHORT).show();
+        }, new Handler(Looper.getMainLooper()));
     }
 
     public void disconnect() {

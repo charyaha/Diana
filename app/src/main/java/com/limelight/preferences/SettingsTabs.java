@@ -3,7 +3,7 @@ package com.limelight.preferences;
 import android.content.Context;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -21,10 +21,10 @@ import java.util.HashSet;
 /** Tabs above the settings: only the options of the chosen one are listed. */
 final class SettingsTabs {
     private static final int GENERAL = 0, IMAGE = 1, SOUND = 2, PADS = 3, TOUCH = 5, IN_GAME_TAB = 4,
-            ADVANCED = 6, VPN = 7, HELP = 8;
+            ADVANCED = 6, LAUNCHERS = 7, VPN = 8, HELP = 9;
     private static final int[] TITLES = {R.string.tab_general, R.string.tab_image, R.string.tab_sound,
             R.string.tab_pads, R.string.tab_ingame, R.string.tab_touch_keys, R.string.tab_advanced,
-            R.string.tab_vpn, R.string.tab_help};
+            R.string.tab_launchers, R.string.tab_vpn, R.string.tab_help};
     // Video options few people touch
     private static final Set<String> EXPERT = new HashSet<>(Arrays.asList(
             "render_mode_list", "parallax_depth", "convergence_ratio", "balance_shift",
@@ -44,7 +44,7 @@ final class SettingsTabs {
 
     private final List<Entry> entries = new ArrayList<>();
     private final List<Integer> tabs = new ArrayList<>();
-    private final List<TextView> buttons = new ArrayList<>();
+    private final List<View> rows = new ArrayList<>();
 
     /** To call once everything that must stay hidden is hidden: those never come back. */
     SettingsTabs(PreferenceGroup screen, boolean pcScreen) {
@@ -98,6 +98,10 @@ final class SettingsTabs {
     private static int tabOf(String key, String category, boolean pcScreen) {
         if (SUPPORT.contains(key)) {
             return HELP;
+        }
+        // Where the launchers (Beacon and others) find their games
+        if ("app_pc_folder".equals(key) || "auto_export_folder".equals(key)) {
+            return LAUNCHERS;
         }
         if ("app_pc_vpn".equals(key) || "category_app_vpn".equals(category)) {
             return VPN;
@@ -153,41 +157,92 @@ final class SettingsTabs {
                 entry.category.setVisible(used.contains(entry.category));
             }
         }
-        for (int i = 0; i < buttons.size(); i++) {
-            buttons.get(i).setActivated(i == position);
-        }
+    }
+
+    private static final int[] DETAILS = {R.string.cat_general, R.string.cat_image, R.string.cat_sound,
+            R.string.cat_pads, R.string.cat_ingame, R.string.cat_touch, R.string.cat_advanced,
+            R.string.cat_launchers, R.string.cat_vpn, R.string.cat_help};
+    private static final int[] ICONS = {R.drawable.dock_app, R.drawable.dock_image, R.drawable.dock_sound,
+            R.drawable.dock_pad, R.drawable.dock_stats, R.drawable.dock_keyboard, R.drawable.dock_sliders,
+            R.drawable.dock_export,
+            R.drawable.dock_vpn, R.drawable.dock_help};
+
+    int title(int position) {
+        return TITLES[tabs.get(position)];
     }
 
     void focus(int position) {
-        if (position < buttons.size()) {
-            buttons.get(position).requestFocus();
+        if (position >= 0 && position < rows.size()) {
+            rows.get(position).requestFocus();
         }
     }
 
-    View bar(Context context, java.util.function.IntConsumer chosen) {
+    /** The first page: one line for each family of settings. */
+    View home(Context context, java.util.function.IntConsumer chosen) {
         float dp = context.getResources().getDisplayMetrics().density;
-        LinearLayout row = new LinearLayout(context);
-        row.setPadding((int) (12 * dp), (int) (8 * dp), (int) (12 * dp), (int) (8 * dp));
-        buttons.clear();
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(0x12FFFFFF, 18 * dp));
+        card.setPadding((int) (6 * dp), (int) (6 * dp), (int) (6 * dp), (int) (6 * dp));
+        rows.clear();
         for (int i = 0; i < tabs.size(); i++) {
             int position = i;
-            TextView button = new TextView(context);
-            button.setText(TITLES[tabs.get(i)]);
-            button.setTextSize(15);
-            button.setTextColor(0xFFFFFFFF);
-            button.setGravity(Gravity.CENTER);
-            button.setPadding((int) (18 * dp), 0, (int) (18 * dp), 0);
-            button.setBackgroundResource(R.drawable.bar_tab);
-            button.setFocusable(true);
-            button.setClickable(true);
-            button.setOnClickListener(v -> chosen.accept(position));
-            row.addView(button, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, (int) (38 * dp)));
-            buttons.add(button);
+            int tab = tabs.get(i);
+            LinearLayout row = new LinearLayout(context);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding((int) (18 * dp), (int) (8 * dp), (int) (18 * dp), (int) (8 * dp));
+            row.setTag("category:" + context.getString(TITLES[tab]));
+            row.setFocusable(true);
+            row.setClickable(true);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                row.setDefaultFocusHighlightEnabled(false);
+            }
+            ImageView icon = new ImageView(context);
+            icon.setImageResource(ICONS[tab]);
+            row.addView(icon, new LinearLayout.LayoutParams((int) (24 * dp), (int) (24 * dp)));
+            LinearLayout words = new LinearLayout(context);
+            words.setOrientation(LinearLayout.VERTICAL);
+            words.setPadding((int) (18 * dp), 0, (int) (8 * dp), 0);
+            TextView title = new TextView(context);
+            title.setText(TITLES[tab]);
+            title.setTextSize(16);
+            title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            TextView detail = new TextView(context);
+            detail.setText(DETAILS[tab]);
+            detail.setTextSize(13);
+            words.addView(title);
+            words.addView(detail);
+            row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+            TextView next = new TextView(context);
+            next.setText("\u203A");
+            next.setTextSize(22);
+            row.addView(next);
+            java.util.function.Consumer<Boolean> paint = focused -> {
+                row.setBackground(box(focused ? 0xFFFFFFFF : 0, 14 * dp));
+                icon.setColorFilter(focused ? 0xFF111111 : 0xFFFFFFFF);
+                title.setTextColor(focused ? 0xFF111111 : 0xFFFFFFFF);
+                next.setTextColor(focused ? 0xFF111111 : 0xFFFFFFFF);
+                detail.setTextColor(focused ? 0xFF555555 : 0xFFA9A4B8);
+            };
+            paint.accept(false);
+            row.setOnFocusChangeListener((v, focused) -> paint.accept(focused));
+            row.setOnClickListener(v -> chosen.accept(position));
+            card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            rows.add(row);
         }
-        HorizontalScrollView scroll = new HorizontalScrollView(context);
-        scroll.setHorizontalScrollBarEnabled(false);
-        scroll.addView(row);
+        android.widget.FrameLayout margin = new android.widget.FrameLayout(context);
+        margin.setPadding((int) (24 * dp), (int) (8 * dp), (int) (24 * dp), (int) (40 * dp));
+        margin.addView(card, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+        scroll.setFillViewport(true);
+        scroll.addView(margin, new android.widget.FrameLayout.LayoutParams(-1, -2));
         return scroll;
+    }
+
+    private static android.graphics.drawable.GradientDrawable box(int colour, float radius) {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(colour);
+        shape.setCornerRadius(radius);
+        return shape;
     }
 }

@@ -46,7 +46,7 @@ public final class StreamMode {
     private static final String[] WHERE = {AUTO, HOME, AWAY};
     private static final String[] RESOLUTIONS = {"1280x720", "1920x1080", "2560x1440", "3840x2160"};
     private static final String[] RESOLUTION_NAMES = {"720p", "1080p", "1440p", "2160p"};
-    private static final String[] FPS = {"60", "120"};
+    private static final String[] FPS = {"30", "60", "90", "120"};
     private static final int[] HOME_RATES = {0, 5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000,
             50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000,
             175000, 200000, 250000, 300000};
@@ -192,6 +192,11 @@ public final class StreamMode {
             return pcString(context, uuid, home ? KEY_HOME_FPS : KEY_AWAY_FPS, home ? "120" : "60");
         }
         return rateName(context, pcRate(context, uuid, home));
+    }
+
+    /** The PC whose page is open. */
+    public static String currentPc(Context context) {
+        return prefs(context).getString(KEY_CURRENT_PC, "");
     }
 
     public static void stepImage(Context context, String uuid, boolean home, int field, int by) {

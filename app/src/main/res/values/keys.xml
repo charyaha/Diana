@@ -41,7 +41,7 @@
     <string name="shortcut_reset">Reset</string>
     <string name="shortcut_console">console</string>
     <string name="shortcut_other">other gamepad</string>
-    <string name="shortcut_press">Press your buttons, then let go.\nOne button alone: hold it one second during the game.</string>
+    <string name="shortcut_press">Press your buttons, then let go.\nOne button alone: Back and unused buttons open with a press, game buttons when held for a second.</string>
     <string name="keys_leave_own">Game menu: %1$s</string>
     <string name="menu_continue">Keep playing</string>
     <string name="menu_continue_detail">Back to the game</string>

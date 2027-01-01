@@ -114,11 +114,94 @@ public final class Keys extends View {
         return forced != null ? forced : current(getContext());
     }
 
-    /** The drawings to use: the ones of the gamepad in the hands, unless one was picked. */
+    /** The gamepad last pressed: its maker's drawings, and what identifies it. */
+    private static String held, heldPad;
+
+    /** Remembers the gamepad in the hands; true when the drawings may change with it. */
+    public static boolean holding(android.view.InputDevice pad) {
+        if (pad == null) {
+            boolean had = held != null;
+            held = heldPad = null;
+            return had;
+        }
+        if (!com.limelight.binding.input.BuiltinGamepad.isGamepad(pad)) {
+            return false;
+        }
+        String style = pad.getVendorId() == 0x054c ? "ps" : pad.getVendorId() == 0x057e ? "switch" : "xbox";
+        String id = id(pad);
+        boolean changed = !style.equals(held) || !id.equals(heldPad);
+        held = style;
+        heldPad = id;
+        return changed;
+    }
+
+    /** What a choice is remembered under: the console's own buttons count as one gamepad. */
+    private static String id(android.view.InputDevice pad) {
+        return com.limelight.utils.Shortcuts.CONSOLE.equals(com.limelight.utils.Shortcuts.padType(pad))
+                ? com.limelight.utils.Shortcuts.CONSOLE : String.valueOf(pad.getDescriptor());
+    }
+
+    private static String key(String descriptor) {
+        return PREF + "_pad_" + descriptor;
+    }
+
+    /** The drawings chosen for this gamepad, "auto" when none. */
+    public static String chosenFor(Context context, android.view.InputDevice pad) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(key(id(pad)), "auto");
+    }
+
+    public static void chooseFor(Context context, android.view.InputDevice pad, String style) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putString(key(id(pad)), style).apply();
+    }
+
+    /** The screen follows the gamepad that moves. */
+    public static void follow(Activity activity, android.view.KeyEvent event) {
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getDevice() != null
+                && holding(event.getDevice())) {
+            redraw(activity);
+        }
+    }
+
+    /** Draws the hints of a screen again, after a choice. */
+    public static void redraw(Activity activity) {
+        redrawAll(activity.getWindow().getDecorView());
+    }
+
+    private static void redrawAll(View view) {
+        if (view instanceof Keys) {
+            ((Keys) view).redraw();
+        } else if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                redrawAll(((ViewGroup) view).getChildAt(i));
+            }
+        }
+    }
+
+    /** The gamepad's own choice first, then the general one, else the gamepad in the hands. */
     public static String current(Context context) {
+        if (heldPad != null) {
+            String own = PreferenceManager.getDefaultSharedPreferences(context).getString(key(heldPad), "auto");
+            if (!"auto".equals(own)) {
+                return own;
+            }
+        }
+        // No button pressed yet: what was chosen for a gamepad that is there
+        if (heldPad == null) {
+            for (android.view.InputDevice pad : com.limelight.binding.input.BuiltinGamepad.connected()) {
+                String own = chosenFor(context, pad);
+                if (!"auto".equals(own)) {
+                    return own;
+                }
+            }
+        }
         String chosen = PreferenceManager.getDefaultSharedPreferences(context).getString(PREF, "auto");
         if (!"auto".equals(chosen)) {
             return chosen;
+        }
+        if (held != null) {
+            return held;
         }
         // A PlayStation or Nintendo pad connected wins over the built-in controls
         for (android.view.InputDevice pad : com.limelight.binding.input.BuiltinGamepad.connected()) {

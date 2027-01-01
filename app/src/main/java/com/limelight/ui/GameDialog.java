@@ -2,8 +2,6 @@ package com.limelight.ui;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -14,16 +12,12 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.limelight.R;
-import com.limelight.utils.CacheHelper;
 
-import java.io.File;
 import java.util.List;
 
 /** What can be done with one game, opened with the options button. */
@@ -83,58 +77,43 @@ public final class GameDialog {
         Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
+        // A page of its own: the name, then one line for each thing to do
         LinearLayout panel = new LinearLayout(activity);
-        panel.setGravity(Gravity.CENTER_VERTICAL);
-        panel.setPadding(px(44), px(36), px(44), px(28));
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(px(44), px(30), px(44), px(24));
         panel.setBackground(box(0xFF17141F, 44));
 
-        boolean game = pcUuid != null;
-        FrameLayout cover = new FrameLayout(activity);
-        cover.setBackground(box(0xFF2C2838, 22));
-        cover.setClipToOutline(true);
-        File file = game ? CacheHelper.openPath(false, activity.getCacheDir(), "boxart", pcUuid, appId + ".png") : null;
-        Bitmap art = file != null && file.exists() ? BitmapFactory.decodeFile(file.getAbsolutePath()) : null;
-        if (art != null) {
-            ImageView image = new ImageView(activity);
-            image.setImageBitmap(art);
-            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            cover.addView(image, -1, -1);
-        }
-        if (game) {
-            panel.addView(cover, new LinearLayout.LayoutParams(px(270), px(405)));
-        }
-
-        LinearLayout side = new LinearLayout(activity);
-        side.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
-        beside.leftMargin = game ? px(48) : 0;
-        panel.addView(side, beside);
-
+        LinearLayout head = new LinearLayout(activity);
+        head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = text(name, 46, Color.WHITE);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        side.addView(title, at(-1, -2, 0));
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        if (badgeText != null) {
+            TextView badge = text("\u25CF  " + badgeText, 26, badgeColour);
+            head.addView(badge);
+        }
+        panel.addView(head, at(-1, -2, 0));
         if (under != null) {
             TextView line = text(under, 26, 0xFFA9A1B8);
             line.setTypeface(Typeface.DEFAULT);
-            side.addView(line, at(-1, -2, 4));
+            panel.addView(line, at(-1, -2, 4));
         }
-        if (badgeText != null) {
-            TextView badge = text(badgeText, 24, 0xFF06210F);
-            badge.setAllCaps(true);
-            badge.setBackground(box(badgeColour, 30));
-            badge.setPadding(px(24), px(8), px(24), px(8));
-            side.addView(badge, at(-2, -2, 10));
-        }
+
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(0x12FFFFFF, 30));
+        card.setPadding(px(10), px(8), px(10), px(8));
+        panel.addView(card, at(-1, -2, 20));
         TextView first = null;
         for (Option option : options) {
             TextView button = button(option, dialog);
-            side.addView(button, at(-1, -2, first == null ? 24 : 12));
+            card.addView(button, at(-1, -2, first == null ? 0 : 4));
             if (first == null) {
                 first = button;
             }
         }
-        side.addView(Keys.bar(activity, Keys.SELECT, Keys.BACK), at(-2, -2, 22));
+        panel.addView(Keys.bar(activity, Keys.SELECT, Keys.BACK), at(-2, -2, 18));
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(panel);
@@ -147,17 +126,52 @@ public final class GameDialog {
             first.setFocusableInTouchMode(true);
         }
         dialog.show();
-        window.setLayout(px(game ? 1120 : 780), WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setLayout(px(1300), WindowManager.LayoutParams.WRAP_CONTENT);
         if (first != null) {
             first.requestFocus();
         }
         return dialog;
     }
 
+    /** The drawing, the explanation and the colour that go with an entry, found by its name. */
+    private static final int[][] LOOKS = {
+            {R.string.game_play, R.drawable.dock_play, R.string.list_play, 0},
+            {R.string.game_resume, R.drawable.dock_play, R.string.list_resume, 0},
+            {R.string.game_close, R.drawable.dock_power, R.string.list_close, 1},
+            {R.string.move_to_games, R.drawable.dock_move, R.string.list_move, 0},
+            {R.string.move_to_others, R.drawable.dock_move, R.string.list_move, 0},
+            {R.string.applist_menu_export_launcher, R.drawable.dock_export, R.string.list_export, 0},
+            {R.string.applist_menu_hide_app, R.drawable.dock_hide, 0, 0},
+            {R.string.applist_menu_details, R.drawable.dock_info, 0, 0},
+            {R.string.title_details, R.drawable.dock_info, 0, 0},
+            {R.string.pcview_menu_details, R.drawable.dock_info, 0, 0},
+            {R.string.favorite_add, R.drawable.dock_star, R.string.list_favorite, 0},
+            {R.string.favorite_remove, R.drawable.dock_star, 0, 0},
+            {R.string.pc_rename, R.drawable.dock_pen, 0, 0},
+            {R.string.title_pc_vpn, R.drawable.dock_vpn, R.string.list_vpn, 0},
+            {R.string.pcview_menu_delete_pc, R.drawable.dock_trash, 0, 1},
+            {R.string.pc_turn_on, R.drawable.dock_power, R.string.list_on, 0},
+            {R.string.pcview_menu_pair_pc, R.drawable.dock_pc, 0, 0},
+            {R.string.pcview_menu_pair_pc_otp, R.drawable.dock_pc, 0, 0}};
+
     private TextView button(Option option, Dialog dialog) {
+        int icon = R.drawable.dock_more;
+        String detail = option.detail;
+        boolean red = false;
+        for (int[] look : LOOKS) {
+            // "★ " in front of a name does not change what it is
+            if (option.label.endsWith(activity.getString(look[0]).replace("\u2605 ", ""))) {
+                icon = look[1];
+                red = look[3] == 1;
+                if (detail == null && look[2] != 0) {
+                    detail = activity.getString(look[2]);
+                }
+                break;
+            }
+        }
         TextView view = text(option.label, 30, Color.WHITE);
-        if (option.detail != null) {
-            android.text.SpannableString both = new android.text.SpannableString(option.label + "\n" + option.detail);
+        if (detail != null) {
+            android.text.SpannableString both = new android.text.SpannableString(option.label + "\n" + detail);
             int from = option.label.length();
             both.setSpan(new android.text.style.RelativeSizeSpan(0.74f), from, both.length(), 0);
             both.setSpan(new android.text.style.StyleSpan(Typeface.NORMAL) {
@@ -175,18 +189,26 @@ public final class GameDialog {
             }, from, both.length(), 0);
             view.setText(both);
         }
+        android.graphics.drawable.Drawable drawing = activity.getDrawable(icon).mutate();
+        drawing.setBounds(0, 0, px(44), px(44));
+        view.setCompoundDrawables(drawing, null, null, null);
+        view.setCompoundDrawablePadding(px(34));
+        int rest = red ? 0xFFFFB4A8 : Color.WHITE;
+        drawing.setTintList(new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_focused}, {android.R.attr.state_pressed}, {}},
+                new int[]{0xFF0B0A10, 0xFF0B0A10, rest}));
         view.setTag(TAG);
         view.setGravity(Gravity.CENTER_VERTICAL);
         StateListDrawable look = new StateListDrawable();
-        look.addState(new int[]{android.R.attr.state_focused}, box(Color.WHITE, 44));
-        look.addState(new int[]{android.R.attr.state_pressed}, box(Color.WHITE, 44));
-        look.addState(new int[0], box(0xFF2C2838, 44));
+        look.addState(new int[]{android.R.attr.state_focused}, box(Color.WHITE, 24));
+        look.addState(new int[]{android.R.attr.state_pressed}, box(Color.WHITE, 24));
+        look.addState(new int[0], box(0, 24));
         view.setBackground(look);
         view.setTextColor(new android.content.res.ColorStateList(
                 new int[][]{{android.R.attr.state_focused}, {android.R.attr.state_pressed}, {}},
-                new int[]{0xFF0B0A10, 0xFF0B0A10, Color.WHITE}));
+                new int[]{0xFF0B0A10, 0xFF0B0A10, rest}));
         view.setFocusable(true);
-        view.setMinHeight(px(76));
+        view.setMinHeight(px(92));
         view.setPadding(px(40), px(8), px(40), px(8));
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             view.setDefaultFocusHighlightEnabled(false);

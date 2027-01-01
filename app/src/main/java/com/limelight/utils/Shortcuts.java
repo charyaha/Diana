@@ -18,11 +18,13 @@ import java.util.TreeSet;
 
 /**
  * The player's own buttons for what is done during a game. Each kind of gamepad remembers its own.
- * One button is held for a second; several are pressed together, then let go.
+ * A button games never use works at a press; one they use is held for a second; several are pressed
+ * together, then let go.
  */
 public final class Shortcuts {
     public static final String LEAVE = "leave", MENU = "menu", DISCONNECT = "disconnect", QUIT = "quit";
-    public static final String[] ACTIONS = {LEAVE, MENU, DISCONNECT, QUIT};
+    /** Only the menu has its own buttons now: everything else is inside it. */
+    public static final String[] ACTIONS = {LEAVE};
     public static final String CONSOLE = "console", XBOX = "xbox", PLAYSTATION = "ps", SWITCH = "switch",
             OTHER = "other";
     public static final long HOLD = 1000;
@@ -189,7 +191,8 @@ public final class Shortcuts {
                         waiting = null;
                         done.run(action, deviceId);
                     };
-                    handler.postDelayed(waiting, HOLD);
+                    // Nothing to tell apart from play: no reason to make the player wait
+                    handler.postDelayed(waiting, spare(code) ? 0 : HOLD);
                 }
             }
             return swallowed(type, code);
@@ -198,6 +201,12 @@ public final class Shortcuts {
         public boolean up(KeyEvent event) {
             int code = event.getKeyCode();
             held.remove(code);
+            // A press let go before it was run still counts
+            if (waiting != null && spare(code)) {
+                Runnable now = waiting;
+                cancelHold();
+                now.run();
+            }
             cancelHold();
             if (held.isEmpty() && armed != null) {
                 String action = armed;

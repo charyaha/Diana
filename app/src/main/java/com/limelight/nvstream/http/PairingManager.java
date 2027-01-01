@@ -184,6 +184,20 @@ public class PairingManager {
         return serverCert;
     }
     
+    /** Each answer of the PC goes to the journal: a refusal says why there. */
+    private String noted(String arguments, boolean timeout) throws IOException, XmlPullParserException {
+        String step = arguments.substring(0, Math.max(0, arguments.indexOf('=')));
+        com.limelight.utils.Journal.add("Appairage, envoi : " + step);
+        String answer = http.executePairingCommand(arguments, timeout);
+        com.limelight.utils.Journal.add("Appairage, réponse : " + shortened(answer));
+        return answer;
+    }
+
+    private static String shortened(String answer) {
+        // Certificates and keys are long runs of hexadecimal: useless in a journal
+        return answer.replaceAll("[0-9a-fA-F]{32,}", "…");
+    }
+
     public PairState pair(String serverInfo, String pin, String passphrase) throws IOException, XmlPullParserException {
         PairingHashAlgorithm hashAlgo;
 
@@ -228,7 +242,7 @@ public class PairingManager {
         
         // Send the salt and get the server cert. This doesn't have a read timeout
         // because the user must enter the PIN before the server responds
-        String getCert = http.executePairingCommand(pairingArguments, false);
+        String getCert = noted(pairingArguments, false);
         if (!NvHTTP.getXmlString(getCert, "paired", true).equals("1")) {
             return PairState.FAILED;
         }
@@ -250,7 +264,7 @@ public class PairingManager {
         byte[] encryptedChallenge = encryptAes(randomChallenge, aesKey);
         
         // Send the encrypted challenge to the server
-        String challengeResp = http.executePairingCommand("clientchallenge="+bytesToHex(encryptedChallenge), true);
+        String challengeResp = noted("clientchallenge="+bytesToHex(encryptedChallenge), true);
         if (!NvHTTP.getXmlString(challengeResp, "paired", true).equals("1")) {
             http.unpair();
             return PairState.FAILED;
@@ -267,7 +281,7 @@ public class PairingManager {
         byte[] clientSecret = generateRandomBytes(16);
         byte[] challengeRespHash = hashAlgo.hashData(concatBytes(concatBytes(serverChallenge, cert.getSignature()), clientSecret));
         byte[] challengeRespEncrypted = encryptAes(challengeRespHash, aesKey);
-        String secretResp = http.executePairingCommand("serverchallengeresp="+bytesToHex(challengeRespEncrypted), true);
+        String secretResp = noted("serverchallengeresp="+bytesToHex(challengeRespEncrypted), true);
         if (!NvHTTP.getXmlString(secretResp, "paired", true).equals("1")) {
             http.unpair();
             return PairState.FAILED;
@@ -299,7 +313,7 @@ public class PairingManager {
         
         // Send the server our signed secret
         byte[] clientPairingSecret = concatBytes(clientSecret, signData(clientSecret, pk));
-        String clientSecretResp = http.executePairingCommand("clientpairingsecret="+bytesToHex(clientPairingSecret), true);
+        String clientSecretResp = noted("clientpairingsecret="+bytesToHex(clientPairingSecret), true);
         if (!NvHTTP.getXmlString(clientSecretResp, "paired", true).equals("1")) {
             http.unpair();
             return PairState.FAILED;
@@ -307,6 +321,7 @@ public class PairingManager {
         
         // Do the initial challenge (seems necessary for us to show as paired)
         String pairChallenge = http.executePairingChallenge();
+        com.limelight.utils.Journal.add("Appairage, dernière étape : " + shortened(pairChallenge));
         if (!NvHTTP.getXmlString(pairChallenge, "paired", true).equals("1")) {
             http.unpair();
             return PairState.FAILED;

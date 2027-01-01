@@ -231,7 +231,15 @@ public class ServerHelper {
         }
 
         Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay);
-        parent.startActivity(intent);
+        if (parent instanceof com.limelight.PcView) {
+            // Resumed from the PCs: leaving the game leads to this PC's games, not back to the PCs
+            Intent games = new Intent(parent, com.limelight.AppView.class)
+                    .putExtra(com.limelight.AppView.NAME_EXTRA, computer.name)
+                    .putExtra(com.limelight.AppView.UUID_EXTRA, computer.uuid);
+            parent.startActivities(new Intent[]{games, intent});
+        } else {
+            parent.startActivity(intent);
+        }
     }
 
     public static void doNetworkTest(final Activity parent) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The chosen tab is white; with the gamepad on it, it also has the orange ring -->
+<!-- The chosen tab is white; no ring around it -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:state_activated="true"><shape><solid android:color="#FFFFFF"/><corners android:radius="20dp"/><stroke android:width="3dp" android:color="#FF8A4C"/></shape></item>
+    <item android:state_focused="true" android:state_activated="true"><shape><solid android:color="#FFFFFF"/><corners android:radius="20dp"/></shape></item>
     <item android:state_focused="true"><shape><solid android:color="#66FFFFFF"/><corners android:radius="20dp"/></shape></item>
     <item android:state_activated="true"><shape><solid android:color="#FFFFFF"/><corners android:radius="20dp"/></shape></item>
     <item><shape><solid android:color="#00000000"/><corners android:radius="20dp"/></shape></item>

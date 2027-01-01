@@ -262,6 +262,24 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
     }
 
+    /** The gamepad as a mouse, for the given one or else the first that plays. */
+    public boolean toggleMouse(GameInputDevice device) {
+        GenericControllerContext context = mouseTarget(device);
+        context.toggleMouseEmulation();
+        return context.mouseEmulationActive;
+    }
+
+    public boolean isMouse(GameInputDevice device) {
+        return mouseTarget(device).mouseEmulationActive;
+    }
+
+    private GenericControllerContext mouseTarget(GameInputDevice device) {
+        if (device instanceof GenericControllerContext) {
+            return (GenericControllerContext) device;
+        }
+        return inputDeviceContexts.size() > 0 ? inputDeviceContexts.valueAt(0) : defaultContext;
+    }
+
     @Override
     public void onInputDeviceRemoved(int deviceId) {
         journalPads("débranchement de l'appareil " + deviceId);

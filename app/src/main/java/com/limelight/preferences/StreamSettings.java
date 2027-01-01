@@ -28,6 +28,7 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.text.InputFilter;
 import android.text.InputType;
@@ -77,11 +78,20 @@ public class StreamSettings extends AppCompatActivity {
     private int previousDisplayPixelCount;
 
     private SettingsFragment prefsFragment;
-    private int tab;
+    /** The family of settings on screen, -1 on the list of families. */
+    private int tab = -1;
 
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        com.limelight.ui.Keys.follow(this, event);
         int code = event.getKeyCode();
+        if (prefsFragment != null && tab >= 0 && (code == android.view.KeyEvent.KEYCODE_BUTTON_B
+                || code == android.view.KeyEvent.KEYCODE_BACK)) {
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                prefsFragment.goHome();
+            }
+            return true;
+        }
         if (prefsFragment != null && (code == android.view.KeyEvent.KEYCODE_BUTTON_L1
                 || code == android.view.KeyEvent.KEYCODE_BUTTON_R1)) {
             if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
@@ -173,6 +183,10 @@ public class StreamSettings extends AppCompatActivity {
     @Override
     // NOTE: This will NOT be called on Android 13+ with android:enableOnBackInvokedCallback="true"
     public void onBackPressed() {
+        if (prefsFragment != null && tab >= 0) {
+            prefsFragment.goHome();
+            return;
+        }
         finish();
 
         // Language changes are handled via configuration changes in Android 13+,
@@ -351,64 +365,218 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
             View view = super.onCreateView(inflater, container, savedInstanceState);
+            float dp = getResources().getDisplayMetrics().density;
             android.widget.LinearLayout page = new android.widget.LinearLayout(requireContext());
             page.setOrientation(android.widget.LinearLayout.VERTICAL);
-            page.addView(tabs.bar(requireContext(), this::openTab));
-            page.addView(view, new android.widget.LinearLayout.LayoutParams(
-                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
-            tabs.show(tabPosition());
+            // The whole screen: the families alone would only take the width of their drawings
+            page.setLayoutParams(new ViewGroup.LayoutParams(-1, -1));
+            heading = new android.widget.TextView(requireContext());
+            heading.setTextSize(20);
+            heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            heading.setTextColor(0xFFFFFFFF);
+            heading.setPadding((int) (24 * dp), (int) (8 * dp), (int) (24 * dp), (int) (8 * dp));
+            heading.setOnClickListener(v -> goHome());
+            page.addView(heading, new android.widget.LinearLayout.LayoutParams(-2, -2));
+            android.widget.FrameLayout both = new android.widget.FrameLayout(requireContext());
+            both.addView(view, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            home = tabs.home(requireContext(), this::openTab);
+            both.addView(home, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            page.addView(both, new android.widget.LinearLayout.LayoutParams(-1, 0, 1));
+            list = view;
+            // A row changed with left and right must keep the selection
+            getListView().setItemAnimator(null);
+            StreamSettings screen = (StreamSettings) requireActivity();
+            if (screen.tab >= 0) {
+                openTab(Math.min(tabs.count() - 1, screen.tab));
+            } else {
+                showHome(0);
+            }
             UiHelper.applyStatusBarPadding(page);
             return page;
         }
 
         private static final int WALLPAPER_PICTURE = 4302;
         private SettingsTabs tabs;
+        private android.widget.TextView heading;
+        private View home, list;
 
-        // Kept by the screen: the list is rebuilt after some changes
-        private int tabPosition() {
+        private void showHome(int focus) {
+            heading.setText(R.string.settings_title_list);
+            list.setVisibility(View.GONE);
+            home.setVisibility(View.VISIBLE);
+            home.post(() -> tabs.focus(focus));
+        }
+
+        void goHome() {
             StreamSettings screen = (StreamSettings) requireActivity();
-            return Math.max(0, Math.min(tabs.count() - 1, screen.tab));
+            int from = screen.tab;
+            screen.tab = -1;
+            showHome(Math.max(0, from));
         }
 
         private void openTab(int position) {
             ((StreamSettings) requireActivity()).tab = position;
             tabs.show(position);
+            heading.setText("\u2039   " + getString(tabs.title(position)));
+            home.setVisibility(View.GONE);
+            list.setVisibility(View.VISIBLE);
             getListView().scrollToPosition(0);
+            getListView().post(() -> {
+                for (int i = 0; i < getListView().getChildCount(); i++) {
+                    if (getListView().getChildAt(i).requestFocus()) {
+                        break;
+                    }
+                }
+            });
         }
 
         /** L1 and R1. */
         void stepTab(int by) {
-            if (tabs == null || tabs.count() == 0) {
+            StreamSettings screen = (StreamSettings) requireActivity();
+            if (tabs == null || tabs.count() == 0 || screen.tab < 0) {
                 return;
             }
-            int next = (tabPosition() + by + tabs.count()) % tabs.count();
-            openTab(next);
-            tabs.focus(next);
+            openTab((screen.tab + by + tabs.count()) % tabs.count());
         }
 
-        // Two columns on a wide screen, the headings across both
+        /** Each line shows its value on the right, which left and right change. */
         @NonNull
         @Override
-        public androidx.recyclerview.widget.RecyclerView.LayoutManager onCreateLayoutManager() {
-            int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 2 : 1;
-            androidx.recyclerview.widget.GridLayoutManager grid =
-                    new androidx.recyclerview.widget.GridLayoutManager(requireContext(), columns);
-            grid.setSpanSizeLookup(new androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup() {
+        @SuppressWarnings("RestrictedApi")
+        protected androidx.recyclerview.widget.RecyclerView.Adapter<?> onCreateAdapter(
+                @NonNull PreferenceScreen screen) {
+            return new androidx.preference.PreferenceGroupAdapter(screen) {
                 @Override
-                public int getSpanSize(int position) {
-                    Object adapter = getListView().getAdapter();
-                    if (adapter instanceof androidx.preference.PreferenceGroupAdapter) {
-                        androidx.preference.PreferenceGroupAdapter list =
-                                (androidx.preference.PreferenceGroupAdapter) adapter;
-                        if (position < list.getItemCount()
-                                && list.getItem(position) instanceof androidx.preference.PreferenceGroup) {
-                            return columns;
-                        }
-                    }
-                    return 1;
+                public void onBindViewHolder(@NonNull androidx.preference.PreferenceViewHolder holder, int position) {
+                    super.onBindViewHolder(holder, position);
+                    decorate(holder, getItem(position));
                 }
-            });
-            return grid;
+            };
+        }
+
+        private final java.util.Map<String, int[]> pictureRows = new java.util.HashMap<>();
+
+        private void decorate(androidx.preference.PreferenceViewHolder holder, Preference preference) {
+            ViewGroup frame = (ViewGroup) holder.findViewById(android.R.id.widget_frame);
+            if (frame == null || preference == null) {
+                return;
+            }
+            android.widget.TextView value = frame.findViewWithTag("value");
+            int[] picture = pictureRows.get(preference.getKey());
+            CharSequence shown = null;
+            if (picture != null) {
+                shown = com.limelight.utils.StreamMode.imageValue(requireContext(),
+                        com.limelight.utils.StreamMode.currentPc(requireContext()), picture[0] == 1, picture[1]);
+            } else if (preference instanceof ListPreference) {
+                shown = ((ListPreference) preference).getEntry();
+            }
+            if (value == null && shown != null) {
+                float dp = getResources().getDisplayMetrics().density;
+                value = new android.widget.TextView(requireContext());
+                value.setTag("value");
+                value.setTextColor(0xFFFFFFFF);
+                value.setTextSize(14);
+                value.setGravity(android.view.Gravity.CENTER);
+                value.setMinWidth((int) (110 * dp));
+                value.setMaxWidth((int) (260 * dp));
+                value.setSingleLine();
+                value.setPadding((int) (14 * dp), (int) (6 * dp), (int) (14 * dp), (int) (6 * dp));
+                android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+                pill.setColor(0x40808080);
+                pill.setCornerRadius(12 * dp);
+                value.setBackground(pill);
+                frame.addView(value);
+            }
+            if (value != null) {
+                value.setVisibility(shown == null ? View.GONE : View.VISIBLE);
+                value.setText(shown == null ? "" : "\u2039  " + shown + "  \u203A");
+            }
+            if (shown != null) {
+                frame.setVisibility(View.VISIBLE);
+            }
+            boolean ours = picture != null || preference instanceof ListPreference;
+            if (ours) {
+                holder.itemView.setTag(R.id.settings_steps, true);
+                holder.itemView.setOnKeyListener((v, code, event) -> {
+                    if (code != android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                            && code != android.view.KeyEvent.KEYCODE_DPAD_RIGHT || !preference.isEnabled()) {
+                        return false;
+                    }
+                    if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                        step(preference, code == android.view.KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                    }
+                    return true;
+                });
+            } else if (holder.itemView.getTag(R.id.settings_steps) != null) {
+                holder.itemView.setTag(R.id.settings_steps, null);
+                holder.itemView.setOnKeyListener(null);
+            }
+        }
+
+        private void step(Preference preference, int by) {
+            int[] picture = pictureRows.get(preference.getKey());
+            if (picture != null) {
+                com.limelight.utils.StreamMode.stepImage(requireContext(),
+                        com.limelight.utils.StreamMode.currentPc(requireContext()), picture[0] == 1, picture[1], by);
+                RecyclerView.Adapter<?> adapter = getListView().getAdapter();
+                // Redrawn in place, the selection stays on the line
+                for (int i = 0; adapter != null && i < getListView().getChildCount(); i++) {
+                    RecyclerView.ViewHolder holder = getListView().getChildViewHolder(getListView().getChildAt(i));
+                    @SuppressWarnings("RestrictedApi")
+                    Preference item = ((androidx.preference.PreferenceGroupAdapter) adapter)
+                            .getItem(holder.getBindingAdapterPosition());
+                    if (item == preference) {
+                        decorate((androidx.preference.PreferenceViewHolder) holder, preference);
+                    }
+                }
+                return;
+            }
+            ListPreference list = (ListPreference) preference;
+            CharSequence[] values = list.getEntryValues();
+            int next = Math.floorMod(list.findIndexOfValue(list.getValue()) + by, values.length);
+            String value = values[next].toString();
+            if (list.callChangeListener(value)) {
+                list.setValue(value);
+            }
+        }
+
+        /** The picture of this PC, at home and away, as lines of the page itself. */
+        private void addPictureRows() {
+            PreferenceCategory category = findPreference("category_mode");
+            Preference more = findPreference("app_picture");
+            if (category == null || more == null || !more.isVisible()) {
+                return;
+            }
+            more.setTitle(R.string.list_more_picture);
+            // The two places head their own lines
+            category.setTitle(null);
+            int[] names = {R.string.row_resolution, R.string.row_fps, R.string.row_rate};
+            int order = -10;
+            for (int side = 1; side >= 0; side--) {
+                Preference head = new Preference(requireContext());
+                head.setKey("picture_head" + side);
+                head.setTitle(side == 1 ? R.string.setup_card_local : R.string.setup_step_access);
+                head.setSelectable(false);
+                head.setPersistent(false);
+                head.setIconSpaceReserved(false);
+                head.setOrder(order++);
+                category.addPreference(head);
+                for (int field = 0; field < names.length; field++) {
+                    Preference row = new Preference(requireContext());
+                    row.setKey("picture_" + side + field);
+                    row.setTitle(names[field]);
+                    row.setPersistent(false);
+                    row.setIconSpaceReserved(false);
+                    row.setOrder(order++);
+                    int home = side, which = field;
+                    pictureRows.put(row.getKey(), new int[]{side, field});
+                    row.setOnPreferenceClickListener(p -> {
+                        step(p, 1);
+                        return true;
+                    });
+                    category.addPreference(row);
+                }
+            }
         }
 
         public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState, boolean unused) {
@@ -1186,6 +1354,7 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            addPictureRows();
             tabs = new SettingsTabs(getPreferenceScreen(),
                     requireActivity().getIntent().getBooleanExtra(EXTRA_PC_SCREEN, false));
         }

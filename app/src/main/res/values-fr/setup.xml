@@ -66,5 +66,5 @@
     <string name="setup_done_text">%1$s est prêt.</string>
     <string name="setup_another">Ajouter un autre PC</string>
     <string name="setup_close">Accueil</string>
-    <string name="setup_change_hint">Appuyer sur une ligne pour changer sa valeur.</string>
+    <string name="setup_change_hint">Gauche et droite changent la valeur.</string>
 </resources>

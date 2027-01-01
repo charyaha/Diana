@@ -62,7 +62,8 @@ public final class GameRow extends LinearLayout {
     private final HorizontalScrollView scroll;
     private final LinearLayout row;
     private final TextView title;
-    private final TextView subtitle;
+    private final TextView pc;
+    private final CharSequence pcName;
     private final Map<Integer, Card> cards = new HashMap<>();
     private Card chosen;
     // The controller's selection has left the row, for the buttons at the top
@@ -147,16 +148,21 @@ public final class GameRow extends LinearLayout {
         row.setClipToPadding(false);
         row.setClipChildren(false);
         scroll.addView(row);
+        // Which PC these games are on, above them
+        pc = text(30, Color.WHITE, true);
+        pc.setSingleLine(true);
+        pc.setEllipsize(TextUtils.TruncateAt.END);
+        android.text.SpannableString name = new android.text.SpannableString("\u25CF  " + pcName);
+        name.setSpan(new android.text.style.ForegroundColorSpan(0xFF4ADE80), 0, 1, 0);
+        pc.setText(name);
+        addView(pc, margins(0));
+        this.pcName = name;
         addView(scroll, new LayoutParams(-1, px(470)));
 
         title = text(48, Color.WHITE, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        // As wide as its text, like the line below, so that both start at the same place
         addView(title, margins(18));
-        subtitle = text(24, 0xFFC9C2D6, false);
-        subtitle.setText(pcName);
-        addView(subtitle, margins(2));
 
         adapter.registerDataSetObserver(new DataSetObserver() {
             @Override
@@ -175,6 +181,11 @@ public final class GameRow extends LinearLayout {
     private void fill() {
         int keep = chosen != null ? chosen.app.app.getAppId() : -1;
         boolean hadFocus = chosen != null && chosen.hasFocus();
+        // The order on screen, to stay in place when the chosen one leaves the row
+        java.util.List<Integer> before = new java.util.ArrayList<>();
+        for (int i = 0; i < row.getChildCount(); i++) {
+            before.add(((Card) row.getChildAt(i)).app.app.getAppId());
+        }
         row.removeAllViews();
         Card first = null, running = null, same = null;
         for (int i = 0; i < adapter.getCount(); i++) {
@@ -203,6 +214,9 @@ public final class GameRow extends LinearLayout {
                 same = card;
             }
         }
+        if (same == null && before.contains(keep)) {
+            same = neighbour(before, before.indexOf(keep));
+        }
         // A game that has just started takes the choice, else it stays where the player left it
         int runningId = running != null ? running.app.app.getAppId() : 0;
         Card next = running != null && runningId != seenRunning ? running
@@ -218,6 +232,24 @@ public final class GameRow extends LinearLayout {
             final Card target = next;
             target.post(target::requestFocus);
         }
+    }
+
+    /** The nearest game still there: the one just before, else the one just after. */
+    private Card neighbour(java.util.List<Integer> before, int gone) {
+        for (int step = 1; step < before.size(); step++) {
+            for (int at : new int[]{gone - step, gone + step}) {
+                if (at < 0 || at >= before.size()) {
+                    continue;
+                }
+                for (int i = 0; i < row.getChildCount(); i++) {
+                    Card card = (Card) row.getChildAt(i);
+                    if (card.app.app.getAppId() == before.get(at)) {
+                        return card;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private Card card(AppView.AppObject app) {
@@ -317,8 +349,29 @@ public final class GameRow extends LinearLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        locate();
         post(badges);
         getViewTreeObserver().addOnGlobalFocusChangeListener(leaving);
+    }
+
+    /** "Local" or "Remote" beside the PC's name, asked again each time the screen comes back. */
+    private void locate() {
+        com.limelight.nvstream.http.ComputerDetails computer = adapter.computer();
+        android.content.Context context = activity.getApplicationContext();
+        new Thread(() -> {
+            boolean home = com.limelight.utils.AutoConnect.isHome(context, computer);
+            activity.runOnUiThread(() -> pc.setText(new android.text.SpannableStringBuilder(pcName)
+                    .append("  \u00B7  ")
+                    .append(context.getString(home ? R.string.games_local : R.string.games_remote))));
+        }).start();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (hasWindowFocus) {
+            locate();
+        }
     }
 
     @Override
@@ -406,7 +459,8 @@ public final class GameRow extends LinearLayout {
         Drawable next = bitmap == null ? new ColorDrawable(Color.TRANSPARENT)
                 : new BitmapDrawable(getResources(), bitmap);
         TransitionDrawable fade = new TransitionDrawable(new Drawable[]{painted, next});
-        fade.setCrossFadeEnabled(true);
+        // The new picture comes over the old one: fading both let the wallpaper behind show through
+        fade.setCrossFadeEnabled(bitmap == null);
         backdrop.setImageDrawable(fade);
         fade.startTransition(300);
         painted = next;

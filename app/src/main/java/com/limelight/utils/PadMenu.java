@@ -52,8 +52,7 @@ public final class PadMenu {
     }
 
     private static final class Panel {
-        private static final int[] ACTION_NAMES = {R.string.shortcut_leave, R.string.shortcut_menu,
-                R.string.shortcut_disconnect, R.string.shortcut_quit};
+        private static final int[] ACTION_NAMES = {R.string.dock_menu_key};
         /** The capture gives up after this long without a button. */
         private static final long PATIENCE = 7000;
 
@@ -384,6 +383,7 @@ public final class PadMenu {
                 line.addView(shown, new LinearLayout.LayoutParams(0, -2, 1));
                 line.setOnClickListener(v -> capture(action, shown));
             }
+            glyphs(pad);
             // Apart from the shortcuts: it is not one of them
             separator();
             TextView reset = link(R.string.shortcut_reset, () -> {
@@ -398,6 +398,41 @@ public final class PadMenu {
             foot(com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.BACK);
             // The title comes first, and a line separates the first row from the shortcuts
             column.getChildAt(focus == 0 ? 1 : focus + 2).requestFocus();
+        }
+
+        /** The buttons drawn when this gamepad is used: its own by default, any other if wanted. */
+        private void glyphs(InputDevice pad) {
+            String[] styles = {"auto", "xbox", "ps", "switch"};
+            String[] names = {activity.getString(R.string.keys_auto), "Xbox", "PlayStation", "Switch"};
+            int now = Math.max(0, java.util.Arrays.asList(styles)
+                    .indexOf(com.limelight.ui.Keys.chosenFor(activity, pad)));
+            LinearLayout line = action(activity.getString(R.string.keys_style));
+            line.setTag("glyphs");
+            TextView value = label("\u2039 " + names[now] + " \u203A", 24, 0xFFFFFFFF, false);
+            value.setGravity(Gravity.END);
+            line.addView(value, new LinearLayout.LayoutParams(0, -2, 1));
+            line.setOnClickListener(v -> draw(pad, styles[(now + 1) % styles.length]));
+            // Left and right go through the choices both ways
+            line.setOnKeyListener((v, code, event) -> {
+                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    return false;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    int step = code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : styles.length - 1;
+                    draw(pad, styles[(now + step) % styles.length]);
+                }
+                return true;
+            });
+        }
+
+        private void draw(InputDevice pad, String style) {
+            com.limelight.ui.Keys.chooseFor(activity, pad, style);
+            // Shown at once, whichever gamepad is being used to choose
+            com.limelight.ui.Keys.holding(pad);
+            buttons(pad, 0);
+            column.findViewWithTag("glyphs").requestFocus();
+            com.limelight.ui.Keys.redraw(activity);
+            onChange.run();
         }
 
         private LinearLayout action(String name) {
@@ -431,6 +466,10 @@ public final class PadMenu {
         }
 
         private boolean key(int code, KeyEvent event) {
+            // The screen behind follows the gamepad used in this panel too
+            if (capturing < 0) {
+                com.limelight.ui.Keys.follow(activity, event);
+            }
             if (capturing >= 0) {
                 // The volume keeps its own job
                 if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {

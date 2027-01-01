@@ -14,6 +14,7 @@ import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.widget.EditText;
@@ -494,6 +495,7 @@ public final class SetupWizard extends Dialog {
                 error = text(R.string.pair_fail);
                 Journal.add("Assistant : appairage impossible, " + e);
             }
+            Journal.add("Assistant : appairage " + (error == null ? "réussi" : "raté : " + error));
             String failed = error;
             activity.runOnUiThread(() -> {
                 pairing = null;
@@ -741,6 +743,8 @@ public final class SetupWizard extends Dialog {
         head(text(R.string.setup_picture_title), text(R.string.setup_picture_text));
         LinearLayout both = row();
         View first = null;
+        // Up and down go through every line, since left and right change the value
+        java.util.List<View> lines = new java.util.ArrayList<>();
         for (int side = 0; side < 2; side++) {
             boolean home = side == 0;
             LinearLayout panel = panel();
@@ -749,17 +753,42 @@ public final class SetupWizard extends Dialog {
             for (int field = 0; field < names.length; field++) {
                 int which = field;
                 String tag = (home ? "home" : "away") + field;
-                View line = line(text(names[field]) + "  :  "
+                View line = line("‹   " + text(names[field]) + "  :  "
                         + StreamMode.imageValue(activity, uuid, home, field) + "   ›", tag, () -> {
                     StreamMode.stepImage(activity, uuid, home, which, 1);
                     render();
                 });
+                line.setOnKeyListener((v, code, event) -> {
+                    if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) {
+                        return false;
+                    }
+                    if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                        StreamMode.stepImage(activity, uuid, home, which,
+                                code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                        render();
+                        View again = content.findViewWithTag(tag);
+                        if (again != null) {
+                            again.requestFocus();
+                        }
+                    }
+                    return true;
+                });
+                line.setId(View.generateViewId());
+                lines.add(line);
                 panel.addView(line, below(12));
                 if (first == null) {
                     first = line;
                 }
             }
             both.addView(panel, side(side, -1));
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                lines.get(i).setNextFocusUpId(lines.get(i - 1).getId());
+            }
+            if (i < lines.size() - 1) {
+                lines.get(i).setNextFocusDownId(lines.get(i + 1).getId());
+            }
         }
         content.addView(both);
         content.addView(label(text(R.string.setup_change_hint), 20, 0xFFB9B0C9, false), below(20));

@@ -114,15 +114,17 @@ The same group sits at the top of every page: gamepads, Bluetooth, network, batt
 
 ![Gamepads](docs/captures/en/7-manettes.png)
 
-## 🌍 Languages (22)
+## 🌍 Languages
 
-🇬🇧 English · 🇫🇷 Français · 🇪🇸 Español · 🇩🇪 Deutsch · 🇮🇹 Italiano · 🇵🇹 Português (Brasil) · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇳🇴 Norsk · 🇨🇿 Čeština · 🇭🇺 Magyar · 🇷🇴 Română · 🇬🇷 Ελληνικά · 🇷🇺 Русский · 🇺🇦 Українська · 🇮🇱 עברית · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇨🇳 简体中文 · 🇹🇼 繁體中文 · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia
-
-Pick the language in the settings (or follow the device). Apart from English and French, the translations have not been proofread by native speakers: corrections are welcome. In some languages, a few settings inherited from Artemis are still in English.
+🇬🇧 English · 🇫🇷 Français. Pick the language in the settings (or follow the device).
 
 ## In game
 
-**L1 + R1 + Start + Select** opens the menu: continue playing, disconnect (the game stays open), close the game, options. You can set your own shortcuts for each type of gamepad.
+**L1 + R1 + Start + Select** (or a button of your choice) opens a quick menu: keyboard, screenshot, statistics, sound, **bitrate changed on the fly**, special keys and PC commands, back to the menu (the game stays open) or close the game.
+
+![In-game menu](docs/captures/en/8-menu-jeu.png)
+
+<sub>Illustration: Star Wars Jedi: Survivor © EA / Lucasfilm.</sub>
 
 ## If it crashes
 

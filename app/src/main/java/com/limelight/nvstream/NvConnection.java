@@ -294,6 +294,17 @@ public class NvConnection {
         return StreamConfiguration.STREAM_CFG_AUTO;
     }
     
+    /** Asks the PC for another bitrate while streaming; must not run on the main thread. */
+    public boolean changeBitrate(int kbps) {
+        try {
+            return new NvHTTP(context.serverAddress, context.httpsPort, uniqueId, context.serverCert, cryptoProvider)
+                    .setBitrate(kbps);
+        } catch (Exception e) {
+            com.limelight.utils.Journal.add("Débit en direct : " + e.getMessage());
+            return false;
+        }
+    }
+
     private boolean startApp() throws XmlPullParserException, IOException
     {
         NvHTTP h = new NvHTTP(context.serverAddress, context.httpsPort, uniqueId, context.serverCert, cryptoProvider);

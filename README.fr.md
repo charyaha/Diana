@@ -114,15 +114,17 @@ Le même groupe est en haut de toutes les pages : manettes, Bluetooth, réseau, 
 
 ![Manettes](docs/captures/7-manettes.png)
 
-## 🌍 Langues (22)
+## 🌍 Langues
 
-🇫🇷 Français · 🇬🇧 English · 🇪🇸 Español · 🇩🇪 Deutsch · 🇮🇹 Italiano · 🇵🇹 Português (Brasil) · 🇳🇱 Nederlands · 🇸🇪 Svenska · 🇳🇴 Norsk · 🇨🇿 Čeština · 🇭🇺 Magyar · 🇷🇴 Română · 🇬🇷 Ελληνικά · 🇷🇺 Русский · 🇺🇦 Українська · 🇮🇱 עברית · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇨🇳 简体中文 · 🇹🇼 繁體中文 · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia
-
-La langue se choisit dans les réglages (ou suit celle de l'appareil). En dehors du français et de l'anglais, les traductions n'ont pas été relues par des natifs : les corrections sont bienvenues. Dans certaines langues, quelques réglages hérités d'Artemis restent en anglais.
+🇫🇷 Français · 🇬🇧 English. La langue se choisit dans les réglages (ou suit celle de l'appareil).
 
 ## En jeu
 
-**L1 + R1 + Start + Select** ouvre le menu : continuer à jouer, déconnecter (le jeu reste ouvert), fermer le jeu, options. Vous pouvez définir vos propres raccourcis pour chaque type de manette.
+**L1 + R1 + Start + Select** (ou la touche de ton choix) ouvre un menu rapide : clavier, capture, statistiques, son, **débit à chaud**, touches spéciales et commandes du PC, retour au menu (le jeu reste ouvert) ou fermeture du jeu.
+
+![Menu en jeu](docs/captures/8-menu-jeu.png)
+
+<sub>Image d'illustration : Star Wars Jedi: Survivor © EA / Lucasfilm.</sub>
 
 ## En cas de plantage
 

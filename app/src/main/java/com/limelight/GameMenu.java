@@ -44,6 +44,14 @@ public class GameMenu implements Game.GameMenuCallbacks {
         private final boolean withGameFocus;
         private final Runnable runnable;
 
+        public String label() {
+            return label;
+        }
+
+        public Runnable action() {
+            return runnable;
+        }
+
         public MenuOption(String label, boolean withGameFocus, Runnable runnable) {
             this.label = label;
             this.withGameFocus = withGameFocus;
@@ -153,6 +161,14 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     private void showSpecialKeysMenu() {
+        List<MenuOption> options = specialKeys();
+        options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
+
+        showMenuDialog(getString(R.string.game_menu_send_keys), options.toArray(new MenuOption[options.size()]));
+    }
+
+    /** The key combinations sent to the PC, then the imported ones. */
+    public List<MenuOption> specialKeys() {
         List<MenuOption> options = new ArrayList<>();
 
         if(!PreferenceConfiguration.readPreferences(game).disableDefaultExtraKeys){
@@ -237,9 +253,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 Toast.makeText(game,getString(R.string.wrong_import_format),Toast.LENGTH_SHORT).show();
             }
         }
-        options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
-
-        showMenuDialog(getString(R.string.game_menu_send_keys), options.toArray(new MenuOption[options.size()]));
+        return options;
     }
 
     private void showAdvancedMenu(GameInputDevice device) {

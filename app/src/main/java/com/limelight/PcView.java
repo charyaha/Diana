@@ -789,6 +789,12 @@ public class PcView extends AppCompatActivity {
         }).start();
     }
 
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        com.limelight.ui.Keys.follow(this, event);
+        return super.dispatchKeyEvent(event);
+    }
+
     private void doAppList(ComputerDetails computer, boolean newlyPaired, boolean showHiddenGames) {
         if (computer.state == ComputerDetails.State.OFFLINE) {
             Toast.makeText(PcView.this, getResources().getString(R.string.error_pc_offline), Toast.LENGTH_SHORT).show();
