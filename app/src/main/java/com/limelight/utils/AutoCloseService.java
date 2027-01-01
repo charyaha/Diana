@@ -42,6 +42,10 @@ public class AutoCloseService extends Service {
     public static java.util.concurrent.Executor worker = task -> new Thread(task).start();
     /** The game being counted down, one at a time: the last one left. */
     private static Intent pending;
+    /** Kept on disk too: the system may stop the application while the countdown runs. */
+    private static final String SAVED = "auto_close_game";
+    /** After the delay, the PC is tried again this often, for this long. */
+    static final long RETRY = 120000, PATIENCE = 3600000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable soon = this::warn;
@@ -56,9 +60,49 @@ public class AutoCloseService extends Service {
         }
     }
 
+    private static android.content.SharedPreferences memory(Context context) {
+        return context.getSharedPreferences("auto_close", MODE_PRIVATE);
+    }
+
+    private static void remember(Context context, Intent game, long until) {
+        byte[] cert = game.getByteArrayExtra(Game.EXTRA_SERVER_CERT);
+        memory(context).edit().clear()
+                .putString(Game.EXTRA_HOST, game.getStringExtra(Game.EXTRA_HOST))
+                .putInt(Game.EXTRA_PORT, game.getIntExtra(Game.EXTRA_PORT, NvHTTP.DEFAULT_HTTP_PORT))
+                .putInt(Game.EXTRA_HTTPS_PORT, game.getIntExtra(Game.EXTRA_HTTPS_PORT, 0))
+                .putString(Game.EXTRA_UNIQUEID, game.getStringExtra(Game.EXTRA_UNIQUEID))
+                .putString(Game.EXTRA_SERVER_CERT, cert == null ? null
+                        : android.util.Base64.encodeToString(cert, android.util.Base64.NO_WRAP))
+                .putInt(Game.EXTRA_APP_ID, game.getIntExtra(Game.EXTRA_APP_ID, -1))
+                .putString(Game.EXTRA_APP_NAME, game.getStringExtra(Game.EXTRA_APP_NAME))
+                .putString(Game.EXTRA_PC_UUID, game.getStringExtra(Game.EXTRA_PC_UUID))
+                .putLong(SAVED, until)
+                .apply();
+    }
+
+    /** The game still waiting to be closed, null when none or when it is too old to matter. */
+    static Intent remembered(Context context) {
+        android.content.SharedPreferences kept = memory(context);
+        String host = kept.getString(Game.EXTRA_HOST, null);
+        if (host == null || System.currentTimeMillis() > kept.getLong(SAVED, 0) + PATIENCE) {
+            return null;
+        }
+        String cert = kept.getString(Game.EXTRA_SERVER_CERT, null);
+        return new Intent().putExtra(Game.EXTRA_HOST, host)
+                .putExtra(Game.EXTRA_PORT, kept.getInt(Game.EXTRA_PORT, NvHTTP.DEFAULT_HTTP_PORT))
+                .putExtra(Game.EXTRA_HTTPS_PORT, kept.getInt(Game.EXTRA_HTTPS_PORT, 0))
+                .putExtra(Game.EXTRA_UNIQUEID, kept.getString(Game.EXTRA_UNIQUEID, null))
+                .putExtra(Game.EXTRA_SERVER_CERT, cert == null ? null
+                        : android.util.Base64.decode(cert, android.util.Base64.NO_WRAP))
+                .putExtra(Game.EXTRA_APP_ID, kept.getInt(Game.EXTRA_APP_ID, -1))
+                .putExtra(Game.EXTRA_APP_NAME, kept.getString(Game.EXTRA_APP_NAME, null))
+                .putExtra(Game.EXTRA_PC_UUID, kept.getString(Game.EXTRA_PC_UUID, null));
+    }
+
     /** The stream of this game screen was left without closing the game. */
     public static void left(Context context, Intent stream) {
         if (minutes(context) <= 0 || stream.getStringExtra(Game.EXTRA_HOST) == null) {
+            Journal.add("Fermeture automatique : désactivée ou adresse inconnue");
             return;
         }
         start(context, new Intent(context, AutoCloseService.class).setAction(START).putExtras(stream));
@@ -66,8 +110,10 @@ public class AutoCloseService extends Service {
 
     /** A stream starts or the game was closed: nothing left to do for this PC. */
     public static void forget(Context context, String pcUuid) {
-        if (pending != null && (pcUuid == null || pcUuid.equals(pending.getStringExtra(Game.EXTRA_PC_UUID)))) {
+        Intent waiting = pending != null ? pending : remembered(context);
+        if (waiting != null && (pcUuid == null || pcUuid.equals(waiting.getStringExtra(Game.EXTRA_PC_UUID)))) {
             pending = null;
+            memory(context).edit().clear().apply();
             context.stopService(new Intent(context, AutoCloseService.class));
         }
     }
@@ -91,6 +137,7 @@ public class AutoCloseService extends Service {
             cancelTimers();
             pending = intent;
             long delay = minutes(this) * 60000L;
+            remember(this, intent, System.currentTimeMillis() + delay);
             show(RUNNING, delay);
             hold(delay + 120000);
             handler.postDelayed(soon, Math.max(0, delay - 60000));
@@ -100,20 +147,32 @@ public class AutoCloseService extends Service {
             Journal.add("Fermeture automatique dans " + delay / 60000 + " min");
         } else {
             // Every start has to put a notification up, whatever it asks
+            // The system stopped us in between: the game is still on disk
+            if (pending == null) {
+                pending = remembered(this);
+            }
             show(RUNNING, 0);
-            if (CLOSE.equals(action) && pending != null) {
+            long left = memory(this).getLong(SAVED, 0) - System.currentTimeMillis();
+            if (action == null && pending != null && left > 0) {
+                // Restarted before its time: the countdown goes on
+                show(RUNNING, left);
+                hold(left + 120000);
+                handler.postDelayed(due, left);
+                alarm(left + 5000);
+            } else if ((CLOSE.equals(action) || action == null) && pending != null) {
                 close();
             } else {
                 if (KEEP.equals(action)) {
                     Journal.add("Fermeture automatique : jeu gardé");
                     pending = null;
+                    memory(this).edit().clear().apply();
                 }
                 if (pending == null) {
                     stopSelf();
                 }
             }
         }
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     private void warn() {
@@ -133,11 +192,22 @@ public class AutoCloseService extends Service {
         hold(90000);
         Context context = getApplicationContext();
         worker.execute(() -> {
-            quit(context, game);
+            boolean done = quit(context, game);
             handler.post(() -> {
-                // Another game may have been left in the meantime
-                if (pending == null) {
+                // Another game may have been left, or this one played again, in the meantime
+                if (pending != null) {
+                    return;
+                }
+                if (done || remembered(context) == null) {
+                    memory(context).edit().clear().apply();
                     stopSelf();
+                } else {
+                    // The console asleep without Wi-Fi, the PC busy: try again later
+                    pending = game;
+                    release();
+                    show(RUNNING, RETRY);
+                    handler.postDelayed(due, RETRY);
+                    alarm(RETRY + 5000);
                 }
             });
         });

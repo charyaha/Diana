@@ -31,4 +31,10 @@
     <string name="shortcut_other">altro controller</string>
     <string name="shortcut_press">Premi i tuoi tasti, poi rilascia.\nUn solo tasto: tienilo premuto un secondo in gioco.</string>
     <string name="keys_leave_own">Menu del gioco: %1$s</string>
+    <string name="menu_continue">Continua a giocare</string>
+    <string name="menu_continue_detail">Torna al gioco</string>
+    <string name="menu_disconnect_timed">Il gioco resta aperto sul PC, chiuso tra %1$d min</string>
+    <string name="menu_disconnect_detail">Il gioco resta aperto sul PC</string>
+    <string name="menu_quit_detail">Chiude il gioco sul PC. Ricordati di salvare.</string>
+    <string name="menu_options_detail">Tastiera, statistiche, comandi</string>
 </resources>

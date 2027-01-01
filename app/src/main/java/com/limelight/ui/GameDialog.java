@@ -32,8 +32,15 @@ public final class GameDialog {
         final String label;
         final Runnable action;
 
+        final String detail;
+
         public Option(String label, Runnable action) {
+            this(label, null, action);
+        }
+
+        public Option(String label, String detail, Runnable action) {
             this.label = label;
+            this.detail = detail;
             this.action = action;
         }
     }
@@ -59,6 +66,16 @@ public final class GameDialog {
     /** The same window for a PC: no cover, its state under the name. */
     public static Dialog showPc(Activity activity, String name, String state, int colour, List<Option> options) {
         return new GameDialog(activity).build(null, name, 0, state, colour, options);
+    }
+
+    private String under;
+
+    /** The choices while a game runs, the first one going back to it. */
+    public static Dialog showLeave(Activity activity, String pcUuid, String name, int appId,
+                                   String subtitle, List<Option> options) {
+        GameDialog dialog = new GameDialog(activity);
+        dialog.under = subtitle;
+        return dialog.build(pcUuid, name, appId, null, 0, options);
     }
 
     private Dialog build(String pcUuid, String name, int appId, String badgeText, int badgeColour,
@@ -97,6 +114,11 @@ public final class GameDialog {
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         side.addView(title, at(-1, -2, 0));
+        if (under != null) {
+            TextView line = text(under, 26, 0xFFA9A1B8);
+            line.setTypeface(Typeface.DEFAULT);
+            side.addView(line, at(-1, -2, 4));
+        }
         if (badgeText != null) {
             TextView badge = text(badgeText, 24, 0xFF06210F);
             badge.setAllCaps(true);
@@ -134,6 +156,25 @@ public final class GameDialog {
 
     private TextView button(Option option, Dialog dialog) {
         TextView view = text(option.label, 30, Color.WHITE);
+        if (option.detail != null) {
+            android.text.SpannableString both = new android.text.SpannableString(option.label + "\n" + option.detail);
+            int from = option.label.length();
+            both.setSpan(new android.text.style.RelativeSizeSpan(0.74f), from, both.length(), 0);
+            both.setSpan(new android.text.style.StyleSpan(Typeface.NORMAL) {
+                @Override
+                public void updateDrawState(android.text.TextPaint paint) {
+                    // Lighter than the label, and still readable on the white of the chosen one
+                    paint.setTypeface(Typeface.DEFAULT);
+                    paint.setAlpha(170);
+                }
+
+                @Override
+                public void updateMeasureState(android.text.TextPaint paint) {
+                    paint.setTypeface(Typeface.DEFAULT);
+                }
+            }, from, both.length(), 0);
+            view.setText(both);
+        }
         view.setTag(TAG);
         view.setGravity(Gravity.CENTER_VERTICAL);
         StateListDrawable look = new StateListDrawable();

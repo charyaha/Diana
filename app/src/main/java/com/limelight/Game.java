@@ -4336,7 +4336,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
-    private AlertDialog leaveDialog;
+    private android.app.Dialog leaveDialog;
 
     // The player's own buttons for leaving, the menu, disconnecting and quitting
     private final com.limelight.utils.Shortcuts.Watch shortcuts =
@@ -4369,27 +4369,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (leaveDialog != null && leaveDialog.isShowing()) {
             return;
         }
-        Context context = isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null
+        android.app.Activity window = isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null
                 ? ExternalDisplayControlActivity.instance : this;
-        String[] choices = {
-                getString(R.string.leave_keep_running),
-                getString(R.string.leave_close_game),
-                getString(R.string.leave_options),
-                getString(R.string.leave_cancel)
-        };
-        leaveDialog = new AlertDialog.Builder(context)
-                .setTitle(R.string.leave_title)
-                .setItems(choices, (dialog, which) -> {
-                    if (which == 0) {
-                        disconnect();
-                    } else if (which == 1) {
-                        quitOnStop = true;
-                        finish();
-                    } else if (which == 2) {
-                        showGameMenu(device);
-                    }
-                })
-                .show();
+        int later = com.limelight.utils.AutoCloseService.minutes(this);
+        java.util.List<com.limelight.ui.GameDialog.Option> options = new java.util.ArrayList<>();
+        // The safe choice comes first and has the selection
+        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.menu_continue),
+                getString(R.string.menu_continue_detail), () -> { }));
+        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.leave_keep_running),
+                later > 0 ? getString(R.string.menu_disconnect_timed, later)
+                        : getString(R.string.menu_disconnect_detail), this::disconnect));
+        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.game_close),
+                getString(R.string.menu_quit_detail), () -> {
+            quitOnStop = true;
+            finish();
+        }));
+        options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.leave_options),
+                getString(R.string.menu_options_detail), () -> showGameMenu(device)));
+        String under = com.limelight.utils.StreamMode.summary(this);
+        leaveDialog = com.limelight.ui.GameDialog.showLeave(window,
+                getIntent().getStringExtra(EXTRA_PC_UUID), appName != null ? appName : "",
+                appId, pcName != null ? pcName + "  \u00b7  " + under : under, options);
     }
 
     public void disconnect() {

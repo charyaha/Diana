@@ -95,17 +95,17 @@ public final class Shortcuts {
             case KeyEvent.KEYCODE_BUTTON_Y:
                 return sony ? "\u25B3" : nintendo ? "X" : "Y";
             case KeyEvent.KEYCODE_BUTTON_L1:
-                return nintendo ? "L" : "L1";
+                return nintendo ? "L" : sony ? "L1" : "LB";
             case KeyEvent.KEYCODE_BUTTON_R1:
-                return nintendo ? "R" : "R1";
+                return nintendo ? "R" : sony ? "R1" : "RB";
             case KeyEvent.KEYCODE_BUTTON_L2:
-                return nintendo ? "ZL" : "L2";
+                return nintendo ? "ZL" : sony ? "L2" : "LT";
             case KeyEvent.KEYCODE_BUTTON_R2:
-                return nintendo ? "ZR" : "R2";
+                return nintendo ? "ZR" : sony ? "R2" : "RT";
             case KeyEvent.KEYCODE_BUTTON_THUMBL:
-                return "L3";
+                return sony || nintendo ? "L3" : "LS";
             case KeyEvent.KEYCODE_BUTTON_THUMBR:
-                return "R3";
+                return sony || nintendo ? "R3" : "RS";
             case KeyEvent.KEYCODE_BUTTON_SELECT:
                 return nintendo ? "\u2212" : sony ? "Create" : "Select";
             case KeyEvent.KEYCODE_BUTTON_START:

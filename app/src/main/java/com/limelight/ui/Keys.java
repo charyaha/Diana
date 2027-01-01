@@ -110,11 +110,11 @@ public final class Keys extends View {
         boolean nintendo = "switch".equals(style);
         boolean sony = "ps".equals(style);
         if (key == SHOULDERS) {
-            return nintendo ? "L R" : "L1 R1";
+            return nintendo ? "L/R" : sony ? "L1/R1" : "LB/RB";
         } else if (key == L) {
-            return nintendo ? "L" : "L1";
+            return nintendo ? "L" : sony ? "L1" : "LB";
         } else if (key == R1) {
-            return nintendo ? "R" : "R1";
+            return nintendo ? "R" : sony ? "R1" : "RB";
         } else if (key == SELECT_BUTTON) {
             return nintendo ? "\u2212" : sony ? "Create" : "Select";
         } else if (key == START) {
