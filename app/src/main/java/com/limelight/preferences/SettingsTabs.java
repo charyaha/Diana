@@ -82,7 +82,7 @@ final class SettingsTabs {
 
     // What a player meets while a game runs or once it is left
     private static final Set<String> IN_GAME = new HashSet<>(Arrays.asList(
-            "auto_close_minutes", "checkbox_enable_quit_dialog", "checkbox_enable_floating_button",
+            "checkbox_enable_floating_button",
             "checkbox_enable_post_stream_toast"));
     // The on-screen keyboard goes with the other ways of typing and touching
     private static final Set<String> KEYBOARD = new HashSet<>(Arrays.asList(

@@ -222,7 +222,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private boolean quitOnStop = false;
     // The game really ran: leaving it starts the countdown that closes it
-    private boolean streamed;
     private boolean isHidingOverlays;
     private boolean floatingButtonShown;
     private boolean overlayToggleZoomButtonShown;
@@ -362,7 +361,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         super.onCreate(savedInstanceState);
 
         instance = this;
-        com.limelight.utils.AutoCloseService.forget(this, getIntent().getStringExtra(EXTRA_PC_UUID));
         timerHandler = new Handler(Looper.getMainLooper());
 
         UiHelper.setLocale(this);
@@ -1820,12 +1818,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             displayedFailureDialog = true;
             conn.abortWait();
             stopConnection();
-            if (streamed) {
-                streamed = false;
-                if (!quitOnStop) {
-                    com.limelight.utils.AutoCloseService.left(this, getIntent());
-                }
-            }
             String message = null;
             String selectedVideoFormat = "";
 
@@ -3758,7 +3750,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
 
                 connected = true;
-                streamed = true;
                 connecting = false;
                 updatePipAutoEnter();
                 controllerHandler.announceChosenPads();
@@ -4371,14 +4362,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         android.app.Activity window = isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null
                 ? ExternalDisplayControlActivity.instance : this;
-        int later = com.limelight.utils.AutoCloseService.minutes(this);
         java.util.List<com.limelight.ui.GameDialog.Option> options = new java.util.ArrayList<>();
         // The safe choice comes first and has the selection
         options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.menu_continue),
                 getString(R.string.menu_continue_detail), () -> { }));
         options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.leave_keep_running),
-                later > 0 ? getString(R.string.menu_disconnect_timed, later)
-                        : getString(R.string.menu_disconnect_detail), this::disconnect));
+                getString(R.string.menu_disconnect_detail), this::disconnect));
         options.add(new com.limelight.ui.GameDialog.Option(getString(R.string.game_close),
                 getString(R.string.menu_quit_detail), () -> {
             quitOnStop = true;

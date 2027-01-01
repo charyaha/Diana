@@ -276,11 +276,6 @@
         </provider>
 
         <service android:name=".utils.VpnGuardService" android:exported="false" />
-        <service android:name=".utils.AutoCloseService" android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Closes the game left running on the PC after the chosen delay" />
-        </service>
         <service android:name=".utils.PadService" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

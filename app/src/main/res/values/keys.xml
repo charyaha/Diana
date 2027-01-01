@@ -43,7 +43,6 @@
     <string name="keys_leave_own">Game menu: %1$s</string>
     <string name="menu_continue">Keep playing</string>
     <string name="menu_continue_detail">Back to the game</string>
-    <string name="menu_disconnect_timed">The game stays open on the PC, closed in %1$d min</string>
     <string name="menu_disconnect_detail">The game stays open on the PC</string>
     <string name="menu_quit_detail">Closes the game on the PC. Remember to save.</string>
     <string name="menu_options_detail">Keyboard, statistics, controls</string>

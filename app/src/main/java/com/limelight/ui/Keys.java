@@ -63,6 +63,16 @@ public final class Keys extends View {
         add(activity.findViewById(android.R.id.content), makeRoom, items);
     }
 
+    /** Starts the hints of a screen under the left edge of what is above them. */
+    public static void indent(Activity activity, int pixels) {
+        View keys = activity.findViewById(android.R.id.content).findViewWithTag(TAG);
+        if (keys != null) {
+            ViewGroup.MarginLayoutParams place = (ViewGroup.MarginLayoutParams) keys.getLayoutParams();
+            place.leftMargin = pixels;
+            keys.setLayoutParams(place);
+        }
+    }
+
     /** At the bottom left of a window already shown. */
     public static <T extends Dialog> T on(T dialog) {
         if (dialog != null && dialog.getWindow() != null) {

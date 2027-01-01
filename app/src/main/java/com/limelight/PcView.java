@@ -129,6 +129,7 @@ public class PcView extends AppCompatActivity {
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
         com.limelight.ui.Keys.corner(this, false, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.OPTIONS);
+        com.limelight.ui.Keys.indent(this, com.limelight.ui.PcScreen.margin(this));
 
         UiHelper.notifyNewRootView(this);
 

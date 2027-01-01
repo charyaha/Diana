@@ -74,6 +74,12 @@ public final class PcScreen extends FrameLayout {
     private String shownArt = "";
     private boolean focused;
 
+    /** The space left of the screen's content, in pixels. */
+    public static int margin(Context context) {
+        android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        return Math.round(92 * Math.min(metrics.widthPixels / 1600f, metrics.heightPixels / 900f));
+    }
+
     /** A button that knows which PC it acts on, for the options menu. */
     /** The PC a button or a card stands for, -1 for anything else. */
     public static int positionOf(android.view.View view) {
@@ -111,7 +117,7 @@ public final class PcScreen extends FrameLayout {
         LinearLayout hero = new LinearLayout(activity);
         hero.setOrientation(LinearLayout.VERTICAL);
         LayoutParams place = new LayoutParams(px(1000), -2);
-        place.setMargins(px(92), px(170), 0, 0);
+        place.setMargins(px(92), px(140), 0, 0);
         addView(hero, place);
 
         status = text(new TextView(activity), 27, 0xFF86EFAC, false);
@@ -151,7 +157,7 @@ public final class PcScreen extends FrameLayout {
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         cover.addView(art, new LayoutParams(-1, -1));
         LayoutParams side = new LayoutParams(px(340), px(510), Gravity.END | Gravity.TOP);
-        side.setMargins(0, px(155), px(120), 0);
+        side.setMargins(0, px(125), px(120), 0);
         addView(cover, side);
 
         LinearLayout tray = new LinearLayout(activity);
@@ -164,7 +170,8 @@ public final class PcScreen extends FrameLayout {
         scroll.addView(bar);
         tray.addView(scroll, new LinearLayout.LayoutParams(0, -2, 1));
         LayoutParams bottom = new LayoutParams(-1, px(130), Gravity.BOTTOM);
-        bottom.setMargins(px(92), 0, px(92), px(48));
+        // Room underneath for the key hints, which must not touch the row
+        bottom.setMargins(px(92), 0, px(92), px(90));
         addView(tray, bottom);
 
         more.setOnClickListener(v -> activity.openContextMenu(v));
