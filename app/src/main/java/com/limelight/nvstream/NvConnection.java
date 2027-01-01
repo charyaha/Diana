@@ -381,6 +381,12 @@ public class NvConnection {
             }
         }
         
+        // A game being closed must be neither resumed nor closed twice over: wait for it
+        if (NvHTTP.closing() && h.getCurrentGame(serverInfo) != 0 &&
+                !Objects.equals(NvApp.REMOTE_INPUT_UUID, app.getAppUUID())) {
+            return waitAndLaunch(h, context, true);
+        }
+
         // If there's a game running, resume it
         if (h.getCurrentGame(serverInfo) != 0 || (h.getCurrentGameUUID(serverInfo) != null && !h.getCurrentGameUUID(serverInfo).isEmpty())) {
             try {

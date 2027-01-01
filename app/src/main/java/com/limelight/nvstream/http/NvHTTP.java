@@ -902,6 +902,7 @@ public class NvHTTP {
                 (verb.equals("resume") && !getXmlString(xmlStr, "resume", true).equals("0")))) {
             // sessionUrl0 will be missing for older GFE versions
             context.rtspSessionUrl = getXmlString(xmlStr, "sessionUrl0", false);
+            quitAskedAt = 0;
             return true;
         }
         else {
@@ -909,9 +910,19 @@ public class NvHTTP {
         }
     }
     
+    // When this device last asked a PC to quit, 0 once a game has started again
+    private static volatile long quitAskedAt;
+
+    /** A quit asked moments ago: the PC may still report the game while it closes. */
+    public static boolean closing() {
+        return quitAskedAt != 0 && System.nanoTime() - quitAskedAt < 30_000_000_000L;
+    }
+
     public boolean quitApp() throws IOException, XmlPullParserException {
+        quitAskedAt = System.nanoTime();
         String xmlStr = openHttpConnectionToString(httpClientLongConnectNoReadTimeout, getHttpsUrl(true), "cancel");
         if (getXmlString(xmlStr, "cancel", true).equals("0")) {
+            quitAskedAt = 0;
             return false;
         }
 

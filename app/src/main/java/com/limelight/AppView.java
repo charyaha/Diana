@@ -958,7 +958,8 @@ public class AppView extends AppCompatActivity {
             }
         };
 
-        if (lastRunningAppId == 0) {
+        if (lastRunningAppId == 0 || com.limelight.nvstream.http.NvHTTP.closing()) {
+            // Already closing: nothing left to ask, the loading screen waits for the PC
             checked.run();
         } else if (lastRunningAppId == app.app.getAppId() ||
                 NvApp.REMOTE_INPUT_UUID.equals(app.app.getAppUUID())) {
