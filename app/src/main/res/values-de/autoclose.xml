@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoclose_title">Spiel wird bald beendet</string>
+    <string name="autoclose_soon">Das Spiel wird in weniger als einer Minute beendet</string>
+    <string name="autoclose_keep">Spiel behalten</string>
+    <string name="autoclose_setting">Offen gelassenes Spiel beenden</string>
+    <string name="autoclose_summary">Nach dem Verlassen des Streams. Nicht Gespeichertes geht verloren, auch wenn du am PC weiterspielst.</string>
+    <string-array name="autoclose_names">
+        <item>Nie</item>
+        <item>5 min</item>
+        <item>15 min</item>
+        <item>30 min</item>
+    </string-array>
+</resources>

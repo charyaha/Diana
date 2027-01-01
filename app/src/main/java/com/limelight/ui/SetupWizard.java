@@ -49,7 +49,7 @@ import java.util.List;
  */
 public final class SetupWizard extends Dialog {
     private static final int WELCOME = 0, COMPUTER = 1, PAIRING = 2, ACCESS = 3, WIREGUARD = 4,
-            TAILSCALE = 5, PICTURE = 6, DONE = 7;
+            TAILSCALE = 5, PICTURE = 6, DONE = 7, KEYS = 8;
 
     private final PcView activity;
     private final float unit;
@@ -173,10 +173,13 @@ public final class SetupWizard extends Dialog {
         switch (step) {
             case COMPUTER:
                 if (welcome) {
-                    go(WELCOME);
+                    go(KEYS);
                 } else {
                     dismiss();
                 }
+                break;
+            case KEYS:
+                go(WELCOME);
                 break;
             case PAIRING:
             case ACCESS:
@@ -223,6 +226,9 @@ public final class SetupWizard extends Dialog {
             case WELCOME:
                 first = showWelcome();
                 break;
+            case KEYS:
+                first = showKeys();
+                break;
             case COMPUTER:
                 first = showComputers();
                 break;
@@ -256,7 +262,7 @@ public final class SetupWizard extends Dialog {
 
     private void stepper() {
         steps.removeAllViews();
-        if (step == WELCOME) {
+        if (step == WELCOME || step == KEYS) {
             return;
         }
         int[] names = {R.string.setup_step_computer, R.string.setup_step_pairing, R.string.setup_step_access,
@@ -290,9 +296,47 @@ public final class SetupWizard extends Dialog {
             cards.addView(card, side(i, -1));
         }
         content.addView(cards);
-        View add = button(text(R.string.setup_add), "add", () -> go(COMPUTER));
+        View add = button(text(R.string.setup_add), "add", () -> go(KEYS));
         button(text(R.string.setup_later), "later", this::dismiss);
         return add;
+    }
+
+    private View showKeys() {
+        head(text(R.string.setup_keys_title), text(R.string.setup_keys_text));
+        String chosen = android.preference.PreferenceManager.getDefaultSharedPreferences(activity)
+                .getString(Keys.PREF, "xbox");
+        LinearLayout cards = row();
+        String[] styles = {"xbox", "ps", "switch"};
+        String[] names = activity.getResources().getStringArray(R.array.keys_style_names);
+        View first = null;
+        for (int i = 0; i < styles.length; i++) {
+            String style = styles[i];
+            LinearLayout card = panel();
+            card.addView(label(names[i], 31, Color.WHITE, true));
+            card.addView(Keys.preview(activity, style, Keys.SELECT, Keys.BACK), below(24));
+            card.setFocusable(true);
+            card.setClickable(true);
+            card.setTag(style);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                card.setDefaultFocusHighlightEnabled(false);
+            }
+            android.graphics.drawable.StateListDrawable look = new android.graphics.drawable.StateListDrawable();
+            look.addState(new int[]{android.R.attr.state_focused}, shape(0x40FF8A4C, 26));
+            look.addState(new int[]{android.R.attr.state_pressed}, shape(0x40FF8A4C, 26));
+            look.addState(new int[0], shape(0x17FFFFFF, 26));
+            card.setBackground(look);
+            card.setOnClickListener(v -> {
+                android.preference.PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                        .putString(Keys.PREF, style).apply();
+                go(COMPUTER);
+            });
+            cards.addView(card, side(i, -1));
+            if (first == null || style.equals(chosen)) {
+                first = card;
+            }
+        }
+        content.addView(cards);
+        return first;
     }
 
     private List<ComputerDetails> list() {

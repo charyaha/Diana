@@ -306,6 +306,7 @@ public class AppView extends AppCompatActivity {
         setContentView(R.layout.activity_app_view);
         com.limelight.ui.Keys.corner(this, false, com.limelight.ui.Keys.PLAY, com.limelight.ui.Keys.OPTIONS,
                 com.limelight.ui.Keys.BACK, com.limelight.ui.Keys.TABS);
+        askForNotifications();
 
         // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -602,6 +603,18 @@ public class AppView extends AppCompatActivity {
                     Toast.makeText(this, R.string.file_export_cancelled, Toast.LENGTH_SHORT).show();
                 }
             }
+        }
+    }
+
+    /** Once: without it the countdown before a left game is closed cannot be seen. */
+    private void askForNotifications() {
+        android.content.SharedPreferences prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(this);
+        if (Build.VERSION.SDK_INT >= 33 && com.limelight.utils.AutoCloseService.minutes(this) > 0
+                && !prefs.getBoolean("asked_notifications", false)
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            prefs.edit().putBoolean("asked_notifications", true).apply();
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7);
         }
     }
 

@@ -184,6 +184,16 @@ public final class LaunchScreen {
         FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
         corner.setMargins(px(48), 0, 0, px(24));
         root.addView(com.limelight.ui.Keys.bar(activity, com.limelight.ui.Keys.CANCEL), corner);
+        // Nobody guesses the combination: it is shown while the game loads
+        LinearLayout leave = new LinearLayout(activity);
+        leave.setGravity(Gravity.CENTER_VERTICAL);
+        leave.addView(text(activity.getString(R.string.keys_leave), 24, 0xFFC9C2D6, false));
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
+        gap.leftMargin = px(16);
+        leave.addView(com.limelight.ui.Keys.bar(activity, com.limelight.ui.Keys.LEAVE), gap);
+        FrameLayout.LayoutParams other = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        other.setMargins(0, 0, px(48), px(24));
+        root.addView(leave, other);
         dialog.setContentView(root, new ViewGroup.LayoutParams(-1, -1));
         dialog.setCancelable(true);
         dialog.setCanceledOnTouchOutside(false);

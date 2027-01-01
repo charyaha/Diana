@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoclose_title">Cierre del juego programado</string>
+    <string name="autoclose_soon">El juego se cierra en menos de un minuto</string>
+    <string name="autoclose_keep">Mantener el juego</string>
+    <string name="autoclose_setting">Cerrar el juego que queda abierto</string>
+    <string name="autoclose_summary">Tras salir del streaming. Se pierde el progreso no guardado, aunque sigas jugando en el PC.</string>
+    <string-array name="autoclose_names">
+        <item>Nunca</item>
+        <item>5 min</item>
+        <item>15 min</item>
+        <item>30 min</item>
+    </string-array>
+</resources>

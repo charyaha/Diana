@@ -221,6 +221,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private float lastAbsTouchDownX, lastAbsTouchDownY;
 
     private boolean quitOnStop = false;
+    // The game really ran: leaving it starts the countdown that closes it
+    private boolean streamed;
     private boolean isHidingOverlays;
     private boolean floatingButtonShown;
     private boolean overlayToggleZoomButtonShown;
@@ -360,6 +362,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         super.onCreate(savedInstanceState);
 
         instance = this;
+        com.limelight.utils.AutoCloseService.forget(this, getIntent().getStringExtra(EXTRA_PC_UUID));
         timerHandler = new Handler(Looper.getMainLooper());
 
         UiHelper.setLocale(this);
@@ -1814,6 +1817,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             displayedFailureDialog = true;
             conn.abortWait();
             stopConnection();
+            if (streamed) {
+                streamed = false;
+                if (!quitOnStop) {
+                    com.limelight.utils.AutoCloseService.left(this, getIntent());
+                }
+            }
             String message = null;
             String selectedVideoFormat = "";
 
@@ -3740,6 +3749,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
 
                 connected = true;
+                streamed = true;
                 connecting = false;
                 updatePipAutoEnter();
                 controllerHandler.announceChosenPads();

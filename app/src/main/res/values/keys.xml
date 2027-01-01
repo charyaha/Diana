@@ -21,4 +21,7 @@
         <item>ps</item>
         <item>switch</item>
     </string-array>
+    <string name="keys_leave">Quit the game: press together</string>
+    <string name="setup_keys_title">Which buttons should be shown?</string>
+    <string name="setup_keys_text">Only the drawings change. You can change this later in the settings.</string>
 </resources>

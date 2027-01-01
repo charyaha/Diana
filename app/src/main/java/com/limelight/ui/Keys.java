@@ -22,6 +22,8 @@ public final class Keys extends View {
     public static final String PREF = "key_glyphs";
     /** Bottom button, left button, right button, the two shoulders. */
     private static final int BOTTOM = 0, LEFT = 1, RIGHT = 2, SHOULDERS = 3;
+    /** The four of the combination that leaves a game, drawn without words. */
+    private static final int L = 4, R1 = 5, SELECT_BUTTON = 6, START = 7;
     private static final String TAG = "keys";
 
     public static final int[] SELECT = {BOTTOM, R.string.keys_select};
@@ -30,8 +32,10 @@ public final class Keys extends View {
     public static final int[] BACK = {RIGHT, R.string.keys_back};
     public static final int[] CANCEL = {RIGHT, R.string.keys_cancel};
     public static final int[] TABS = {SHOULDERS, R.string.keys_tabs};
+    public static final int[][] LEAVE = {{L, 0}, {R1, 0}, {SELECT_BUTTON, 0}, {START, 0}};
 
     private final int[][] items;
+    private String forced;
     private final float unit;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -45,6 +49,13 @@ public final class Keys extends View {
 
     public static Keys bar(Context context, int[]... items) {
         return new Keys(context, items);
+    }
+
+    /** The drawings of one style whatever the setting says, to choose between them. */
+    public static Keys preview(Context context, String style, int[]... items) {
+        Keys keys = new Keys(context, items);
+        keys.forced = style;
+        return keys;
     }
 
     /** At the bottom left of a screen; the content makes room for it when asked to. */
@@ -90,13 +101,24 @@ public final class Keys extends View {
     }
 
     private String style() {
-        return PreferenceManager.getDefaultSharedPreferences(getContext()).getString(PREF, "xbox");
+        return forced != null ? forced
+                : PreferenceManager.getDefaultSharedPreferences(getContext()).getString(PREF, "xbox");
     }
 
     /** What is printed in a button, null for the PlayStation shapes. */
     static String letter(String style, int key) {
+        boolean nintendo = "switch".equals(style);
+        boolean sony = "ps".equals(style);
         if (key == SHOULDERS) {
-            return "switch".equals(style) ? "L R" : "L1 R1";
+            return nintendo ? "L R" : "L1 R1";
+        } else if (key == L) {
+            return nintendo ? "L" : "L1";
+        } else if (key == R1) {
+            return nintendo ? "R" : "R1";
+        } else if (key == SELECT_BUTTON) {
+            return nintendo ? "\u2212" : sony ? "Create" : "Select";
+        } else if (key == START) {
+            return nintendo ? "+" : sony ? "Options" : "Start";
         }
         if ("ps".equals(style)) {
             return null;
@@ -105,12 +127,12 @@ public final class Keys extends View {
     }
 
     private float glyphWidth(int key) {
-        if (key != SHOULDERS) {
+        if (key < SHOULDERS) {
             return 40 * unit;
         }
         paint.setTextSize(20 * unit);
         paint.setTypeface(Typeface.DEFAULT_BOLD);
-        return paint.measureText(letter(style(), key)) + 24 * unit;
+        return Math.max(40 * unit, paint.measureText(letter(style(), key)) + 24 * unit);
     }
 
     private float words(int id) {
@@ -123,7 +145,8 @@ public final class Keys extends View {
     protected void onMeasure(int widthSpec, int heightSpec) {
         float width = 0;
         for (int[] item : items) {
-            width += glyphWidth(item[0]) + 10 * unit + words(item[1]) + 34 * unit;
+            width += glyphWidth(item[0]) + (item[1] == 0 ? 30 * unit
+                    : 10 * unit + words(item[1]) + 34 * unit);
         }
         setMeasuredDimension(resolveSize((int) Math.ceil(width), widthSpec), high());
     }
@@ -143,7 +166,7 @@ public final class Keys extends View {
             String letter = letter(style, item[0]);
             float centre = x + wide / 2;
             if (letter != null) {
-                paint.setTextSize((item[0] == SHOULDERS ? 20 : 24) * unit);
+                paint.setTextSize((item[0] >= SHOULDERS ? 20 : 24) * unit);
                 paint.setTypeface(Typeface.DEFAULT_BOLD);
                 paint.setTextAlign(Paint.Align.CENTER);
                 canvas.drawText(letter, centre, middle - (paint.ascent() + paint.descent()) / 2, paint);
@@ -161,6 +184,16 @@ public final class Keys extends View {
                     canvas.drawCircle(centre, middle, 9 * unit, paint);
                 }
                 paint.setStyle(Paint.Style.FILL);
+            }
+            if (item[1] == 0) {
+                if (item != items[items.length - 1]) {
+                    paint.setTextSize(24 * unit);
+                    paint.setColor(0xFFA9A1B8);
+                    canvas.drawText("+", x + wide + 8 * unit,
+                            middle - (paint.ascent() + paint.descent()) / 2, paint);
+                }
+                x += wide + 30 * unit;
+                continue;
             }
             x += wide + 10 * unit;
             paint.setColor(0xFFA9A1B8);
