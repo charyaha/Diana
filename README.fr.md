@@ -59,6 +59,7 @@ Les manettes Bluetooth restent allumées quand la console dort. Avec Diana, elle
 ## ⚡ Le reste est automatique
 
 - **VPN :** allumé quand vous quittez la maison, coupé quand vous quittez Diana. WireGuard est intégré ; Tailscale est possible (pas encore éprouvé).
+- **Fonds d'écran :** un mur avec les jaquettes de vos jeux, le paysage Diana, un fond sombre, ou une de vos images.
 - **Lanceur :** un raccourci par jeu, créé et supprimé tout seul. Vos jeux PC sont rangés avec le reste, par exemple dans Beacon.
 
 ## 🎮 La recette

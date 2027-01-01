@@ -59,6 +59,7 @@ Bluetooth gamepads stay on while the handheld sleeps. With Diana they **switch o
 ## ⚡ The rest is automatic
 
 - **VPN:** on when you leave home, off when you leave Diana. WireGuard is built in; Tailscale is possible (not proven yet).
+- **Wallpapers:** a wall of your own game covers, the Diana landscape, plain dark, or one of your pictures.
 - **Launcher:** one shortcut per game, created and deleted for you. Your PC games sit with everything else, for instance in Beacon.
 
 ## 🎮 The recipe
