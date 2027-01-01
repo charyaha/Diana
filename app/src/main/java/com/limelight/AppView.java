@@ -945,24 +945,27 @@ public class AppView extends AppCompatActivity {
     }
 
     private void launch(AppObject app, View card) {
-        // Only open the context menu if something is running, otherwise start it
-        if (lastRunningAppId != 0) {
-            if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
-                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
-            } else {
-                openContextMenu(card);
-            }
-        } else {
+        // A starts at once; only another game already running asks first. The options are on X.
+        Runnable start = () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder,
+                prefConfig.useVirtualDisplay);
+        Runnable checked = () -> {
             if (prefConfig.useVirtualDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
-                UiHelper.displayVdisplayConfirmationDialog(
-                        AppView.this,
-                        computer,
+                UiHelper.displayVdisplayConfirmationDialog(AppView.this, computer,
                         () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
-                        null
-                );
+                        null);
             } else {
-                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+                start.run();
             }
+        };
+
+        if (lastRunningAppId == 0) {
+            checked.run();
+        } else if (lastRunningAppId == app.app.getAppId() ||
+                NvApp.REMOTE_INPUT_UUID.equals(app.app.getAppUUID())) {
+            // Resuming, or taking the controls only, closes nothing
+            start.run();
+        } else {
+            UiHelper.displayQuitConfirmationDialog(AppView.this, checked, null);
         }
     }
 
