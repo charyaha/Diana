@@ -85,7 +85,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"
         android:layout_marginTop="14dp"
-        android:layout_marginEnd="46dp"
+        android:layout_marginEnd="@dimen/top_side"
         android:orientation="horizontal">
 
         <TextView
@@ -144,7 +144,7 @@
                 android:drawableTint="@color/focus_content" />
             <ImageView
             android:id="@+id/bluetoothButton"
-            android:layout_width="44dp"
+            android:layout_width="@dimen/top_icon"
             android:layout_height="40dp"
             android:scaleType="center"
             android:defaultFocusHighlightEnabled="false"

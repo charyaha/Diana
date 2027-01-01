@@ -336,6 +336,9 @@ public class AppView extends AppCompatActivity {
             }
         });
         findViewById(R.id.updateButton).setOnClickListener(view -> com.limelight.utils.Updater.install(this));
+        View.OnLayoutChangeListener fit = (v, l, t, r, b, ol, ot, or, ob) -> fitTabs();
+        findViewById(R.id.tabs).addOnLayoutChangeListener(fit);
+        findViewById(R.id.topBar).addOnLayoutChangeListener(fit);
         findViewById(R.id.tabGames).setOnClickListener(view -> chooseTab(false));
         findViewById(R.id.tabOthers).setOnClickListener(view -> chooseTab(true));
 
@@ -453,6 +456,20 @@ public class AppView extends AppCompatActivity {
     public boolean dispatchTouchEvent(MotionEvent event) {
         com.limelight.binding.input.BuiltinGamepad.lead = -1;
         return super.dispatchTouchEvent(event);
+    }
+
+    /** The tabs stay in the middle unless the console's bubble grows into them. */
+    private void fitTabs() {
+        View tabs = findViewById(R.id.tabs);
+        View bar = findViewById(R.id.topBar);
+        View left = findViewById(R.id.settingsButton);
+        if (tabs == null || bar == null || left == null || tabs.getWidth() == 0) {
+            return;
+        }
+        int gap = Math.round(6 * getResources().getDisplayMetrics().density);
+        int over = tabs.getRight() + gap - bar.getLeft();
+        int room = tabs.getLeft() - gap - left.getRight();
+        tabs.setTranslationX(-Math.max(0, Math.min(over, room)));
     }
 
     private void showTabs() {

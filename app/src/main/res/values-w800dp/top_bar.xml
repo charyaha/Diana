@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top bars where there is room, the console included -->
+<resources>
+    <dimen name="top_side">46dp</dimen>
+    <dimen name="top_pad">18dp</dimen>
+    <dimen name="top_tab">91dp</dimen>
+    <dimen name="top_icon">44dp</dimen>
+</resources>

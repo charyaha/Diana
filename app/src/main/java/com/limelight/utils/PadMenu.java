@@ -178,7 +178,9 @@ public final class PadMenu {
             line.setGravity(Gravity.CENTER_VERTICAL);
             line.setFocusable(true);
             line.setClickable(true);
-            line.setDefaultFocusHighlightEnabled(false);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                line.setDefaultFocusHighlightEnabled(false);
+            }
             line.setBackground(box(0, 30));
             line.setPadding(px(20), px(12), px(12), px(12));
             LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2);
@@ -244,7 +246,9 @@ public final class PadMenu {
             view.setPadding(px(20), px(10), px(20), px(10));
             view.setFocusable(true);
             view.setClickable(true);
-            view.setDefaultFocusHighlightEnabled(false);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                view.setDefaultFocusHighlightEnabled(false);
+            }
             view.setBackground(box(0, 24));
             view.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(box(focused ? 0xFF2F2F34 : 0, 24));
