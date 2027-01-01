@@ -80,29 +80,50 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/topBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"
         android:layout_marginTop="14dp"
         android:layout_marginEnd="46dp"
-        android:background="@drawable/pill_group"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/settingsButton"
-            style="@style/PcPill"
-            android:text="@string/row_settings" />
         <TextView
             android:id="@+id/helpButton"
             style="@style/PcPill"
             android:visibility="gone"
             android:text="@string/pc_help" />
+
         <TextView
             android:id="@+id/manuallyAddPc"
             style="@style/PcPill"
+            android:layout_marginEnd="7dp"
+            android:background="@drawable/bubble"
             android:text="@string/pc_add" />
-        <!-- Only there when a newer version is waiting -->
+
         <ImageView
+            android:id="@+id/settingsButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="7dp"
+            android:scaleType="fitCenter"
+            android:padding="10dp"
+            android:defaultFocusHighlightEnabled="false"
+            android:focusable="true"
+            android:clickable="true"
+            android:contentDescription="@string/row_settings"
+            android:src="@drawable/ic_settings"
+            android:tint="@color/focus_content"
+            android:background="@drawable/bubble" />
+
+        <!-- Everything about the console in one bubble: gamepads, Bluetooth, Wi-Fi, battery -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/pill_group"
+            android:orientation="horizontal">
+
+            <ImageView
             android:id="@+id/updateButton"
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -115,7 +136,13 @@
             android:tint="@color/focus_content"
             android:background="@drawable/bar_update"
             android:visibility="gone" />
-        <ImageView
+            <TextView
+                android:id="@+id/padsButton"
+                style="@style/PcPill"
+                android:drawableStart="@drawable/ic_gamepad"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/focus_content" />
+            <ImageView
             android:id="@+id/bluetoothButton"
             android:layout_width="44dp"
             android:layout_height="40dp"
@@ -127,13 +154,14 @@
             android:src="@drawable/ic_bluetooth_white"
         android:tint="@color/focus_content"
             android:background="@drawable/pill_flat" />
-        <com.limelight.ui.StatusView
+            <com.limelight.ui.StatusView
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:background="@drawable/pill_flat" />
+ />
         <com.limelight.ui.StatusView
             android:tag="battery"
             android:layout_width="wrap_content"
             android:layout_height="40dp" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

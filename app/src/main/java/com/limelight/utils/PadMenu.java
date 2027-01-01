@@ -42,8 +42,13 @@ public final class PadMenu {
 
     /** The panel above the gamepads button: which pads play, their number, and their buttons. */
     public static Dialog show(Activity activity, Runnable onChange) {
+        return show(activity, activity.findViewById(R.id.profilesButton), onChange);
+    }
+
+    /** The same above another button. */
+    public static Dialog show(Activity activity, View anchor, Runnable onChange) {
         BuiltinGamepad.load(activity);
-        return new Panel(activity, onChange).open();
+        return new Panel(activity, anchor, onChange).open();
     }
 
     private static final class Panel {
@@ -54,6 +59,7 @@ public final class PadMenu {
 
         private final Activity activity;
         private final Runnable onChange;
+        private final View anchor;
         private final Dialog dialog;
         private final LinearLayout column;
         private final float unit;
@@ -67,7 +73,8 @@ public final class PadMenu {
         private int capturing = -1;
         private TextView waiting;
 
-        Panel(Activity activity, Runnable onChange) {
+        Panel(Activity activity, View anchor, Runnable onChange) {
+            this.anchor = anchor;
             this.activity = activity;
             this.onChange = onChange;
             android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
@@ -118,16 +125,24 @@ public final class PadMenu {
             Window window = dialog.getWindow();
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
             window.setDimAmount(0.6f);
-            // Just above the button that opened it, lined up with its right edge
-            View anchor = activity.findViewById(R.id.profilesButton);
+            // Beside the button that opened it: above one at the bottom, under one at the top
             View screen = activity.getWindow().getDecorView();
             if (anchor != null && anchor.getHeight() > 0) {
                 int[] at = new int[2];
                 anchor.getLocationInWindow(at);
                 android.view.WindowManager.LayoutParams place = window.getAttributes();
-                place.gravity = Gravity.BOTTOM | Gravity.RIGHT;
-                place.x = Math.max(0, screen.getWidth() - at[0] - anchor.getWidth());
-                place.y = screen.getHeight() - at[1] + px(16);
+                boolean top = at[1] < screen.getHeight() / 2;
+                place.gravity = (top ? Gravity.TOP : Gravity.BOTTOM) | Gravity.RIGHT;
+                // At the top it hangs from the right end of the bar, not from the button
+                View edge = anchor;
+                View bar = top ? activity.findViewById(R.id.topBar) : null;
+                if (bar != null) {
+                    edge = bar;
+                }
+                int[] end = new int[2];
+                edge.getLocationInWindow(end);
+                place.x = Math.max(0, screen.getWidth() - end[0] - edge.getWidth());
+                place.y = top ? at[1] + anchor.getHeight() + px(16) : screen.getHeight() - at[1] + px(16);
                 window.setAttributes(place);
             }
             pads(0);

@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.grid.AppGridAdapter;
@@ -565,14 +564,13 @@ public class AppView extends AppCompatActivity {
             };
 
     private void showMode() {
-        ExtendedFloatingActionButton button = findViewById(R.id.profilesButton);
+        TextView button = findViewById(R.id.profilesButton);
         // Missing on some devices
         if (button != null) {
-            // Gamepad icon in the top right corner, with how many will play
-            button.setIconResource(R.drawable.ic_gamepad);
-            button.setText(getString(R.string.row_pads, com.limelight.utils.PadMenu.playing(this)));
-            button.setVisibility(View.VISIBLE);
-            button.extend();
+            // The gamepad drawing, with how many will play
+            int count = com.limelight.utils.PadMenu.playing(this);
+            button.setText(String.valueOf(count));
+            button.setContentDescription(getString(R.string.row_pads, count));
         }
     }
 

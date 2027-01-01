@@ -126,12 +126,34 @@ public class PcView extends AppCompatActivity {
             }
 
 
+    private void countPads() {
+        android.widget.TextView button = findViewById(R.id.padsButton);
+        if (button != null) {
+            int count = com.limelight.utils.PadMenu.playing(this);
+            button.setText(String.valueOf(count));
+            button.setContentDescription(getString(R.string.row_pads, count));
+        }
+    }
+
+    /** A gamepad switched on or off while this screen is looked at. */
+    private final android.hardware.input.InputManager.InputDeviceListener gamepads =
+            new android.hardware.input.InputManager.InputDeviceListener() {
+                @Override public void onInputDeviceAdded(int deviceId) { countPads(); }
+                @Override public void onInputDeviceRemoved(int deviceId) { countPads(); }
+                @Override public void onInputDeviceChanged(int deviceId) {}
+            };
+
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
         com.limelight.ui.Keys.corner(this, false, com.limelight.ui.Keys.SELECT, com.limelight.ui.Keys.OPTIONS);
         com.limelight.ui.Keys.indent(this, com.limelight.ui.PcScreen.margin(this));
 
         UiHelper.notifyNewRootView(this);
+
+        // The gamepads, as beside the games
+        findViewById(R.id.padsButton).setOnClickListener(
+                v -> com.limelight.utils.PadMenu.show(this, v, this::countPads));
+        countPads();
 
         // Allow floating expanded PiP overlays while browsing PCs
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -356,6 +378,9 @@ public class PcView extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE))
+                .registerInputDeviceListener(gamepads, null);
+        countPads();
 
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
@@ -378,6 +403,8 @@ public class PcView extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE))
+                .unregisterInputDeviceListener(gamepads);
 
         inForeground = false;
         stopComputerUpdates(false);

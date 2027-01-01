@@ -6,6 +6,10 @@
     android:background="#121017"
     tools:context=".AppView">
 
+    <!-- The same sky as behind the PCs, seen where a game has no picture -->
+    <com.limelight.ui.DianaSky
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
     <ImageView
         android:id="@+id/backdrop"
         android:layout_width="match_parent"
@@ -33,7 +37,7 @@
     <TextView
         android:id="@+id/appListText"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="58dp"
         android:layout_alignParentTop="true"
         android:gravity="center"
         android:preferKeepClear="true"
@@ -43,12 +47,11 @@
     <LinearLayout
         android:id="@+id/tabs"
         android:layout_width="wrap_content"
-        android:layout_height="34dp"
+        android:layout_height="40dp"
         android:layout_alignParentTop="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="4dp"
-        android:padding="3dp"
-        android:background="@drawable/bar_group"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/pill_group"
         android:orientation="horizontal"
         android:visibility="gone">
 
@@ -56,9 +59,9 @@
             android:id="@+id/tabGames"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:minWidth="88dp"
-            android:background="@drawable/pill_tab"
-            android:textColor="@color/pill_tab_text"
+            android:minWidth="91dp"
+            android:background="@drawable/tab_glass"
+            android:textColor="@color/tab_glass_text"
             android:gravity="center"
             android:defaultFocusHighlightEnabled="false"
             android:focusable="true"
@@ -69,9 +72,9 @@
             android:id="@+id/tabOthers"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:minWidth="88dp"
-            android:background="@drawable/pill_tab"
-            android:textColor="@color/pill_tab_text"
+            android:minWidth="91dp"
+            android:background="@drawable/tab_glass"
+            android:textColor="@color/tab_glass_text"
             android:gravity="center"
             android:defaultFocusHighlightEnabled="false"
             android:focusable="true"
@@ -83,118 +86,93 @@
     <TextView
         android:id="@+id/backButton"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_marginTop="5dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="14dp"
         android:layout_alignParentTop="true"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="46dp"
         android:layout_alignParentStart="true"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
         android:gravity="center"
         android:defaultFocusHighlightEnabled="false"
         android:focusable="true"
         android:clickable="true"
         android:textColor="@color/focus_content"
-        android:textSize="12sp"
+        android:textSize="13sp"
         android:text="@string/row_back"
-        android:background="@drawable/pill" />
+        android:background="@drawable/bubble" />
 
-    <TextView
+    <ImageView
         android:id="@+id/settingsButton"
-        android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_marginTop="5dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="14dp"
         android:layout_alignParentTop="true"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="7dp"
         android:layout_toEndOf="@+id/backButton"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:gravity="center"
+        android:scaleType="fitCenter"
+            android:padding="10dp"
         android:defaultFocusHighlightEnabled="false"
         android:focusable="true"
         android:clickable="true"
-        android:textColor="@color/focus_content"
-        android:textSize="12sp"
-        android:text="@string/row_settings"
-        android:background="@drawable/pill" />
-
-    <com.limelight.ui.StatusView
-        android:id="@+id/statusBattery"
-        android:tag="battery"
-        android:background="@drawable/pill"
-        android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true" />
-
-    <com.limelight.ui.StatusView
-        android:id="@+id/statusView"
-        android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="4dp"
-        android:layout_alignParentTop="true"
-        android:layout_toStartOf="@+id/statusBattery"
-        android:layout_alignWithParentIfMissing="true"
-        android:background="@drawable/pill" />
-
-    <ImageView
-        android:id="@+id/bluetoothButton"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="4dp"
-        android:layout_alignParentTop="true"
-        android:layout_toStartOf="@+id/statusView"
-        android:scaleType="center"
-        android:defaultFocusHighlightEnabled="false"
-        android:focusable="true"
-        android:clickable="true"
-        android:contentDescription="Bluetooth"
-        android:src="@drawable/ic_bluetooth_white"
+        android:contentDescription="@string/row_settings"
+        android:src="@drawable/ic_settings"
         android:tint="@color/focus_content"
-        android:background="@drawable/pill" />
+        android:background="@drawable/bubble" />
 
-    <!-- Only there when a newer version is waiting -->
-    <ImageView
-        android:id="@+id/updateButton"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:layout_alignParentTop="true"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="6dp"
-        android:layout_toStartOf="@+id/bluetoothButton"
-        android:scaleType="center"
-        android:defaultFocusHighlightEnabled="false"
-        android:focusable="true"
-        android:clickable="true"
-        android:contentDescription="@string/update_button"
-        android:background="@drawable/bar_update"
-        android:src="@drawable/ic_update_small"
-        android:tint="@color/focus_content"
-        android:visibility="gone" />
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/profilesButton"
-        android:defaultFocusHighlightEnabled="false"
+    <!-- Everything about the console in one bubble: gamepads, Bluetooth, Wi-Fi, battery -->
+    <LinearLayout
+        android:id="@+id/topBar"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_alignParentBottom="true"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true"
-        android:layout_marginBottom="12dp"
-        android:layout_marginEnd="12dp"
-        android:textSize="12sp"
-        android:textAllCaps="false"
-        android:textColor="@color/focus_content"
-        app:backgroundTint="@color/pill_focus_bg"
-        app:iconTint="@color/focus_content"
-        app:elevation="0dp"
-        app:strokeWidth="0dp"
-        android:contentDescription="Manettes"
-        android:maxWidth="320dp"
-        android:maxLines="1"
-        android:ellipsize="end" />
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="46dp"
+        android:background="@drawable/pill_group"
+        android:orientation="horizontal">
+
+        <!-- Only there when a newer version is waiting -->
+        <ImageView
+            android:id="@+id/updateButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:scaleType="center"
+            android:defaultFocusHighlightEnabled="false"
+            android:focusable="true"
+            android:clickable="true"
+            android:contentDescription="@string/update_button"
+            android:background="@drawable/bar_update"
+            android:src="@drawable/ic_update_small"
+            android:tint="@color/focus_content"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/profilesButton"
+            style="@style/PcPill"
+            android:drawableStart="@drawable/ic_gamepad"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/focus_content" />
+        <ImageView
+            android:id="@+id/bluetoothButton"
+            android:layout_width="44dp"
+            android:layout_height="40dp"
+            android:scaleType="center"
+            android:defaultFocusHighlightEnabled="false"
+            android:focusable="true"
+            android:clickable="true"
+            android:contentDescription="Bluetooth"
+            android:src="@drawable/ic_bluetooth_white"
+            android:tint="@color/focus_content"
+            android:background="@drawable/pill_flat" />
+        <com.limelight.ui.StatusView
+            android:id="@+id/statusView"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp" />
+        <com.limelight.ui.StatusView
+            android:id="@+id/statusBattery"
+            android:tag="battery"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp" />
+    </LinearLayout>
 
 </RelativeLayout>
