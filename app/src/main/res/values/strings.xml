@@ -781,7 +781,7 @@
     <string name="category_app_shortcuts">Launcher shortcuts</string>
     <string name="title_app_vpn_tunnels">VPN list</string>
     <string name="connecting_to_pc">Connecting to your PC… (tap to manage it)</string>
-    <string name="summary_auto_export_folder">Keeps one .art file per game in this folder: new ones are added, files of removed games are deleted</string>
+    <string name="summary_auto_export_folder">Keeps one .art file per game in this folder: new ones are added, files of removed games are deleted. A PC can have its own folder, in its ⋯ menu.</string>
     <string name="auto_export_done">%1$d shortcut(s) updated</string>
     <string name="auto_bitrate_result">Automatic bitrate: %1$.1f Mbps (link: %2$.1f Mbps, cover: %3$d KB)</string>
     <string name="journal_share">Share</string>

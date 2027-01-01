@@ -628,7 +628,7 @@
     <string name="category_app_shortcuts">Raccourcis</string>
     <string name="title_app_vpn_tunnels">Liste des VPN</string>
     <string name="connecting_to_pc">Connexion à ton PC… (touche ici pour le gérer)</string>
-    <string name="summary_auto_export_folder">Garde un fichier .art par jeu dans ce dossier : les nouveaux sont ajoutés, ceux des jeux retirés sont supprimés</string>
+    <string name="summary_auto_export_folder">Garde un fichier .art par jeu dans ce dossier : les nouveaux sont ajoutés, ceux des jeux retirés sont supprimés. Un PC peut avoir son propre dossier, dans son menu ⋯.</string>
     <string name="auto_export_done">%1$d raccourci(s) mis à jour</string>
     <string name="auto_bitrate_result">Débit auto : %1$.1f Mbps (liaison : %2$.1f Mbps, jaquette : %3$d Ko)</string>
     <string name="journal_share">Partager</string>

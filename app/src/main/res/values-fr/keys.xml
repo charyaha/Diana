@@ -42,4 +42,8 @@
     <string name="crash_title">Diana s’est arrêtée</string>
     <string name="crash_message">Partager le journal aide à corriger. Les adresses et les noms de PC sont retirés, et rien n’est envoyé sans que tu choisisses où.</string>
     <string name="crash_no">Non merci</string>
+    <string name="pc_folder">Dossier des raccourcis</string>
+    <string name="pc_folder_common">Dossier commun</string>
+    <string name="pc_folder_pick">Choisis le dossier de %1$s</string>
+    <string name="pc_folder_done">Dossier enregistré. Ouvre les jeux de %1$s pour le remplir.</string>
 </resources>

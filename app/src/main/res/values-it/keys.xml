@@ -42,4 +42,8 @@
     <string name="crash_title">Diana si è chiusa</string>
     <string name="crash_message">Condividere il registro aiuta a correggere. Indirizzi e nomi dei PC vengono rimossi e nulla viene inviato senza che tu scelga dove.</string>
     <string name="crash_no">No grazie</string>
+    <string name="pc_folder">Cartella dei collegamenti</string>
+    <string name="pc_folder_common">Cartella comune</string>
+    <string name="pc_folder_pick">Scegli la cartella di %1$s</string>
+    <string name="pc_folder_done">Cartella salvata. Apri i giochi di %1$s per riempirla.</string>
 </resources>

@@ -52,4 +52,8 @@
     <string name="crash_title">Diana stopped unexpectedly</string>
     <string name="crash_message">Sharing the log helps to fix it. Addresses and PC names are removed, and nothing is sent unless you choose where.</string>
     <string name="crash_no">No thanks</string>
+    <string name="pc_folder">Shortcuts folder</string>
+    <string name="pc_folder_common">Use the common folder</string>
+    <string name="pc_folder_pick">Choose the folder for %1$s</string>
+    <string name="pc_folder_done">Folder saved. Open the games of %1$s to fill it.</string>
 </resources>

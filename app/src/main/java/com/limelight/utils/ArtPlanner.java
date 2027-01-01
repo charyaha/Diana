@@ -105,6 +105,17 @@ public final class ArtPlanner {
         return stale;
     }
 
+    /** The files made for this PC, whatever the game. */
+    public static List<String> ofHost(Map<String, String> existing, String hostUuid) {
+        List<String> files = new ArrayList<>();
+        for (Map.Entry<String, String> e : existing.entrySet()) {
+            if (hostUuid.equalsIgnoreCase(parse(e.getValue()).get("host_uuid"))) {
+                files.add(e.getKey());
+            }
+        }
+        return files;
+    }
+
     /** @param existing .art file name to its content */
     public static List<Write> plan(Map<String, String> existing, String hostUuid, String hostName, List<App> apps) {
         Map<String, Map<String, String>> parsed = new LinkedHashMap<>();
