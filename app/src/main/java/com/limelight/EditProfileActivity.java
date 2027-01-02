@@ -43,7 +43,9 @@ public class EditProfileActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        // Nothing is restored: the settings are put up anew, and Android cannot rebuild that
+        // fragment by itself (it would crash when coming back to this screen)
+        super.onCreate(null);
         setContentView(R.layout.activity_edit_profile);
 
         UiHelper.setLocale(this);

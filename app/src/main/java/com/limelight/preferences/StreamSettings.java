@@ -122,7 +122,9 @@ public class StreamSettings extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 //        setTheme(R.style.AppTheme);
-        super.onCreate(savedInstanceState);
+        // Nothing is restored: the settings are put up anew, and Android cannot rebuild that
+        // fragment by itself (it would crash when coming back to this screen)
+        super.onCreate(null);
 
         previousPrefs = PreferenceConfiguration.readPreferences(this);
 

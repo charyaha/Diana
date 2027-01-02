@@ -42,7 +42,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class AddComputerManually extends AppCompatActivity {
     private TextView hostText;
-    private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile ComputerManagerService.ComputerManagerBinder managerBinder;
     private final LinkedBlockingQueue<String> computersToAdd = new LinkedBlockingQueue<>();
     private Thread addThread;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
@@ -228,6 +228,10 @@ public class AddComputerManually extends AppCompatActivity {
                 while (!isInterrupted()) {
                     try {
                         String computer = computersToAdd.take();
+                        // The background service may not have answered yet
+                        while (managerBinder == null) {
+                            Thread.sleep(100);
+                        }
                         doAddPc(computer);
                     } catch (InterruptedException e) {
                         return;

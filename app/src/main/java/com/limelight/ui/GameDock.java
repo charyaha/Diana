@@ -636,7 +636,8 @@ public final class GameDock extends Dialog {
             case KeyEvent.KEYCODE_BUTTON_A:
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
-                if (down && event.getRepeatCount() == 0 && selected >= 0) {
+                // A page may hold nothing at all, such as the commands of a PC that has none
+                if (down && event.getRepeatCount() == 0 && selected >= 0 && selected < items.size()) {
                     items.get(selected).performClick();
                 }
                 return true;
@@ -670,14 +671,15 @@ public final class GameDock extends Dialog {
                 }
                 return true;
             default:
-                return super.dispatchKeyEvent(event);
+                // Inside the game's screen this dialog never got a window: nothing to hand it to
+                return embedded || super.dispatchKeyEvent(event);
         }
     }
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
         if ((event.getSource() & InputDevice.SOURCE_CLASS_JOYSTICK) == 0) {
-            return super.dispatchGenericMotionEvent(event);
+            return embedded || super.dispatchGenericMotionEvent(event);
         }
         float x = event.getAxisValue(MotionEvent.AXIS_HAT_X), y = event.getAxisValue(MotionEvent.AXIS_HAT_Y);
         if (x == 0 && y == 0) {
